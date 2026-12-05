@@ -77,13 +77,20 @@ app.use(
   }),
 );
 
+const normalizeOrigin = (url) =>
+  String(url || "")
+    .trim()
+    .replace(/\/+$/, "");
+
 const allowedOrigins = new Set(
   [
     CLIENT_URL,
-    "https://lens-lm.vercel.app/",
+    "https://lens-lm.vercel.app",
     "https://lenslm.netlify.app",
     "http://localhost:5173",
-  ].filter(Boolean),
+  ]
+    .map(normalizeOrigin)
+    .filter(Boolean),
 );
 
 app.use(
@@ -92,15 +99,20 @@ app.use(
       // Allow requests with no origin (such as mobile apps, curl, or server-to-server)
       if (!origin) return callback(null, true);
 
+      const normalizedOrigin = normalizeOrigin(origin);
+
       if (
-        allowedOrigins.has(origin) ||
-        /^https:\/\/[a-zA-Z0-9_-]+\.netlify\.app$/.test(origin)
+        allowedOrigins.has(normalizedOrigin) ||
+        /^https:\/\/[a-zA-Z0-9_-]+\.netlify\.app$/.test(normalizedOrigin) ||
+        /^https:\/\/lens-lm(?:-[a-zA-Z0-9_-]+)?\.vercel\.app$/.test(
+          normalizedOrigin,
+        )
       ) {
         return callback(null, true);
       }
 
       console.warn(`[CORS] Rejected request from origin: ${origin}`);
-      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+      return callback(null, false);
     },
     credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
