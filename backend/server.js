@@ -80,6 +80,7 @@ app.use(
 const allowedOrigins = new Set(
   [
     CLIENT_URL,
+    "https://lens-lm.vercel.app/",
     "https://lenslm.netlify.app",
     "http://localhost:5173",
   ].filter(Boolean),
