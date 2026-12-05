@@ -5,7 +5,7 @@ import gsap from "gsap";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
 
-const VERSION = "V2.0";
+const VERSION = "V2.1";
 
 const StatusBadge = () => {
   const [isHealthy, setIsHealthy] = useState(null);
