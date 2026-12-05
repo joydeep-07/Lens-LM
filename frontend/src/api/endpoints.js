@@ -9,8 +9,8 @@ const endpoints = {
   health: `${BASE_URL}/health`,
 
   // Authentication
-  sendOTP: `${BASE_URL}/auth/send-otp`,
-  verifyOTP: `${BASE_URL}/auth/verify-otp`,
+  login: `${BASE_URL}/auth/login`,
+  register: `${BASE_URL}/auth/register`,
   getMe: `${BASE_URL}/auth/me`,
   updateProfile: `${BASE_URL}/auth/profile`,
   logout: `${BASE_URL}/auth/logout`,

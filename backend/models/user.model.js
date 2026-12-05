@@ -29,32 +29,11 @@ const userSchema = new mongoose.Schema(
 
     isEmailVerified: {
       type: Boolean,
-      default: false,
+      default: true,
     },
 
-    otpHash: {
+    passwordHash: {
       type: String,
-      select: false,
-    },
-
-    otpExpiresAt: {
-      type: Date,
-      select: false,
-    },
-
-    otpAttempts: {
-      type: Number,
-      default: 0,
-      select: false,
-    },
-
-    otpBlockedUntil: {
-      type: Date,
-      select: false,
-    },
-
-    otpLastSentAt: {
-      type: Date,
       select: false,
     },
   },

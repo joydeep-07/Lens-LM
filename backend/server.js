@@ -27,7 +27,6 @@ const isProduction = process.env.NODE_ENV === "production";
 const requiredEnvironmentVariables = [
   "MONGO_URI",
   "JWT_SECRET",
-  "OTP_SECRET",
   "CLIENT_URL",
 ];
 
@@ -37,22 +36,8 @@ for (const variable of requiredEnvironmentVariables) {
   }
 }
 
-const hasEmailConfig = Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS);
-
-if (!hasEmailConfig) {
-  console.warn(
-    "[Email] Warning: Nodemailer credentials missing. Please set EMAIL_USER and EMAIL_PASS in environment variables.",
-  );
-}
-
-if (
-  process.env.JWT_SECRET.length < 32 ||
-  process.env.OTP_SECRET.length < 32 ||
-  process.env.JWT_SECRET === process.env.OTP_SECRET
-) {
-  throw new Error(
-    "JWT_SECRET and OTP_SECRET must be different secrets of at least 32 characters.",
-  );
+if (process.env.JWT_SECRET.length < 32) {
+  throw new Error("JWT_SECRET must be a secret of at least 32 characters.");
 }
 
 try {
@@ -158,30 +143,30 @@ const apiLimiter = rateLimit({
 
 app.use("/api", apiLimiter);
 
-const otpRequestLimiter = rateLimit({
+const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: 15,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
     success: false,
-    message: "Too many OTP requests. Please try again later.",
+    message: "Too many login attempts. Please try again later.",
   },
 });
 
-const otpVerifyLimiter = rateLimit({
+const registerLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
     success: false,
-    message: "Too many verification attempts. Please try again later.",
+    message: "Too many registration attempts. Please try again later.",
   },
 });
 
-app.use("/api/auth/send-otp", otpRequestLimiter);
-app.use("/api/auth/verify-otp", otpVerifyLimiter);
+app.use("/api/auth/login", loginLimiter);
+app.use("/api/auth/register", registerLimiter);
 
 // ----------------------------------------------------
 // Health check & Diagnostic endpoints.

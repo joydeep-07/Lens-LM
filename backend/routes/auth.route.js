@@ -1,8 +1,8 @@
 import express from "express";
 import authMiddleware from "../middleware/auth.middleware.js";
 import {
-  sendOTP,
-  verifyOTP,
+  register,
+  login,
   getMe,
   updateProfile,
   logout,
@@ -14,8 +14,8 @@ const router = express.Router();
 // AUTHENTICATION
 // =============================================
 
-router.post("/send-otp", sendOTP);
-router.post("/verify-otp", verifyOTP);
+router.post("/register", register);
+router.post("/login", login);
 
 // =============================================
 // USER PROFILE
