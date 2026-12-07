@@ -131,7 +131,7 @@ const Login = ({
                 setEmail(e.target.value);
                 clearFeedback();
               }}
-              placeholder="name@example.com"
+              placeholder="Enter your registered email"
               autoComplete="email"
               required
               disabled={loading}

@@ -162,7 +162,7 @@ const Register = ({
                 setName(e.target.value);
                 clearFeedback();
               }}
-              placeholder="Jane Doe"
+              placeholder="Enter your full name"
               autoComplete="name"
               maxLength={100}
               required
@@ -196,7 +196,7 @@ const Register = ({
                 setEmail(e.target.value);
                 clearFeedback();
               }}
-              placeholder="name@example.com"
+              placeholder="Enter your email"
               autoComplete="email"
               required
               disabled={loading}
