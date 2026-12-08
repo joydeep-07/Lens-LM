@@ -80,7 +80,7 @@ const Hero = () => {
   `;
 
   return (
-    <section className="relative min-h-screen px-5 md:px-12 py-4 overflow-hidden">
+    <section className="relative min-h-screen px-5 md:px-12 py-4 overflow-hidden bg-[var(--bg-main)] text-[var(--text-main)]">
       {/* Background Decoration */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute w-[500px] h-[500px] rounded-full bg-[var(--accent-primary)] opacity-[0.04] blur-[140px] -top-40 left-1/2 -translate-x-1/2" />
@@ -106,7 +106,7 @@ const Hero = () => {
       <div className="relative z-10 min-h-[85vh] flex flex-col items-center justify-center">
         {/* Welcome Text */}
         <div className="flex flex-col items-center text-center mb-10">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--border-light)]/50 bg-[var(--bg-secondary)]/50 text-xs mb-7 backdrop-blur-md">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--border-light)]/60 bg-[var(--bg-secondary)]/70 text-xs mb-7 backdrop-blur-md">
             <Sparkles size={13} className="text-[var(--accent-primary)]" />
 
             <span className="text-[var(--text-secondary)]">
@@ -115,7 +115,7 @@ const Hero = () => {
           </div>
 
           <h1 className="text-4xl md:text-7xl font-extralight font-heading tracking-tight text-[var(--text-main)]">
-            Think deeper, &
+            Think deeper, &amp;
             <br />
             <span className="text-[var(--text-secondary)]">
               Discover that matters.
@@ -132,7 +132,7 @@ const Hero = () => {
         <div className="w-full max-w-2xl">
           <div
             ref={glowBoxRef}
-            className="group relative rounded-3xl shadow-xl shadow-black/[0.05]"
+            className="group relative rounded-3xl shadow-xl shadow-[var(--main)]/10"
           >
             {/* Ambient Diffused Glow */}
             <div
@@ -174,7 +174,7 @@ const Hero = () => {
                 onChange={(e) => setPrompt(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask anything about your documents..."
-                className="w-full resize-none bg-transparent outline-none px-6 pt-6 pb-3 text-sm md:text-base text-[var(--text-main)] placeholder:text-[var(--text-secondary)]/60"
+                className="w-full resize-none bg-transparent outline-none px-6 pt-6 pb-3 text-sm md:text-base text-[var(--text-main)] placeholder:text-[var(--text-muted)]"
               />
 
               {/* Actions */}
@@ -191,7 +191,7 @@ const Hero = () => {
 
                   <button
                     type="button"
-                    className="flex items-center gap-2 px-3 h-9 rounded-full text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-main)] transition-colors cursor-pointer"
+                    className="flex items-center gap-2 px-3 h-9 rounded-full text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-main)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
                   >
                     Lens Pro
                     <ChevronDown size={14} />
@@ -203,7 +203,7 @@ const Hero = () => {
                   <button
                     type="button"
                     aria-label="Voice input"
-                    className="h-9 w-9 flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-main)] transition-colors cursor-pointer"
+                    className="h-9 w-9 flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-main)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
                   >
                     <Mic size={18} />
                   </button>
@@ -221,7 +221,7 @@ const Hero = () => {
             </div>
           </div>
 
-          <p className="text-center mt-4 text-[11px] text-[var(--text-secondary)]/60">
+          <p className="text-center mt-4 text-[11px] text-[var(--text-muted)]">
             Lens LM can make mistakes. Verify important information.
           </p>
         </div>
