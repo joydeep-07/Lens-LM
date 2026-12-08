@@ -1,8 +1,20 @@
-import { LogIn } from "lucide-react";
-import StatusBadge from "../ui/StatusBadge";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import StatusBadge from "../ui/StatusBadge";
+import PopupModal from "../components/PopupModal";
+import AuthCard from "../ui/AuthCard";
 
 const Navbar = () => {
+  const [authMode, setAuthMode] = useState("login");
+  const [authLoading, setAuthLoading] = useState(false);
+  const [socialMessage, setSocialMessage] = useState("");
+
+  const handleAuthModeChange = (mode) => {
+    if (authLoading || authMode === mode) return;
+    setSocialMessage("");
+    setAuthMode(mode);
+  };
+
   return (
     <nav className="sticky top-0 z-50 w-full px-3.5 sm:px-6 py-2.5 sm:py-3">
       <div className="mx-auto grid w-full grid-cols-2 md:grid-cols-3 items-center gap-2 sm:gap-4">
@@ -20,7 +32,7 @@ const Navbar = () => {
           </div>
 
           <span className="font-heading text-lg sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none">
-            Lens L<span className="text-sm" >M</span>
+            Lens L<span className="text-sm">M</span>
           </span>
         </a>
 
@@ -48,14 +60,28 @@ const Navbar = () => {
           </Link>
         </div>
 
-        {/* RIGHT: STATUS BADGE + LOGIN BUTTON */}
+        {/* RIGHT: SIGN IN POPUP + STATUS BADGE */}
         <div className="flex items-center justify-end gap-2 sm:gap-3">
-          <Link
-            to={"/auth"}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--google-blue)] border border-[var(--border-light)]/50 text-[10px] font-medium text-white hover:border-[var(--border-light)] transition-colors cursor-pointer"
+          <PopupModal
+            dotColor="bg-white"
+            title="Sign In"
+            ariaLabel="Open Sign In modal"
+            showName={true}
+            alwaysShowName={true}
+            size="xl"
+            triggerClassName="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--google-blue)] border border-[var(--border-light)]/50 text-[10px] font-medium text-white hover:border-[var(--border-light)] transition-colors cursor-pointer"
+            labelClassName="tracking-wider font-medium text-white"
           >
-            <span className="tracking-wider font-semibold">Sign In</span>
-          </Link>
+            <AuthCard
+              authMode={authMode}
+              onModeChange={handleAuthModeChange}
+              loading={authLoading}
+              onLoadingChange={setAuthLoading}
+              socialMessage={socialMessage}
+              onSocialMessageChange={setSocialMessage}
+            />
+          </PopupModal>
+
           <StatusBadge />
         </div>
       </div>

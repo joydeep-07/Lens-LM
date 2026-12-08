@@ -1,22 +1,40 @@
-// src/components/PopupModal.jsx
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import gsap from "gsap";
+
+const SIZE_CLASSES = {
+  sm: "max-w-sm",
+  md: "max-w-lg",
+  lg: "max-w-3xl",
+  xl: "max-w-md md:max-w-6xl",
+};
 
 const PopupModal = ({
   icon: Icon,
+  dotColor = "",
   title = "Modal",
   ariaLabel = "Open modal",
   showName = false,
+  alwaysShowName = false,
   hideNameOnLaptop = false,
+  size = "md",
+  triggerClassName = "",
+  labelClassName = "",
   children,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const modalRef = useRef(null);
   const backdropRef = useRef(null);
+  const isOpenRef = useRef(false);
 
-  const closeModal = () => {
-    if (!isOpen) return;
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  const closeModal = useCallback(() => {
+    if (!isOpenRef.current) return;
+    isOpenRef.current = false;
     setIsOpen(false);
 
     const tl = gsap.timeline({
@@ -40,33 +58,53 @@ const PopupModal = ({
       },
       "-=0.15",
     );
-  };
+  }, []);
 
-  const toggleModal = () => {
-    if (isOpen) {
+  const openModal = useCallback(() => {
+    if (isOpenRef.current) return;
+    isOpenRef.current = true;
+    setShowModal(true);
+    setIsOpen(true);
+  }, []);
+
+  const toggleModal = useCallback(() => {
+    if (isOpenRef.current) {
       closeModal();
     } else {
-      setShowModal(true);
-      setIsOpen(true);
+      openModal();
     }
-  };
+  }, [closeModal, openModal]);
 
-  // Listen for external close modal events
   useEffect(() => {
     const handleExternalClose = () => {
-      if (isOpen) {
+      closeModal();
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && isOpenRef.current) {
         closeModal();
       }
     };
 
     window.addEventListener("close-popup-modal", handleExternalClose);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("close-popup-modal", handleExternalClose);
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [closeModal]);
 
   useEffect(() => {
-    if (isOpen) {
+    if (!showModal) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [showModal]);
+
+  useEffect(() => {
+    if (isOpen && modalRef.current && backdropRef.current) {
       gsap.fromTo(
         backdropRef.current,
         { opacity: 0 },
@@ -80,22 +118,37 @@ const PopupModal = ({
     }
   }, [isOpen]);
 
+  const widthClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
+  const defaultTriggerClass =
+    "w-full p-2.5 rounded-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-main)] transition-colors flex items-center justify-start md:justify-center gap-2 cursor-pointer";
+
+  const resolvedLabelVisibility = alwaysShowName
+    ? ""
+    : hideNameOnLaptop
+      ? "lg:hidden"
+      : "hidden lg:inline";
+
   return (
     <>
-      <div className="w-full">
+      <div
+        className={
+          triggerClassName ? "flex items-center justify-end shrink-0" : "w-full"
+        }
+      >
         <button
           type="button"
           onClick={toggleModal}
           title={title}
           aria-label={ariaLabel}
-          className="w-full p-2.5 rounded-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-main)] transition-colors flex items-center justify-start md:justify-center gap-2"
+          className={triggerClassName || defaultTriggerClass}
         >
-          {Icon && <Icon size={16} className="shrink-0" />}
+          {dotColor && (
+            <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} />
+          )}
+          {Icon && <Icon size={14} className="shrink-0" />}
           {showName && (
             <span
-              className={`text-sm font-medium ${
-                hideNameOnLaptop ? "lg:hidden" : "hidden lg:inline"
-              }`}
+              className={`${labelClassName || "text-sm font-medium"} ${resolvedLabelVisibility}`}
             >
               {title}
             </span>
@@ -103,18 +156,27 @@ const PopupModal = ({
         </button>
       </div>
 
-      {showModal && (
-        <div
-          ref={backdropRef}
-          onClick={toggleModal}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px]"
-          style={{ opacity: 0 }}
-        >
-          <div ref={modalRef} onClick={(e) => e.stopPropagation()}>
-            {children}
-          </div>
-        </div>
-      )}
+      {showModal &&
+        createPortal(
+          <div
+            ref={backdropRef}
+            onClick={closeModal}
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-[2px] py-4"
+            style={{ opacity: 0 }}
+          >
+            <div
+              ref={modalRef}
+              onClick={(e) => e.stopPropagation()}
+              className={`w-full ${widthClass} px-3.5 sm:px-6 max-h-[90dvh] overflow-y-auto`}
+            >
+              {children}
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 };
