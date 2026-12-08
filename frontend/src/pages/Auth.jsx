@@ -8,10 +8,10 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
+import Navbar from "../layouts/Navbar";
 import Logo from "../components/Logo";
 import Login from "../components/Login";
 import Register from "../components/Register";
-import StatusBadge from "../ui/StatusBadge";
 
 const AUTH_MODES = [
   { id: "login", label: "Sign In" },
@@ -36,53 +36,7 @@ const Auth = ({ className = "" }) => {
       className={`flex flex-col justify-between min-h-dvh bg-[var(--bg-main)] text-[var(--text-main)] ${className}`}
     >
       {/* NAVBAR */}
-      <nav className="sticky top-0 z-50 w-full bg-[var(--bg-main)]/85 backdrop-blur-md px-3.5 sm:px-6 py-2.5 sm:py-3">
-        <div className="mx-auto grid w-full grid-cols-2 md:grid-cols-3 items-center gap-2 sm:gap-4">
-          {/* LOGO AND TITLE */}
-          <div className="flex items-center justify-start gap-2 md:gap-3 shrink-0">
-            <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center shrink-0">
-              <img
-                src="/logo.svg"
-                alt="Lens LM Logo"
-                className="h-7 w-7 md:h-9 md:w-9 object-contain"
-              />
-            </div>
-
-            <span className="font-heading text-lg sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none">
-              Lens LM
-            </span>
-          </div>
-
-          {/* CENTER: NAVIGATION LINKS (DESKTOP) */}
-          <div className="hidden md:flex items-center justify-center gap-6 text-xs text-[var(--text-secondary)]">
-            <a
-              href="#docs"
-              className="font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors"
-            >
-              Documentation
-            </a>
-
-            <a
-              href="#support"
-              className="font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors"
-            >
-              Support
-            </a>
-
-            <a
-              href="#privacy"
-              className="font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors"
-            >
-              Privacy
-            </a>
-          </div>
-
-          {/* RIGHT: STATUS BADGE */}
-          <div className="flex items-center justify-end">
-            <StatusBadge />
-          </div>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* MAIN CONTENT */}
       <main className="flex-1 flex items-center justify-center px-3.5 py-5 sm:px-6 sm:py-8">
