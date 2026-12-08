@@ -1,3 +1,4 @@
+// src/components/PopupModal.jsx
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
@@ -20,22 +21,34 @@ const PopupModal = ({
   size = "md",
   triggerClassName = "",
   labelClassName = "",
+  isOpen: controlledOpen,
+  onOpenChange,
   children,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const isControlled = typeof controlledOpen === "boolean";
+  const [internalOpen, setInternalOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
+
+  const isOpen = isControlled ? controlledOpen : internalOpen;
+
   const modalRef = useRef(null);
   const backdropRef = useRef(null);
   const isOpenRef = useRef(false);
 
-  useEffect(() => {
-    isOpenRef.current = isOpen;
-  }, [isOpen]);
+  const setOpenState = useCallback(
+    (nextOpen) => {
+      if (!isControlled) {
+        setInternalOpen(nextOpen);
+      }
+      onOpenChange?.(nextOpen);
+    },
+    [isControlled, onOpenChange],
+  );
 
   const closeModal = useCallback(() => {
     if (!isOpenRef.current) return;
     isOpenRef.current = false;
-    setIsOpen(false);
+    setOpenState(false);
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -58,14 +71,14 @@ const PopupModal = ({
       },
       "-=0.15",
     );
-  }, []);
+  }, [setOpenState]);
 
   const openModal = useCallback(() => {
     if (isOpenRef.current) return;
     isOpenRef.current = true;
     setShowModal(true);
-    setIsOpen(true);
-  }, []);
+    setOpenState(true);
+  }, [setOpenState]);
 
   const toggleModal = useCallback(() => {
     if (isOpenRef.current) {
@@ -74,6 +87,15 @@ const PopupModal = ({
       openModal();
     }
   }, [closeModal, openModal]);
+
+  useEffect(() => {
+    if (isOpen && !isOpenRef.current) {
+      isOpenRef.current = true;
+      setShowModal(true);
+    } else if (!isOpen && isOpenRef.current) {
+      closeModal();
+    }
+  }, [isOpen, closeModal]);
 
   useEffect(() => {
     const handleExternalClose = () => {
@@ -104,7 +126,7 @@ const PopupModal = ({
   }, [showModal]);
 
   useEffect(() => {
-    if (isOpen && modalRef.current && backdropRef.current) {
+    if (isOpen && showModal && modalRef.current && backdropRef.current) {
       gsap.fromTo(
         backdropRef.current,
         { opacity: 0 },
@@ -116,7 +138,7 @@ const PopupModal = ({
         { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "power2.out" },
       );
     }
-  }, [isOpen]);
+  }, [isOpen, showModal]);
 
   const widthClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
   const defaultTriggerClass =
@@ -128,33 +150,39 @@ const PopupModal = ({
       ? "lg:hidden"
       : "hidden lg:inline";
 
+  const hasTrigger = Boolean(Icon || dotColor || showName || triggerClassName);
+
   return (
     <>
-      <div
-        className={
-          triggerClassName ? "flex items-center justify-end shrink-0" : "w-full"
-        }
-      >
-        <button
-          type="button"
-          onClick={toggleModal}
-          title={title}
-          aria-label={ariaLabel}
-          className={triggerClassName || defaultTriggerClass}
+      {hasTrigger && (
+        <div
+          className={
+            triggerClassName
+              ? "flex items-center justify-end shrink-0"
+              : "w-full"
+          }
         >
-          {dotColor && (
-            <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} />
-          )}
-          {Icon && <Icon size={14} className="shrink-0" />}
-          {showName && (
-            <span
-              className={`${labelClassName || "text-sm font-medium"} ${resolvedLabelVisibility}`}
-            >
-              {title}
-            </span>
-          )}
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={toggleModal}
+            title={title}
+            aria-label={ariaLabel}
+            className={triggerClassName || defaultTriggerClass}
+          >
+            {dotColor && (
+              <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} />
+            )}
+            {Icon && <Icon size={14} className="shrink-0" />}
+            {showName && (
+              <span
+                className={`${labelClassName || "text-sm font-medium"} ${resolvedLabelVisibility}`}
+              >
+                {title}
+              </span>
+            )}
+          </button>
+        </div>
+      )}
 
       {showModal &&
         createPortal(

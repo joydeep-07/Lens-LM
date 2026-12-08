@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import StatusBadge from "../ui/StatusBadge";
 import PopupModal from "../components/PopupModal";
 import AuthCard from "../ui/AuthCard";
+import ThemeToggle from "../components/ThemeToggle";
 
 const Navbar = () => {
   const [authMode, setAuthMode] = useState("login");
@@ -83,6 +84,10 @@ const Navbar = () => {
           </PopupModal>
 
           <StatusBadge />
+
+          <div className="h-7 border border-[var(--border-light)]/50 "></div>
+
+          <ThemeToggle showName={false} />
         </div>
       </div>
     </nav>

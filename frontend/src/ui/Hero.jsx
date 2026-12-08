@@ -1,19 +1,19 @@
-
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import {
-  ChevronDown,
-  Mic,
-  Plus,
-  ArrowUp,
-  Sparkles,
-} from "lucide-react";
+import { ChevronDown, Mic, Plus, ArrowUp, Sparkles } from "lucide-react";
 import Navbar from "../layouts/Navbar";
 import Footer from "../layouts/Footer";
 import { DottedGlowBackground } from "../components/DottedGlowBackground";
+import PopupModal from "../components/PopupModal";
+import AuthCard from "../ui/AuthCard";
 
 const Hero = () => {
   const glowBoxRef = useRef(null);
+  const [prompt, setPrompt] = useState("");
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState("login");
+  const [authLoading, setAuthLoading] = useState(false);
+  const [socialMessage, setSocialMessage] = useState("");
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -44,6 +44,25 @@ const Hero = () => {
 
     return () => ctx.revert();
   }, []);
+
+  const handleAuthModeChange = (mode) => {
+    if (authLoading || authMode === mode) return;
+    setSocialMessage("");
+    setAuthMode(mode);
+  };
+
+  const handleSendMessage = () => {
+    const trimmedPrompt = prompt.trim();
+    if (!trimmedPrompt) return;
+    setIsAuthOpen(true);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
 
   const lCornerSweepGradient = `
     conic-gradient(
@@ -99,7 +118,7 @@ const Hero = () => {
             Think deeper, &
             <br />
             <span className="text-[var(--text-secondary)]">
-               Discover that matters.
+              Discover that matters.
             </span>
           </h1>
 
@@ -151,6 +170,9 @@ const Hero = () => {
             <div className="relative z-10 rounded-3xl border border-[var(--border-light)] bg-[var(--bg-secondary)] transition-colors duration-300">
               <textarea
                 rows={3}
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                onKeyDown={handleKeyDown}
                 placeholder="Ask anything about your documents..."
                 className="w-full resize-none bg-transparent outline-none px-6 pt-6 pb-3 text-sm md:text-base text-[var(--text-main)] placeholder:text-[var(--text-secondary)]/60"
               />
@@ -162,14 +184,14 @@ const Hero = () => {
                   <button
                     type="button"
                     aria-label="Add attachment"
-                    className="h-9 w-9 flex items-center justify-center rounded-full border border-[var(--border-light)] text-[var(--text-main)] hover:bg-[var(--bg-main)] transition-colors"
+                    className="h-9 w-9 flex items-center justify-center rounded-full border border-[var(--border-light)] text-[var(--text-main)] hover:bg-[var(--bg-main)] transition-colors cursor-pointer"
                   >
                     <Plus size={18} />
                   </button>
 
                   <button
                     type="button"
-                    className="flex items-center gap-2 px-3 h-9 rounded-full text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-main)] transition-colors"
+                    className="flex items-center gap-2 px-3 h-9 rounded-full text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-main)] transition-colors cursor-pointer"
                   >
                     Lens Pro
                     <ChevronDown size={14} />
@@ -181,15 +203,16 @@ const Hero = () => {
                   <button
                     type="button"
                     aria-label="Voice input"
-                    className="h-9 w-9 flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-main)] transition-colors"
+                    className="h-9 w-9 flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-main)] transition-colors cursor-pointer"
                   >
                     <Mic size={18} />
                   </button>
 
                   <button
                     type="button"
+                    onClick={handleSendMessage}
                     aria-label="Send message"
-                    className="h-10 w-10 flex items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--main)] hover:scale-105 active:scale-95 transition-all shadow-md"
+                    className="h-9 w-9 flex items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--main)] hover:scale-105 active:scale-95 transition-all shadow-md cursor-pointer"
                   >
                     <ArrowUp size={19} />
                   </button>
@@ -204,11 +227,26 @@ const Hero = () => {
         </div>
       </div>
 
-      <Footer/>
+      <PopupModal
+        title="Sign In"
+        ariaLabel="Authentication modal"
+        size="xl"
+        isOpen={isAuthOpen}
+        onOpenChange={setIsAuthOpen}
+      >
+        <AuthCard
+          authMode={authMode}
+          onModeChange={handleAuthModeChange}
+          loading={authLoading}
+          onLoadingChange={setAuthLoading}
+          socialMessage={socialMessage}
+          onSocialMessageChange={setSocialMessage}
+        />
+      </PopupModal>
+
+      <Footer />
     </section>
   );
 };
 
 export default Hero;
-
-
