@@ -20,7 +20,7 @@ const Navbar = () => {
           </div>
 
           <span className="font-heading text-lg sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none">
-            Lens LM
+            Lens L<span className="text-sm" >M</span>
           </span>
         </a>
 
