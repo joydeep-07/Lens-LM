@@ -42,6 +42,7 @@ const SidePanel = ({
             ariaLabel="Chat History"
             showName={true}
             hideNameOnLaptop={true}
+            size="panel"
           >
             <ChatHistory onResumeChat={onResumeChat} />
           </PopupModal>
@@ -52,6 +53,7 @@ const SidePanel = ({
             ariaLabel="Documents"
             showName={true}
             hideNameOnLaptop={true}
+            size="panel"
           >
             <Files />
           </PopupModal>
@@ -62,6 +64,7 @@ const SidePanel = ({
             ariaLabel="Voice Settings"
             showName={true}
             hideNameOnLaptop={true}
+            size="panel"
           >
             <VoiceSelector
               selectedVoiceUri={selectedVoiceUri}
@@ -81,6 +84,7 @@ const SidePanel = ({
           ariaLabel="Settings"
           showName={true}
           hideNameOnLaptop={true}
+          size="panel"
         >
           <Settings69 />
         </PopupModal>
@@ -91,6 +95,7 @@ const SidePanel = ({
           ariaLabel="Profile"
           showName={true}
           hideNameOnLaptop={true}
+          size="panel"
         >
           <Profile />
         </PopupModal>

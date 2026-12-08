@@ -29,14 +29,14 @@ const AuthCard = ({
 
   return (
     <div
-      className={`relative w-full max-w-md md:max-w-6xl overflow-hidden rounded-xl sm:rounded-2xl border border-[var(--border-light)] border-t-[3px] border-t-[var(--google-blue)] bg-[var(--bg-main)] shadow-xl sm:shadow-2xl backdrop-blur-xl ${className}`}
+      className={`relative w-full max-w-md md:max-w-6xl overflow-hidden rounded-xl sm:rounded-2xl border border-[var(--border-light)] border-t-[3px] border-t-[var(--google-blue)] bg-[var(--bg-main)] text-[var(--text-main)] shadow-xl sm:shadow-2xl backdrop-blur-xl ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr]">
         {/* LEFT COLUMN (DESKTOP) */}
         <div className="relative hidden md:flex flex-col justify-between border-r border-[var(--border-light)] bg-[var(--bg-secondary)] p-8">
           <div>
             <div className="mb-8 flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--google-blue)] shadow-sm shrink-0">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-light)] bg-[var(--bg-main)] text-[var(--google-blue)] shadow-xs shrink-0">
                 <ShieldCheck size={14} />
               </span>
 
@@ -63,32 +63,32 @@ const AuthCard = ({
             <Logo />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-[var(--border-light)]">
+          <div className="flex justify-between">
             <div className="flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
               <Sparkles
                 size={12}
                 className="text-[var(--google-yellow)] shrink-0"
               />
-              <span className="truncate">Fast & Secure</span>
+              <span className="truncate font-medium">Fast &amp; Secure</span>
             </div>
 
             <div className="flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
               <Lock size={12} className="text-[var(--google-green)] shrink-0" />
-              <span className="truncate">Encrypted</span>
+              <span className="truncate font-medium">Encrypted</span>
             </div>
           </div>
 
           {/* DECORATIVE WATERMARK */}
-          <span className="pointer-events-none absolute bottom-4 right-6 select-none opacity-5 text-[100px] font-bold leading-none text-[var(--text-main)]/[0.03]">
+          <span className="pointer-events-none font-heading absolute bottom-4 right-6 select-none text-[100px] font-bold leading-none text-[var(--text-muted)]/6">
             01
           </span>
         </div>
 
         {/* RIGHT COLUMN (FORM) */}
-        <div className="p-5 sm:p-8 md:p-9 bg-[var(--bg-card)] flex flex-col justify-between">
+        <div className="p-5 sm:p-8 md:p-9 bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col justify-between">
           <div>
             {/* COMPACT MOBILE GATEWAY STRIP */}
-            <div className="md:hidden mb-4 pb-3.5 border-b border-[var(--border-light)]/70 flex items-center justify-between gap-2">
+            <div className="md:hidden mb-4 pb-3.5 border-b border-[var(--border-light)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-light)] bg-[var(--bg-secondary)] text-[var(--google-blue)] shrink-0">
                   <ShieldCheck size={13} />
@@ -103,7 +103,7 @@ const AuthCard = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 rounded-full border border-[var(--border-light)]/70 bg-[var(--bg-secondary)] px-2.5 py-1 text-[10px] text-[var(--text-muted)] shrink-0">
+              <div className="flex items-center gap-1.5 rounded-full border border-[var(--border-light)] bg-[var(--bg-secondary)] px-2.5 py-1 text-[10px] text-[var(--text-muted)] shrink-0">
                 <Lock size={10} className="text-[var(--google-green)]" />
                 <span>SSL</span>
               </div>
@@ -133,7 +133,7 @@ const AuthCard = ({
             <div
               role="tablist"
               aria-label="Authentication mode"
-              className="mb-5 sm:mb-6 grid grid-cols-2 gap-1 rounded-md border border-[var(--border-light)] bg-[var(--bg-secondary)] p-1"
+              className="mb-5 sm:mb-6 grid grid-cols-2 border-b border-[var(--border-light)]/30"
             >
               {AUTH_MODES.map((mode) => {
                 const isActive = authMode === mode.id;
@@ -146,24 +146,24 @@ const AuthCard = ({
                     aria-selected={isActive}
                     disabled={loading}
                     onClick={() => onModeChange?.(mode.id)}
-                    className={`relative z-10 rounded-sm py-2.5 sm:py-2 text-[11px] sm:text-[10px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] transition-colors duration-200 disabled:cursor-not-allowed cursor-pointer ${
+                    className={`relative py-2.5 sm:py-2 text-[11px] sm:text-[10px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] transition-colors duration-200 disabled:cursor-not-allowed cursor-pointer ${
                       isActive
                         ? "text-[var(--text-main)]"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-main)]"
                     }`}
                   >
+                    {mode.label}
+
                     {isActive && (
                       <motion.span
-                        layoutId="authModePill"
+                        layoutId="authModeUnderline"
                         transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 32,
+                          duration: 0.25,
+                          ease: "easeInOut",
                         }}
-                        className="absolute inset-0 -z-10 rounded-sm border border-[var(--border-light)] bg-[var(--bg-main)] shadow-xs"
+                        className="absolute inset-x-0 -bottom-[1px] h-[1px] bg-[var(--text-main)]"
                       />
                     )}
-                    {mode.label}
                   </button>
                 );
               })}
@@ -207,7 +207,7 @@ const AuthCard = ({
               <p
                 role="status"
                 aria-live="polite"
-                className="mt-4 text-xs leading-relaxed text-[var(--google-blue)]"
+                className="mt-4 text-xs leading-relaxed text-[var(--accent-primary)]"
               >
                 {socialMessage}
               </p>
@@ -215,13 +215,13 @@ const AuthCard = ({
           </div>
 
           {/* MOBILE TRUST FOOTER INSIDE CARD */}
-          <div className="md:hidden mt-6 pt-3.5 border-t border-[var(--border-light)]/70 flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+          <div className="md:hidden mt-6 pt-3.5 border-t border-[var(--border-light)] flex items-center justify-between text-[10px] text-[var(--text-muted)]">
             <div className="flex items-center gap-1.5">
               <Sparkles
                 size={11}
                 className="text-[var(--google-yellow)] shrink-0"
               />
-              <span>Fast & Secure</span>
+              <span>Fast &amp; Secure</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Lock size={11} className="text-[var(--google-green)] shrink-0" />

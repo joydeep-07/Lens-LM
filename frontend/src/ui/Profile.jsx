@@ -61,9 +61,9 @@ const Profile = () => {
   const tabLabel = activeTabItem?.label || activeTab.replace("-", " ");
 
   return (
-    <div className="flex h-150 w-6xl overflow-hidden rounded-xl border border-[var(--border-light)]/50 bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
+    <div className="flex flex-col md:flex-row h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full overflow-hidden rounded-xl border border-[var(--border-light)]/50 bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
       {/* Sidebar Navigation */}
-      <aside className="flex w-64 shrink-0 select-none flex-col border-r border-[var(--border-light)]/30 bg-[var(--bg-secondary)]/50">
+      <aside className="flex w-full md:w-64 shrink-0 max-h-[38%] md:max-h-none select-none flex-col border-b md:border-b-0 md:border-r border-[var(--border-light)]/30 bg-[var(--bg-secondary)]/50 min-h-0">
         <div className="px-4 pb-2 pt-4 text-sm font-bold uppercase tracking-wider text-[var(--text-main)]/80">
           Profile
         </div>
@@ -126,7 +126,7 @@ const Profile = () => {
       </aside>
 
       {/* Main Content Area */}
-      <main className="relative flex h-full min-w-0 flex-1 flex-col overflow-y-auto">
+      <main className="relative flex flex-1 min-h-0 min-w-0 flex-col md:h-full overflow-y-auto">
         {TAB_COMPONENTS[activeTab] ? (
           TAB_COMPONENTS[activeTab]
         ) : (

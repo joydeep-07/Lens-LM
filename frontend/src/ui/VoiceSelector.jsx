@@ -89,9 +89,9 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
     : "None selected";
 
   return (
-    <div className="border border-[var(--border-light)]/50 flex overflow-hidden rounded-xl h-150 w-6xl bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
+    <div className="border border-[var(--border-light)]/50 flex flex-col md:flex-row overflow-hidden rounded-xl h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
       {/* Left Sidebar: Voice List Navigation */}
-      <div className="w-64 border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none shrink-0 z-10">
+      <div className="w-full md:w-64 max-h-[38%] md:max-h-none border-b md:border-b-0 md:border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none shrink-0 z-10 min-h-0">
         <div className="px-4 pt-4 pb-2 border-b border-[var(--border-light)]/20">
           <div className="text-[13px] uppercase tracking-wider text-[var(--text-main)]/80 font-semibold mb-0.5">
             Voices Available ({voices.length})
@@ -151,7 +151,7 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
       </div>
 
       {/* Right Main Content Panel */}
-      <div className="flex-1 flex flex-col h-full overflow-y-auto relative">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col md:h-full overflow-y-auto relative">
         {/* Absolute Background Strands Layer */}
         <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none overflow-hidden opacity-50">
           <div className="flex items-center justify-center w-full h-full">
@@ -187,11 +187,11 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
                   <div className="w-8 shrink-0">
                     <img src="./logo.svg" alt="" className="w-full h-auto" />
                   </div>
-                  <div>
-                    <h3 className="text-base font-semibold text-[var(--text-main)]">
+                  <div className="min-w-0">
+                    <h3 className="text-base font-semibold text-[var(--text-main)] truncate">
                       {selectedCleanName}
                     </h3>
-                    <p className="text-[10px] text-[var(--text-secondary)] font-medium uppercase tracking-wider mt-0.5">
+                    <p className="text-[10px] text-[var(--text-secondary)] font-medium uppercase tracking-wider mt-0.5 break-words">
                       Language: {selectedVoiceObj.lang} &bull;{" "}
                       {selectedVoiceObj.voiceURI}
                     </p>

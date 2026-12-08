@@ -1,14 +1,20 @@
 // src/components/PopupModal.jsx
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useId } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
 
 const SIZE_CLASSES = {
   sm: "max-w-sm",
+  dialog: "max-w-[370px] md:max-w-[460px]",
   md: "max-w-lg",
   lg: "max-w-3xl",
+  "2xl": "max-w-2xl",
+  panel: "max-w-6xl",
   xl: "max-w-md md:max-w-6xl",
 };
+
+const activeModalStack = [];
+let lockedBodyOverflow = null;
 
 const PopupModal = ({
   icon: Icon,
@@ -31,9 +37,12 @@ const PopupModal = ({
 
   const isOpen = isControlled ? controlledOpen : internalOpen;
 
+  const modalId = useId();
   const modalRef = useRef(null);
   const backdropRef = useRef(null);
+  const timelineRef = useRef(null);
   const isOpenRef = useRef(false);
+  const pointerDownOnBackdropRef = useRef(false);
 
   const setOpenState = useCallback(
     (nextOpen) => {
@@ -45,33 +54,55 @@ const PopupModal = ({
     [isControlled, onOpenChange],
   );
 
+  const killAnimations = useCallback(() => {
+    if (timelineRef.current) {
+      timelineRef.current.kill();
+      timelineRef.current = null;
+    }
+    if (backdropRef.current) {
+      gsap.killTweensOf(backdropRef.current);
+    }
+    if (modalRef.current) {
+      gsap.killTweensOf(modalRef.current);
+    }
+  }, []);
+
   const closeModal = useCallback(() => {
     if (!isOpenRef.current) return;
     isOpenRef.current = false;
     setOpenState(false);
 
+    if (!backdropRef.current || !modalRef.current) {
+      setShowModal(false);
+      return;
+    }
+
+    killAnimations();
+
     const tl = gsap.timeline({
       onComplete: () => {
+        timelineRef.current = null;
         setShowModal(false);
       },
     });
+    timelineRef.current = tl;
 
     tl.to(modalRef.current, {
       opacity: 0,
-      scale: 0.97,
-      y: 4,
-      duration: 0.2,
+      scale: 0.96,
+      y: 6,
+      duration: 0.18,
       ease: "power2.in",
     }).to(
       backdropRef.current,
       {
         opacity: 0,
-        duration: 0.15,
+        duration: 0.16,
         ease: "power1.in",
       },
-      "-=0.15",
+      "-=0.14",
     );
-  }, [setOpenState]);
+  }, [killAnimations, setOpenState]);
 
   const openModal = useCallback(() => {
     if (isOpenRef.current) return;
@@ -98,12 +129,47 @@ const PopupModal = ({
   }, [isOpen, closeModal]);
 
   useEffect(() => {
+    if (!showModal) return;
+
+    if (!activeModalStack.includes(modalId)) {
+      activeModalStack.push(modalId);
+    }
+    const stackIndex = activeModalStack.indexOf(modalId);
+    if (backdropRef.current) {
+      backdropRef.current.style.zIndex = String(
+        100 + Math.max(stackIndex, 0) * 10,
+      );
+    }
+
+    if (activeModalStack.length === 1) {
+      lockedBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      const idx = activeModalStack.indexOf(modalId);
+      if (idx !== -1) {
+        activeModalStack.splice(idx, 1);
+      }
+      if (activeModalStack.length === 0) {
+        document.body.style.overflow = lockedBodyOverflow ?? "";
+        lockedBodyOverflow = null;
+      }
+    };
+  }, [showModal, modalId]);
+
+  useEffect(() => {
     const handleExternalClose = () => {
       closeModal();
     };
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && isOpenRef.current) {
+      if (
+        event.key === "Escape" &&
+        isOpenRef.current &&
+        activeModalStack[activeModalStack.length - 1] === modalId
+      ) {
+        event.stopPropagation();
         closeModal();
       }
     };
@@ -114,31 +180,44 @@ const PopupModal = ({
       window.removeEventListener("close-popup-modal", handleExternalClose);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [closeModal]);
-
-  useEffect(() => {
-    if (!showModal) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [showModal]);
+  }, [closeModal, modalId]);
 
   useEffect(() => {
     if (isOpen && showModal && modalRef.current && backdropRef.current) {
-      gsap.fromTo(
+      killAnimations();
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          timelineRef.current = null;
+        },
+      });
+      timelineRef.current = tl;
+
+      tl.fromTo(
         backdropRef.current,
         { opacity: 0 },
-        { opacity: 1, duration: 0.2, ease: "power1.out" },
-      );
-      gsap.fromTo(
+        { opacity: 1, duration: 0.22, ease: "power2.out" },
+      ).fromTo(
         modalRef.current,
-        { opacity: 0, scale: 0.97, y: 4 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "power2.out" },
+        { opacity: 0, scale: 0.96, y: 6 },
+        {
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          duration: 0.25,
+          ease: "power2.out",
+          clearProps: "transform",
+        },
+        0,
       );
     }
-  }, [isOpen, showModal]);
+  }, [isOpen, showModal, killAnimations]);
+
+  useEffect(() => {
+    return () => {
+      killAnimations();
+    };
+  }, [killAnimations]);
 
   const widthClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
   const defaultTriggerClass =
@@ -188,17 +267,33 @@ const PopupModal = ({
         createPortal(
           <div
             ref={backdropRef}
-            onClick={closeModal}
+            onMouseDown={(e) => {
+              e.stopPropagation();
+              pointerDownOnBackdropRef.current = e.target === e.currentTarget;
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (
+                e.target === e.currentTarget &&
+                pointerDownOnBackdropRef.current
+              ) {
+                closeModal();
+              }
+              pointerDownOnBackdropRef.current = false;
+            }}
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-[2px] py-4"
-            style={{ opacity: 0 }}
+            data-popup-modal="true"
+            className="fixed inset-0 flex justify-center overflow-y-auto bg-black/40 backdrop-blur-[2px] p-3.5 sm:p-6"
+            style={{ opacity: 0, zIndex: 100 }}
           >
             <div
               ref={modalRef}
+              onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
-              className={`w-full ${widthClass} px-3.5 sm:px-6 max-h-[90dvh] overflow-y-auto`}
+              className={`my-auto w-full ${widthClass} min-w-0`}
+              style={{ opacity: 0 }}
             >
               {children}
             </div>

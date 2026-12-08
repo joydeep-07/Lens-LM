@@ -51,6 +51,23 @@ const ChatBot = () => {
   const [isMobileSourceOpen, setIsMobileSourceOpen] = useState(false);
   const [isMobileSidePanelOpen, setIsMobileSidePanelOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isMobileSidePanelOpen && !isMobileSourceOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (
+        event.key === "Escape" &&
+        !document.querySelector('[data-popup-modal="true"]')
+      ) {
+        if (isMobileSourceOpen) setIsMobileSourceOpen(false);
+        if (isMobileSidePanelOpen) setIsMobileSidePanelOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileSidePanelOpen, isMobileSourceOpen]);
+
   const models = ["Nova Mini", "Nova Pro", "Lens Ultra"];
   const levels = ["High", "Medium", "Low"];
 

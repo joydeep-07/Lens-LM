@@ -210,9 +210,9 @@ const ChatHistory = ({ onResumeChat }) => {
   };
 
   return (
-    <div className="border border-[var(--border-light)]/50 flex overflow-hidden rounded-xl h-150 w-6xl bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl relative">
+    <div className="border border-[var(--border-light)]/50 flex flex-col md:flex-row overflow-hidden rounded-xl h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl relative">
       {/* LEFT PANEL */}
-      <aside className="w-80 shrink-0 border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none min-h-0">
+      <aside className="w-full md:w-72 lg:w-80 shrink-0 max-h-[38%] md:max-h-none border-b md:border-b-0 md:border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none min-h-0">
         {/* Header */}
         <div className="p-2 space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -391,10 +391,10 @@ const ChatHistory = ({ onResumeChat }) => {
         {activeChatData ? (
           <>
             {/* Conversation Header */}
-            <header className="shrink-0 px-6 py-4 flex items-center justify-between gap-4 border-b border-[var(--border-light)]/40">
-              <div className="flex items-center gap-3">
-                <img src="./logo.svg" className="h-6 w-6" alt="" />
-                <h2 className="text-md font-medium text-[var(--text-main)]/80">
+            <header className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-4 border-b border-[var(--border-light)]/40">
+              <div className="flex items-center gap-3 min-w-0">
+                <img src="./logo.svg" className="h-6 w-6 shrink-0" alt="" />
+                <h2 className="text-md font-medium text-[var(--text-main)]/80 truncate">
                   {activeChatData.title}
                 </h2>
               </div>
@@ -402,7 +402,7 @@ const ChatHistory = ({ onResumeChat }) => {
 
             {/* ATTACHED DOCUMENTS / SOURCES BAR */}
             {activeChatData.files && activeChatData.files.length > 0 && (
-              <div className="shrink-0 px-6 py-2.5 bg-[var(--bg-secondary)]/30 border-b border-[var(--border-light)]/30 flex items-center gap-2 overflow-x-auto">
+              <div className="shrink-0 px-4 sm:px-6 py-2.5 bg-[var(--bg-secondary)]/30 border-b border-[var(--border-light)]/30 flex items-center gap-2 overflow-x-auto">
                 <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider shrink-0">
                   Attached Sources:
                 </span>
@@ -426,7 +426,7 @@ const ChatHistory = ({ onResumeChat }) => {
             )}
 
             {/* COMPLETE CHAT HISTORY */}
-            <section className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
+            <section className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5">
               <div className="flex flex-col gap-4 py-2">
                 {activeChatData.messages?.map((message, index) => {
                   const isUser = message.role === "user";
@@ -498,7 +498,7 @@ const ChatHistory = ({ onResumeChat }) => {
             </section>
 
             {/* Footer */}
-            <footer className="shrink-0 px-6 py-4 border-t border-[var(--border-light)]/40 flex items-center justify-between gap-3">
+            <footer className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-t border-[var(--border-light)]/40 flex items-center justify-between gap-3">
               <button
                 onClick={exportTranscript}
                 className="flex items-center gap-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors"

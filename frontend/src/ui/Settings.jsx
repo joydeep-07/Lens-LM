@@ -73,9 +73,9 @@ const Settings = () => {
   const tabLabel = activeTabItem?.label || activeTab.replace("-", " ");
 
   return (
-    <div className="border border-[var(--border-light)]/50 flex overflow-hidden rounded-xl h-150 w-6xl bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
+    <div className="border border-[var(--border-light)]/50 flex flex-col md:flex-row overflow-hidden rounded-xl h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
       {/* Sidebar Navigation */}
-      <div className="w-64 border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none">
+      <div className="w-full md:w-64 shrink-0 max-h-[38%] md:max-h-none border-b md:border-b-0 md:border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none min-h-0">
         <div className="px-4 pt-4 pb-2 text-sm uppercase tracking-wider text-[var(--text-main)]/80 font-medium">
           {activeTab === "general" ? <>Settings</> : <> {activeTab} </>}
         </div>
@@ -238,7 +238,7 @@ const Settings = () => {
       </div>
 
       {/* Main Content View */}
-      <div className="flex-1 flex flex-col h-full overflow-y-auto relative">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col md:h-full overflow-y-auto relative">
         {TAB_COMPONENTS[activeTab] ? (
           TAB_COMPONENTS[activeTab]
         ) : (

@@ -138,9 +138,9 @@ const Files = () => {
 
   return (
     <>
-      <div className="border border-[var(--border-light)]/50 flex flex-col overflow-hidden rounded-xl h-150 w-6xl bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
+      <div className="border border-[var(--border-light)]/50 flex flex-col overflow-hidden rounded-xl h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
         {/* Header & Controls */}
-        <div className="px-6 py-4 border-b border-[var(--border-light)]/40 flex items-center justify-between gap-4 shrink-0 bg-[var(--bg-secondary)]/30">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[var(--border-light)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0 bg-[var(--bg-secondary)]/30">
           <div className="flex items-center gap-3">
             <img src="./word.svg" className="w-4" />
             <h2 className="text-sm uppercase font-medium text-[var(--text-main)]/80 ">
@@ -148,8 +148,8 @@ const Files = () => {
             </h2>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-[var(--bg-card)]/50 px-3 py-2 rounded-xs text-xs text-[var(--text-secondary)] border border-[var(--border-light)]/20 w-64">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="flex items-center gap-2 bg-[var(--bg-card)]/50 px-3 py-2 rounded-xs text-xs text-[var(--text-secondary)] border border-[var(--border-light)]/20 flex-1 sm:flex-initial sm:w-64 min-w-0">
               <Search size={14} className="opacity-50 shrink-0" />
               <input
                 type="text"
@@ -171,7 +171,7 @@ const Files = () => {
         </div>
 
         {/* Files Content Area */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-6">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
           {isLoading ? (
             <FileSkeleton viewMode={viewMode} />
           ) : filteredFiles.length === 0 ? (
