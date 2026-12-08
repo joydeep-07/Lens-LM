@@ -6,6 +6,7 @@ import Footer from "../layouts/Footer";
 import { DottedGlowBackground } from "../components/DottedGlowBackground";
 import PopupModal from "../components/PopupModal";
 import AuthCard from "../ui/AuthCard";
+import { toast } from "sonner";
 
 const Hero = () => {
   const glowBoxRef = useRef(null);
@@ -182,6 +183,9 @@ const Hero = () => {
                 {/* Left Actions */}
                 <div className="flex items-center gap-2">
                   <button
+                    onClick={() =>
+                      toast.info("Sign in to upload your documents.")
+                    }
                     type="button"
                     aria-label="Add attachment"
                     className="h-9 w-9 flex items-center justify-center rounded-full border border-[var(--border-light)] text-[var(--text-main)] hover:bg-[var(--bg-main)] transition-colors cursor-pointer"
@@ -201,6 +205,7 @@ const Hero = () => {
                 {/* Right Actions */}
                 <div className="flex items-center gap-2">
                   <button
+                    onClick={() => toast.info("Sign in to access voice features.")}
                     type="button"
                     aria-label="Voice input"
                     className="h-9 w-9 flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-main)] hover:text-[var(--text-main)] transition-colors cursor-pointer"

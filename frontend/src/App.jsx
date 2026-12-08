@@ -1,6 +1,6 @@
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-
+import { Toaster, toast } from "sonner";
 import Auth from "./pages/Auth";
 import Home from "./pages/Home";
 import ThemeProvider from "./components/ThemeProvider";
@@ -9,6 +9,7 @@ const App = () => {
   return (
     <>
       <ThemeProvider>
+        <Toaster position="bottom-left" richColors />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Home />} />
