@@ -103,7 +103,7 @@ const Source = ({ chatId, onChatCreated, files, setFiles }) => {
   };
 
   return (
-    <div className="flex w-full flex-col gap-3 rounded-xl border-l border-[var(--border-light)]/50 p-3 h-full overflow-hidden bg-[var(--bg-main)]">
+    <div className="flex w-full flex-col gap-3 rounded-xl border-l border-[var(--border-light)]/50 p-2 h-full overflow-hidden bg-[var(--bg-main)]">
       {/* Sources Navbar - hidden on mobile drawer since header handles it */}
       <nav className="hidden md:flex items-center justify-between rounded-xl px-3 py-2 shrink-0">
         <div className="flex items-center justify-between gap-4">
