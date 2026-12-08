@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Navbar from "../layouts/Navbar";
 import Footer from "../layouts/Footer";
+import { DottedGlowBackground } from "../components/DottedGlowBackground";
 
 const Hero = () => {
   const glowBoxRef = useRef(null);
@@ -65,13 +66,19 @@ const Hero = () => {
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute w-[500px] h-[500px] rounded-full bg-[var(--accent-primary)] opacity-[0.04] blur-[140px] -top-40 left-1/2 -translate-x-1/2" />
 
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage:
-              "radial-gradient(var(--text-main) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
+        <DottedGlowBackground
+          className="pointer-events-none"
+          opacity={0.099}
+          gap={16}
+          radius={1.6}
+          color="rgba(32, 33, 36, 0.35)"
+          darkColor="rgba(255, 255, 255, 0.35)"
+          glowColor="rgba(66, 133, 244, 0.85)"
+          darkGlowColor="rgba(178, 217, 89, 0.85)"
+          backgroundOpacity={0}
+          speedMin={0.4}
+          speedMax={1.3}
+          speedScale={1}
         />
       </div>
 
