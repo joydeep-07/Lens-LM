@@ -48,7 +48,7 @@ const QrCode = () => {
       {/* Trigger Button */}
       <button type="button" onClick={() => setIsOpen(true)} className="">
         <Coffee
-          size={18}
+          size={16}
           className="text-[var(--text-secondary)] hover:text-[var(--google-green)] "
         />
       </button>

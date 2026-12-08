@@ -4,6 +4,7 @@ import StatusBadge from "../ui/StatusBadge";
 import PopupModal from "../components/PopupModal";
 import AuthCard from "../ui/AuthCard";
 import ThemeToggle from "../components/ThemeToggle";
+import QrCode from "../ui/QrCode";
 
 const Navbar = () => {
   const [authMode, setAuthMode] = useState("login");
@@ -87,7 +88,11 @@ const Navbar = () => {
 
           <div className="h-7 border border-[var(--border-light)]/50 "></div>
 
-          <ThemeToggle showName={false} />
+          <div className="flex gap-4">
+           
+            <ThemeToggle showName={false} />
+            <QrCode />
+          </div>
         </div>
       </div>
     </nav>
