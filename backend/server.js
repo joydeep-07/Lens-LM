@@ -10,6 +10,7 @@ import multer from "multer";
 
 import authRoutes from "./routes/auth.route.js";
 import chatRoutes from "./routes/chat.route.js";
+import rulesRoutes from "./routes/rules.route.js";
 
 const app = express();
 
@@ -212,6 +213,7 @@ app.get("/api/auth/email-status", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/auth", chatRoutes);
+app.use("/api/auth", rulesRoutes);
 
 // ----------------------------------------------------
 // Unknown routes & error handling.

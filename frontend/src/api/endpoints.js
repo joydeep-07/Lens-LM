@@ -36,6 +36,11 @@ const endpoints = {
     `${BASE_URL}/auth/chats/${encodeURIComponent(chatId)}/files/${encodeURIComponent(fileId)}/download`,
   deleteFile: (chatId, fileId) =>
     `${BASE_URL}/auth/chats/${encodeURIComponent(chatId)}/files/${encodeURIComponent(fileId)}`,
+
+  // Rules
+  getRules: `${BASE_URL}/auth/rules`,
+  saveRules: `${BASE_URL}/auth/rules`,
+  deleteRules: `${BASE_URL}/auth/rules`,
 };
 
 export default endpoints;

@@ -4,10 +4,15 @@ import PDFParser from "pdf2json";
 import mammoth from "mammoth";
 import { pipeline } from "@xenova/transformers";
 import DocumentChunk from "../models/document-chunk.model.js";
+import { DEFAULT_SYSTEM_PROMPT } from "../config/prompts.js";
 import {
   getGroqChatCompletion,
   fetchFileContentFromUrl,
 } from "./ai.service.js";
+import {
+  getCompiledUserRules,
+  appendUserRulesToPrompt,
+} from "./rules.service.js";
 
 let embedder = null;
 const getEmbedder = async () => {
@@ -135,8 +140,15 @@ export const getRagAnswer = async (chat, userMessage, modelName) => {
     content: m.content,
   }));
 
+  const compiledRules = await getCompiledUserRules(chat.user);
+  const defaultPromptWithRules = appendUserRulesToPrompt(
+    DEFAULT_SYSTEM_PROMPT,
+    compiledRules,
+    { isRag: false },
+  );
+
   if (chat.files.length === 0) {
-    return getGroqChatCompletion(history, modelName);
+    return getGroqChatCompletion(history, modelName, defaultPromptWithRules);
   }
 
   const queryEmbedding = await generateEmbedding(userMessage);
@@ -146,7 +158,7 @@ export const getRagAnswer = async (chat, userMessage, modelName) => {
   }).lean();
 
   if (allChunks.length === 0) {
-    return getGroqChatCompletion(history, modelName);
+    return getGroqChatCompletion(history, modelName, defaultPromptWithRules);
   }
 
   const scored = allChunks.map((c) => ({
@@ -157,7 +169,11 @@ export const getRagAnswer = async (chat, userMessage, modelName) => {
   scored.sort((a, b) => b.score - a.score);
   const topChunks = scored.slice(0, 5);
 
-  let systemPrompt = `You are Lens LM, an advanced AI model specialized in Retrieval-Augmented Generation (RAG). Use the provided document context to answer the user accurately.`;
+  let systemPrompt = appendUserRulesToPrompt(
+    `You are Lens LM, an advanced AI model specialized in Retrieval-Augmented Generation (RAG). Use the provided document context to answer the user accurately.`,
+    compiledRules,
+    { isRag: true },
+  );
 
   if (topChunks.length > 0) {
     const context = topChunks

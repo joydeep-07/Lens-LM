@@ -6,6 +6,8 @@ import {
   Settings,
   LayoutDashboard,
   Volume2,
+  Scale,
+  CircleCheckBig,
 } from "lucide-react";
 import ThemeToggle from "../components/ThemeToggle";
 import PopupModal from "../components/PopupModal";
@@ -15,6 +17,7 @@ import Profile from "./Profile";
 import NewChatButton from "./NewChatButton";
 import Files from "./Files";
 import VoiceSelector from "./VoiceSelector";
+import Rules from "./Rules";
 
 const SidePanel = ({
   onNewChat,
@@ -56,6 +59,17 @@ const SidePanel = ({
             size="panel"
           >
             <Files />
+          </PopupModal>
+
+          <PopupModal
+            icon={CircleCheckBig}
+            title="Rules Settings"
+            ariaLabel="Rules Settings"
+            showName={true}
+            hideNameOnLaptop={true}
+            size="panel"
+          >
+            <Rules />
           </PopupModal>
 
           <PopupModal
