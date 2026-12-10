@@ -18,25 +18,11 @@ const Hero = () => {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Continuous premium light sweep
-      gsap.fromTo(
-        glowBoxRef.current,
-        {
-          "--glow-angle": "0deg",
-        },
-        {
-          "--glow-angle": "360deg",
-          duration: 8,
-          repeat: -1,
-          ease: "none",
-        },
-      );
-
-      // Subtle ambient breathing effect
+      // Subtle ambient breathing effect only
       gsap.to(".ambient-glow", {
-        opacity: 0.75,
-        scale: 1.04,
-        duration: 3.5,
+        opacity: 0.62,
+        scale: 1.02,
+        duration: 4,
         repeat: -1,
         yoyo: true,
         ease: "sine.inOut",
@@ -65,17 +51,18 @@ const Hero = () => {
     }
   };
 
+  // Wide, feathered conic arc so the glow stays long and full across the center span
   const lCornerSweepGradient = `
     conic-gradient(
       from var(--glow-angle, 0deg) at 50% 50%,
       transparent 0deg,
-      transparent 235deg,
-      var(--google-blue) 255deg,
-      var(--google-red) 270deg,
-      var(--google-yellow) 285deg,
-      var(--google-green) 300deg,
-      rgba(255,255,255,0.9) 310deg,
-      transparent 325deg,
+      rgba(66, 133, 244, 0.16) 150deg,
+      var(--google-blue) 185deg,
+      var(--google-red) 215deg,
+      rgba(255, 255, 255, 0.85) 240deg,
+      var(--google-yellow) 265deg,
+      var(--google-green) 295deg,
+      rgba(66, 133, 244, 0.22) 325deg,
       transparent 360deg
     )
   `;
@@ -108,11 +95,8 @@ const Hero = () => {
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center pb-44 md:pb-8">
         {/* Welcome Text */}
         <div className="flex flex-col items-center text-center mb-6 md:mb-10 px-2">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--border-light)]/60 bg-[var(--bg-secondary)]/70 text-[11px] sm:text-xs mb-5 md:mb-7 backdrop-blur-md">
-            <Sparkles
-              size={13}
-              className="text-[var(--accent-primary)] shrink-0"
-            />
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--border-light)]/10 bg-[var(--bg-secondary)]/20 text-[11px] sm:text-xs mb-5 md:mb-7 backdrop-blur-md">
+           <div className="h-2.5 w-2.5 bg-[var(--google-green)] animate-pulse rounded-full"></div>
             <span className="text-[var(--text-secondary)]">
               Your intelligent document companion
             </span>
@@ -138,10 +122,10 @@ const Hero = () => {
             ref={glowBoxRef}
             className="group relative rounded-2xl md:rounded-3xl shadow-xl shadow-[var(--main)]/10"
           >
-            {/* Ambient Diffused Glow */}
+            {/* Narrowed Ambient Diffused Glow */}
             <div
               aria-hidden="true"
-              className="ambient-glow pointer-events-none absolute -inset-3 md:-inset-5 rounded-[1.75rem] md:rounded-[2rem] blur-2xl opacity-40"
+              className="ambient-glow glow-sweep-layer pointer-events-none absolute -inset-1.5 md:-inset-2.5 rounded-[1.15rem] md:rounded-[1.65rem] blur-xl opacity-35"
               style={{
                 background: lCornerSweepGradient,
               }}
@@ -150,7 +134,7 @@ const Hero = () => {
             {/* Primary Moving Light */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-[2px] rounded-2xl md:rounded-3xl opacity-70 blur-[5px] transition-opacity duration-700 group-hover:opacity-100 group-focus-within:opacity-100"
+              className="glow-sweep-layer pointer-events-none absolute -inset-[1.5px] rounded-2xl md:rounded-3xl opacity-80 blur-[4px] transition-opacity duration-700 group-hover:opacity-100 group-focus-within:opacity-100"
               style={{
                 background: lCornerSweepGradient,
               }}
@@ -159,7 +143,7 @@ const Hero = () => {
             {/* Fine Illuminated Border */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-px rounded-2xl md:rounded-3xl opacity-50"
+              className="glow-sweep-layer pointer-events-none absolute -inset-px rounded-2xl md:rounded-3xl opacity-65"
               style={{
                 background: lCornerSweepGradient,
                 padding: "1px",

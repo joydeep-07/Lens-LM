@@ -119,12 +119,29 @@ button {
   inherits: true;
 }
 
+@keyframes glowSweep {
+  from {
+    --glow-angle: 0deg;
+  }
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+.glow-sweep-layer {
+  --glow-angle: 0deg;
+  will-change: --glow-angle, opacity;
+  animation: glowSweep 9s linear infinite;
+}
+
 .ambient-glow {
   will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .glow-sweep-layer,
   .ambient-glow {
     animation: none !important;
+    transition: none !important;
   }
 }
