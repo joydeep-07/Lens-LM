@@ -289,12 +289,24 @@ const ChatBot = () => {
         >
           {/* Navbar */}
           <nav className="flex items-center justify-between rounded-xl px-3 py-2">
-            <div className="flex gap-3 items-center">
-              <img src="./logo.svg" className="h-8" alt="" />
-              <span className="font-heading text-lg sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
+            {/* LOGO AND TITLE */}
+            <a
+              href="#"
+              className="flex items-center justify-start gap-2 md:gap-3 shrink-0 w-fit"
+            >
+              <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center shrink-0">
+                <img
+                  src="/logo.svg"
+                  alt="Lens LM Logo"
+                  className="h-6 w-6 sm:h-7 sm:w-7 md:h-9 md:w-9 object-contain"
+                />
+              </div>
+
+              <span className="font-heading text-base sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
                 Lens L<span className="text-xs sm:text-sm">M</span>
               </span>
-            </div>
+            </a>
+
             <div className="flex items-center gap-3">
               <Wifi />
               <StatusBadge />
