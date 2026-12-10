@@ -280,7 +280,7 @@ const ChatBot = () => {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[var(--main)] text-[var(--text-main)]">
+    <div className="flex md:h-screen h-dvh overflow-hidden bg-[var(--main)] text-[var(--text-main)]">
       {/* ==================== DESKTOP LAYOUT (UNTOUCHED) ==================== */}
       <div className="hidden md:flex w-full h-full overflow-hidden">
         <div
@@ -291,9 +291,9 @@ const ChatBot = () => {
           <nav className="flex items-center justify-between rounded-xl px-3 py-2">
             <div className="flex gap-3 items-center">
               <img src="./logo.svg" className="h-8" alt="" />
-              <h1 className="text-2xl text-[var(--text-main)]/80 font-light tracking-tight font-heading">
-                Lens L<span className="text-lg ">M</span>.
-              </h1>
+              <span className="font-heading text-base sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
+                Lens L<span className="text-xs sm:text-sm">M</span>
+              </span>
             </div>
             <div className="flex items-center gap-3">
               <Wifi />
@@ -474,8 +474,12 @@ const ChatBot = () => {
           </div>
           <div className="flex items-center gap-2">
             <NewChatButton onClick={handleNewChat} />
-            <Link to={"/profile"} >
-              <User size={18} strokeWidth={1.8} className="shrink-0 text-[var(--text-secondary)] " />
+            <Link to={"/profile"}>
+              <User
+                size={18}
+                strokeWidth={1.8}
+                className="shrink-0 text-[var(--text-secondary)] "
+              />
             </Link>
             {/* <StatusBadge /> */}
           </div>
