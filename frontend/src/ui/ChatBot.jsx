@@ -291,7 +291,7 @@ const ChatBot = () => {
           <nav className="flex items-center justify-between rounded-xl px-3 py-2">
             <div className="flex gap-3 items-center">
               <img src="./logo.svg" className="h-8" alt="" />
-              <span className="font-heading text-base sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
+              <span className="font-heading text-lg sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
                 Lens L<span className="text-xs sm:text-sm">M</span>
               </span>
             </div>
