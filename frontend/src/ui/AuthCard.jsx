@@ -29,7 +29,7 @@ const AuthCard = ({
 
   return (
     <div
-      className={`relative w-full max-w-md md:max-w-6xl overflow-hidden rounded-xl sm:rounded-2xl border border-[var(--border-light)] border-t-[3px] border-t-[var(--google-blue)] bg-[var(--bg-main)] text-[var(--text-main)] shadow-xl sm:shadow-2xl backdrop-blur-xl ${className}`}
+      className={`relative w-full max-w-md md:max-w-6xl overflow-hidden rounded-3xl sm:rounded-2xl md:border border-[var(--border-light)] md:border-t-2 border-t-[var(--google-blue)] bg-[var(--bg-main)] text-[var(--text-main)] shadow-xl sm:shadow-2xl backdrop-blur-xl ${className}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr]">
         {/* LEFT COLUMN (DESKTOP) */}

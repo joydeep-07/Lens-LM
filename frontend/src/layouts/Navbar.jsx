@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import StatusBadge from "../ui/StatusBadge";
 import PopupModal from "../components/PopupModal";
+import BottomDrawer from "../components/BottomDrawer";
 import AuthCard from "../ui/AuthCard";
 import ThemeToggle from "../components/ThemeToggle";
 import QrCode from "../ui/QrCode";
@@ -10,12 +11,24 @@ const Navbar = () => {
   const [authMode, setAuthMode] = useState("login");
   const [authLoading, setAuthLoading] = useState(false);
   const [socialMessage, setSocialMessage] = useState("");
+  const [isMobileAuthOpen, setIsMobileAuthOpen] = useState(false);
 
   const handleAuthModeChange = (mode) => {
     if (authLoading || authMode === mode) return;
     setSocialMessage("");
     setAuthMode(mode);
   };
+
+  const renderAuthCard = () => (
+    <AuthCard
+      authMode={authMode}
+      onModeChange={handleAuthModeChange}
+      loading={authLoading}
+      onLoadingChange={setAuthLoading}
+      socialMessage={socialMessage}
+      onSocialMessageChange={setSocialMessage}
+    />
+  );
 
   return (
     <nav className="sticky top-0 z-50 w-full px-2 sm:px-6 py-2 sm:py-3">
@@ -62,27 +75,47 @@ const Navbar = () => {
           </Link>
         </div>
 
-        {/* RIGHT: SIGN IN POPUP + STATUS BADGE + UTILITIES */}
+        {/* RIGHT: SIGN IN (DRAWER ON MOBILE, POPUP MODAL ON DESKTOP) + STATUS BADGE + UTILITIES */}
         <div className="flex items-center justify-end gap-1.5 sm:gap-2.5 md:gap-3 shrink-0">
-          <PopupModal
-            dotColor="bg-white"
-            title="Sign In"
-            ariaLabel="Open Sign In modal"
-            showName={true}
-            alwaysShowName={true}
-            size="xl"
-            triggerClassName="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-[var(--google-blue)] border border-[var(--border-light)]/50 text-[10px] font-medium text-white hover:border-[var(--border-light)] transition-colors cursor-pointer whitespace-nowrap"
-            labelClassName="tracking-wider font-medium text-white whitespace-nowrap"
-          >
-            <AuthCard
-              authMode={authMode}
-              onModeChange={handleAuthModeChange}
-              loading={authLoading}
-              onLoadingChange={setAuthLoading}
-              socialMessage={socialMessage}
-              onSocialMessageChange={setSocialMessage}
-            />
-          </PopupModal>
+          {/* Mobile Sign In Trigger + Bottom Drawer (<768px) */}
+          <div className="md:hidden">
+            <button
+              type="button"
+              onClick={() => setIsMobileAuthOpen(true)}
+              aria-label="Open Sign In drawer"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-[var(--google-blue)] border border-[var(--border-light)]/50 text-[10px] font-medium text-white hover:border-[var(--border-light)] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-white shrink-0" />
+              <span className="tracking-wider font-medium text-white whitespace-nowrap">
+                Sign In
+              </span>
+            </button>
+
+            <BottomDrawer
+              isOpen={isMobileAuthOpen}
+              onOpenChange={setIsMobileAuthOpen}
+              title="Sign In"
+              ariaLabel="Sign In drawer"
+            >
+              {renderAuthCard()}
+            </BottomDrawer>
+          </div>
+
+          {/* Desktop/Laptop Sign In Popup Modal (>=768px) - Unchanged */}
+          <div className="hidden md:block">
+            <PopupModal
+              dotColor="bg-white"
+              title="Sign In"
+              ariaLabel="Open Sign In modal"
+              showName={true}
+              alwaysShowName={true}
+              size="xl"
+              triggerClassName="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-[var(--google-blue)] border border-[var(--border-light)]/50 text-[10px] font-medium text-white hover:border-[var(--border-light)] transition-colors cursor-pointer whitespace-nowrap"
+              labelClassName="tracking-wider font-medium text-white whitespace-nowrap"
+            >
+              {renderAuthCard()}
+            </PopupModal>
+          </div>
 
           <StatusBadge />
 

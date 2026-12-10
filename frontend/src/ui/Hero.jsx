@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ChevronDown, Mic, Plus, ArrowUp, Sparkles } from "lucide-react";
+import { ChevronDown, Mic, Plus, ArrowUp } from "lucide-react";
 import Navbar from "../layouts/Navbar";
 import Footer from "../layouts/Footer";
 import { DottedGlowBackground } from "../components/DottedGlowBackground";
 import PopupModal from "../components/PopupModal";
+import BottomDrawer from "../components/BottomDrawer";
 import AuthCard from "../ui/AuthCard";
 import { toast } from "sonner";
+
+const MOBILE_QUERY = "(max-width: 767px)";
 
 const Hero = () => {
   const glowBoxRef = useRef(null);
@@ -15,6 +18,21 @@ const Hero = () => {
   const [authMode, setAuthMode] = useState("login");
   const [authLoading, setAuthLoading] = useState(false);
   const [socialMessage, setSocialMessage] = useState("");
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia(MOBILE_QUERY).matches
+      : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mediaQuery = window.matchMedia(MOBILE_QUERY);
+    const updateViewport = () => setIsMobile(mediaQuery.matches);
+
+    updateViewport();
+    mediaQuery.addEventListener("change", updateViewport);
+    return () => mediaQuery.removeEventListener("change", updateViewport);
+  }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -50,6 +68,17 @@ const Hero = () => {
       handleSendMessage();
     }
   };
+
+  const renderAuthCard = () => (
+    <AuthCard
+      authMode={authMode}
+      onModeChange={handleAuthModeChange}
+      loading={authLoading}
+      onLoadingChange={setAuthLoading}
+      socialMessage={socialMessage}
+      onSocialMessageChange={setSocialMessage}
+    />
+  );
 
   // Wide, feathered conic arc so the glow stays long and full across the center span
   const lCornerSweepGradient = `
@@ -96,7 +125,7 @@ const Hero = () => {
         {/* Welcome Text */}
         <div className="flex flex-col items-center text-center mb-6 md:mb-10 px-2">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--border-light)]/10 bg-[var(--bg-secondary)]/20 text-[11px] sm:text-xs mb-5 md:mb-7 backdrop-blur-md">
-           <div className="h-2.5 w-2.5 bg-[var(--google-green)] animate-pulse rounded-full"></div>
+            <div className="h-2.5 w-2.5 bg-[var(--google-green)] animate-pulse rounded-full" />
             <span className="text-[var(--text-secondary)]">
               Your intelligent document companion
             </span>
@@ -221,21 +250,25 @@ const Hero = () => {
         </div>
       </div>
 
+      {/* Mobile Auth Bottom Drawer (<768px) */}
+      <BottomDrawer
+        isOpen={isMobile && isAuthOpen}
+        onOpenChange={setIsAuthOpen}
+        title="Sign In"
+        ariaLabel="Authentication drawer"
+      >
+        {renderAuthCard()}
+      </BottomDrawer>
+
+      {/* Desktop/Laptop Auth Popup Modal (>=768px) */}
       <PopupModal
         title="Sign In"
         ariaLabel="Authentication modal"
         size="xl"
-        isOpen={isAuthOpen}
+        isOpen={!isMobile && isAuthOpen}
         onOpenChange={setIsAuthOpen}
       >
-        <AuthCard
-          authMode={authMode}
-          onModeChange={handleAuthModeChange}
-          loading={authLoading}
-          onLoadingChange={setAuthLoading}
-          socialMessage={socialMessage}
-          onSocialMessageChange={setSocialMessage}
-        />
+        {renderAuthCard()}
       </PopupModal>
 
       {/* Footer hidden on mobile screens (<768px) */}
