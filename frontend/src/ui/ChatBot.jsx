@@ -302,7 +302,7 @@ const ChatBot = () => {
                 />
               </div>
 
-              <span className="font-heading text-base sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
+              <span className="font-heading text-sm sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
                 Lens L<span className="text-xs sm:text-sm">M</span>
               </span>
             </a>
