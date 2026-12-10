@@ -26,6 +26,7 @@ import NewChatButton from "./NewChatButton";
 import Wifi from "./Wifi";
 import ThoughtLine from "./ThoughtLine";
 import StatusBadge from "./StatusBadge";
+import Navbar from "../layouts/Navbar";
 
 const ChatBot = () => {
   const [message, setMessage] = useState("");
@@ -288,30 +289,7 @@ const ChatBot = () => {
           className="flex flex-col justify-between bg-[var(--bg-main)] rounded-xl border-r border-[var(--border-light)]/50 gap-2 p-2 shrink-0"
         >
           {/* Navbar */}
-          <nav className="flex items-center justify-between rounded-xl px-3 py-2">
-            {/* LOGO AND TITLE */}
-            <a
-              href="#"
-              className="flex items-center justify-start gap-2 md:gap-3 shrink-0 w-fit"
-            >
-              <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center shrink-0">
-                <img
-                  src="/logo.svg"
-                  alt="Lens LM Logo"
-                  className="h-6 w-6 sm:h-7 sm:w-7 md:h-9 md:w-9 object-contain"
-                />
-              </div>
-
-              <span className="font-heading text-sm sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
-                Lens L<span className="text-xs sm:text-sm">M</span>
-              </span>
-            </a>
-
-            <div className="flex items-center gap-3">
-              <Wifi />
-              <StatusBadge />
-            </div>
-          </nav>
+          <Navbar variant="chat" />
 
           <div className="flex h-full gap-2 w-full overflow-hidden">
             <SidePanel
@@ -470,32 +448,11 @@ const ChatBot = () => {
       {/* ==================== MOBILE LAYOUT ==================== */}
       <div className="flex md:hidden flex-col w-full h-full overflow-hidden relative bg-[var(--bg-main)]">
         {/* Mobile Navbar */}
-        <nav className="flex items-center justify-between px-3 py-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsMobileSidePanelOpen(true)}
-              className="p-1 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-secondary)]"
-            >
-              <div className="flex gap-4">
-                <img src="./logo.svg" className="h-7" alt="" />
-                <h1 className="text-2xl text-[var(--text-main)]/80 font-light tracking-tight font-heading">
-                  Lens L<span className="text-sm">M</span>.
-                </h1>
-              </div>
-            </button>
-          </div>
-          <div className="flex items-center gap-2">
-            <NewChatButton onClick={handleNewChat} />
-            <Link to={"/profile"}>
-              <User
-                size={18}
-                strokeWidth={1.8}
-                className="shrink-0 text-[var(--text-secondary)] "
-              />
-            </Link>
-            {/* <StatusBadge /> */}
-          </div>
-        </nav>
+        <Navbar
+          variant="chat"
+          onNewChat={handleNewChat}
+          onOpenSidePanel={() => setIsMobileSidePanelOpen(true)}
+        />
 
         {/* Mobile Chat Area */}
         <div className="flex-1 overflow-y-auto px-2 py-2 space-y-4">
