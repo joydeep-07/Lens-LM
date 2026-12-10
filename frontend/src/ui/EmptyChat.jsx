@@ -18,22 +18,20 @@ const EmptyChat = () => {
     }
   };
 
-  // Get user name and randomly display last name, first name, or full name
+  // Get user name and display first name
   const getDisplayName = () => {
     const fullName = user?.name || user?.fullName || "";
     if (!fullName) return "";
 
     const nameParts = fullName.trim().split(" ");
     const firstName = nameParts[0];
-    const lastName =
-      nameParts.length > 1 ? nameParts[nameParts.length - 1] : firstName;
 
     const randomChoice = Math.random();
     if (randomChoice < 0.33) {
-      return firstName; // Sometimes first name
+      return firstName;
     } else {
-      return firstName; // you can dsplay last name
-    } 
+      return firstName;
+    }
   };
 
   const greeting = getGreeting();
@@ -45,14 +43,17 @@ const EmptyChat = () => {
   const suggestions = [
     {
       title: "Summarize",
+      mobileTitle: "Summarize this Document",
       description: "Get a clear overview of the uploaded PDF",
     },
     {
       title: "Explain in simple terms",
+      mobileTitle: "Simplify the complex terms",
       description: "Break down complex sections",
     },
     {
       title: "Find specific information",
+      mobileTitle: "Find key details form source file",
       description: "Ask about any detail from the uploaded source",
     },
   ];
@@ -92,15 +93,16 @@ const EmptyChat = () => {
               rounded-full
               border border-[var(--border-light)]/50
               bg-[var(--bg-secondary)]/50
-              px-4 py-3
+              px-3.5 py-2 sm:px-4 sm:py-3
               text-left
               transition-colors duration-200
               hover:bg-[var(--bg-card)]/50
             "
           >
-            <span className="mr-2 text-xs font-semibold text-[var(--text-main)]">
-              {item.title}{" "}
-              <span className="text-xs font-normal text-[var(--text-main)] opacity-50">
+            <span className="text-xs font-semibold text-[var(--text-main)]">
+              <span className="sm:hidden">{item.mobileTitle}</span>
+              <span className="hidden sm:inline">{item.title}</span>
+              <span className="hidden sm:inline ml-2 text-xs font-normal text-[var(--text-main)] opacity-50">
                 {item.description}
               </span>
             </span>
