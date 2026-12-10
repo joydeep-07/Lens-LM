@@ -60,11 +60,16 @@ const StatusBadge = () => {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          aria-label="View system status details"
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-card)]/50 border border-[var(--border-light)]/50 text-[10px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-light)] transition-colors cursor-pointer"
+          aria-label={`View system status details (${text})`}
+          title={text}
+          className="flex items-center justify-center md:gap-2 p-2 md:px-3 md:py-1.5 rounded-full bg-[var(--bg-card)]/50 border border-[var(--border-light)]/50 text-[10px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-light)] transition-colors cursor-pointer"
         >
-          <span className={`h-2 w-2 rounded-full ${dotColor} ${pulse}`} />
-          <span className="tracking-wider font-medium">{text}</span>
+          <span
+            className={`h-2.5 w-2.5 md:h-2 md:w-2 rounded-full shrink-0 ${dotColor} ${pulse}`}
+          />
+          <span className="hidden md:inline tracking-wider font-medium">
+            {text}
+          </span>
         </button>
       </div>
 
@@ -77,11 +82,11 @@ const StatusBadge = () => {
       >
         <div
           aria-labelledby="status-modal-title"
-          className="relative flex w-full flex-col items-center rounded-sm border border-[var(--border-light)]/40 bg-[var(--bg-main)] px-5 py-6 shadow-md max-h-[calc(100dvh-2rem)] overflow-y-auto"
+          className="relative flex w-full flex-col items-center rounded-sm border border-[var(--border-light)]/40 bg-[var(--bg-main)] px-4 sm:px-5 py-5 sm:py-6 shadow-md max-h-[calc(100dvh-2rem)] overflow-y-auto"
         >
           {/* Status icon */}
           <div
-            className={`flex items-center justify-center rounded-full border p-4 ${
+            className={`flex items-center justify-center rounded-full border p-3.5 sm:p-4 ${
               isHealthy === null
                 ? "border-[var(--google-yellow)]/20 bg-[var(--google-yellow)]/10"
                 : "border-[var(--border-light)]/20 bg-[var(--bg-card)]/40"
@@ -93,10 +98,7 @@ const StatusBadge = () => {
                 size={22}
               />
             ) : isHealthy ? (
-              <CheckCircle2
-                className="text-[var(--google-green)]"
-                size={22}
-              />
+              <CheckCircle2 className="text-[var(--google-green)]" size={22} />
             ) : (
               <AlertCircle className="text-[var(--google-red)]" size={22} />
             )}
@@ -105,7 +107,7 @@ const StatusBadge = () => {
           {/* Status title */}
           <h2
             id="status-modal-title"
-            className="mt-4 text-center font-heading text-lg font-medium tracking-wider text-[var(--text-main)]"
+            className="mt-4 text-center font-heading text-base sm:text-lg font-medium tracking-wider text-[var(--text-main)]"
           >
             {isHealthy === null
               ? "Checking system status..."
@@ -124,10 +126,10 @@ const StatusBadge = () => {
           </p>
 
           {/* Status indicator footer */}
-          <div className="mt-5 flex w-full items-center justify-between border-t border-[var(--border-light)]/40 pt-4">
+          <div className="mt-5 flex w-full items-center justify-between gap-3 border-t border-[var(--border-light)]/40 pt-4">
             <div className="flex items-center gap-2">
               <span
-                className={`h-2 w-2 rounded-full ${
+                className={`h-2 w-2 rounded-full shrink-0 ${
                   isHealthy === null
                     ? "bg-[var(--google-yellow)]"
                     : isHealthy
@@ -147,7 +149,7 @@ const StatusBadge = () => {
             <button
               type="button"
               onClick={handleClose}
-              className="h-9 rounded-sm bg-[var(--text-main)] px-5 text-sm font-medium text-[var(--bg-main)] transition-opacity hover:opacity-80 cursor-pointer"
+              className="h-9 rounded-sm bg-[var(--text-main)] px-4 sm:px-5 text-xs sm:text-sm font-medium text-[var(--bg-main)] transition-opacity hover:opacity-80 cursor-pointer shrink-0"
             >
               Got it
             </button>
