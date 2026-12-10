@@ -22,7 +22,7 @@ const ThemeToggle = ({
         onClick={() => dispatch(toggleTheme())}
         title={labelText}
         aria-label={labelText}
-        className="w-fit rounded-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card)]/50 hover:text-[var(--text-main)] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+        className="w-fit rounded-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card)]/50 p-2 hover:text-[var(--text-main)] transition-colors flex items-center justify-center gap-2 cursor-pointer"
       >
         <motion.div
           key={theme}
