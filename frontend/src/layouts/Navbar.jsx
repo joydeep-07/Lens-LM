@@ -31,8 +31,8 @@ const Navbar = () => {
   );
 
   return (
-    <nav className="sticky top-0 z-50 w-full px-2 sm:px-6 py-2 sm:py-3">
-      <div className="mx-auto grid w-full grid-cols-2 md:grid-cols-3 items-center gap-2 sm:gap-4 rounded-2xl md:rounded-none bg-[var(--bg-main)]/80 md:bg-transparent backdrop-blur-md md:backdrop-blur-none px-2.5 py-1.5 md:p-0">
+    <nav className="sticky top-0 z-50 w-full px-0 sm:px-6 py-0 sm:py-3">
+      <div className="mx-auto grid w-full grid-cols-2 md:grid-cols-3 border border-[var(--border-light)]/20 items-center gap-2 sm:gap-4 rounded-full md:rounded-none bg-[var(--bg-main)]/80 md:bg-transparent backdrop-blur-md md:backdrop-blur-none px-3 py-3 md:p-0">
         {/* LOGO AND TITLE */}
         <a
           href="#"
