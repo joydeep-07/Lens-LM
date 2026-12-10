@@ -59,7 +59,7 @@ const Navbar = ({
         <Link
           to="/profile"
           aria-label="Open profile"
-          className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[var(--border-light)]/50 text-[10px] font-medium text-[var(--text-main)] hover:border-[var(--google-blue)] transition-colors whitespace-nowrap"
+          className="flex md:hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[var(--border-light)]/50 text-[10px] font-medium text-[var(--text-main)] hover:border-[var(--google-blue)] transition-colors whitespace-nowrap"
         >
           <User
             size={14}
@@ -160,7 +160,7 @@ const Navbar = ({
           </Link>
         </div>
 
-        {/* Right: Chat Controls + Status + Profile/Auth */}
+        {/* Right: Chat Controls + Status + Mobile Profile/Auth */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {onNewChat && (
             <div className="md:hidden">
@@ -174,7 +174,9 @@ const Navbar = ({
 
           <StatusBadge />
 
-          <div className="h-5 border-l border-[var(--border-light)]/50 shrink-0" />
+          <div
+            className={`${isAuthenticated ? "md:hidden" : ""} h-5 border-l border-[var(--border-light)]/50 shrink-0`}
+          />
 
           {!isAuthenticated && <ThemeToggle showName={false} />}
 
@@ -186,7 +188,7 @@ const Navbar = ({
 
   return (
     <nav className="sticky top-0 z-50 w-full px-0 sm:px-6 py-0 sm:py-3">
-      <div className="mx-auto grid w-full grid-cols-2 md:grid-cols-3 md:border-none border border-[var(--border-light)]/20 items-center gap-2 sm:gap-4 rounded-full md:rounded-none bg-[var(--bg-main)]/80 md:bg-transparent backdrop-blur-md md:backdrop-blur-none px-4 py-3 md:p-0">
+      <div className="mx-auto grid w-full grid-cols-2 md:grid-cols-3 border border-[var(--border-light)]/20 items-center gap-2 sm:gap-4 rounded-full md:rounded-none bg-[var(--bg-main)]/80 md:bg-transparent backdrop-blur-md md:backdrop-blur-none px-4 py-3 md:p-0">
         {/* LOGO AND TITLE */}
         <Link
           to="/"
@@ -235,9 +237,7 @@ const Navbar = ({
 
           <StatusBadge />
 
-          {(!isAuthenticated || true) && (
-            <div className="hidden md:block h-5 sm:h-7 border-l border-[var(--border-light)]/50 shrink-0" />
-          )}
+          <div className="hidden md:block h-5 sm:h-7 border-l border-[var(--border-light)]/50 shrink-0" />
 
           <div className="flex items-center gap-2 md:gap-4 shrink-0">
             {!isAuthenticated && <ThemeToggle showName={false} />}
