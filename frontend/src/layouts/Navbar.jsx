@@ -56,22 +56,20 @@ const Navbar = ({
   const renderAuthControls = () => {
     if (isAuthenticated) {
       return (
-        <Link
-          to="/profile"
-          aria-label="Open profile"
-          className="flex md:hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[var(--border-light)]/50 text-[10px] font-medium text-[var(--text-main)] hover:border-[var(--google-blue)] transition-colors whitespace-nowrap"
-        >
-          <User
-            size={14}
-            strokeWidth={1.8}
-            className="shrink-0 text-[var(--text-secondary)]"
-          />
-          {!isChat && user?.name && (
-            <span className="hidden sm:inline tracking-wider font-medium truncate max-w-[110px]">
-              {user.name}
-            </span>
-          )}
-        </Link>
+        <>
+          <Link
+            to="/profile"
+            aria-label="Open profile"
+            className="flex md:hidden items-center gap-1.5 px-1.5 sm:px-3 py-1.5 text-[10px] font-medium text-[var(--text-main)] hover:border-[var(--google-blue)] transition-colors whitespace-nowrap"
+          >
+            <User
+              size={18}
+              strokeWidth={1.8}
+              className="shrink-0 text-[var(--text-secondary)]"
+            />
+           
+          </Link>
+        </>
       );
     }
 
@@ -174,13 +172,11 @@ const Navbar = ({
 
           <StatusBadge />
 
-          <div
-            className={`${isAuthenticated ? "md:hidden" : ""} h-5 border-l border-[var(--border-light)]/50 shrink-0`}
-          />
+          
 
           {!isAuthenticated && <ThemeToggle showName={false} />}
 
-          {renderAuthControls()}
+          {/* {renderAuthControls()} */}
         </div>
       </nav>
     );
