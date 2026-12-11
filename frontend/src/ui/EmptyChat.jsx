@@ -16,7 +16,7 @@ const buildGreeting = (firstName) => {
 
   const timeTemplates = {
     morning: [
-      (name) => (name ? `Good morning, ${name}!` : "Good morning!"),
+      (name) => (name ? `Good Morning, ${name}!` : "Good Morning!"),
       (name) => (name ? `Morning, ${name}!` : "Top of the morning!"),
       (name) => (name ? `Rise and shine, ${name}!` : "Ready to dive in?"),
       (name) => (name ? `Fresh start today, ${name}?` : "Fresh start today?"),
@@ -100,7 +100,7 @@ const EmptyChat = ({ onSelectSuggestion }) => {
       {/* Greeting */}
       <div className="relative z-10">
         <GradientText
-          colors={["#4285F4", "#EA4335", "#FBBC04", "#34A853"]}
+          colors={["#2563EB", "#06B6D4", "#10B981", "#5EEAD4"]}
           animationSpeed={8}
           variant="linear"
           glow={0}
