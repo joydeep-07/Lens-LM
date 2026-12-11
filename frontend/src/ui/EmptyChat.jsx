@@ -1,44 +1,81 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { easeInOut, motion } from "framer-motion";
 import { useSelector } from "react-redux";
 import GradientText from "../components/GradientText";
 
-const EmptyChat = () => {
+const getTimePeriod = (hour) => {
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 22) return "evening";
+  return "night";
+};
+
+const buildGreeting = (firstName) => {
+  const hour = new Date().getHours();
+  const period = getTimePeriod(hour);
+
+  const timeTemplates = {
+    morning: [
+      (name) => (name ? `Good morning, ${name}!` : "Good morning!"),
+      (name) => (name ? `Morning, ${name}!` : "Top of the morning!"),
+      (name) => (name ? `Rise and shine, ${name}!` : "Ready to dive in?"),
+      (name) => (name ? `Fresh start today, ${name}?` : "Fresh start today?"),
+    ],
+    afternoon: [
+      (name) => (name ? `Good afternoon, ${name}!` : "Good afternoon!"),
+      (name) =>
+        name ? `Hey ${name}, what's on your mind?` : "What's on your mind?",
+      (name) => (name ? `What's up, ${name}?` : "What's up?"),
+      (name) =>
+        name ? `How's your day going, ${name}?` : "How's your day going?",
+    ],
+    evening: [
+      (name) => (name ? `Good evening, ${name}!` : "Good evening!"),
+      (name) =>
+        name
+          ? `Hey ${name}, winding down or diving in?`
+          : "Winding down or diving in?",
+      (name) => (name ? `Welcome back, ${name}!` : "Welcome back!"),
+      (name) =>
+        name
+          ? `What are we exploring tonight, ${name}?`
+          : "What are we exploring tonight?",
+    ],
+    night: [
+      (name) =>
+        name
+          ? `Burning the midnight oil, ${name}?`
+          : "Burning the midnight oil?",
+      (name) => (name ? `Late night session, ${name}?` : "Late night session?"),
+      (name) => (name ? `Still going strong, ${name}!` : "Still going strong!"),
+      (name) =>
+        name
+          ? `Hey ${name}, what can I help with?`
+          : "Hey there, what can I help with?",
+    ],
+  };
+
+  const anytimeTemplates = [
+    (name) => (name ? `Hey ${name}!` : "Hey there!"),
+    (name) => (name ? `Good to see you, ${name}!` : "Good to see you!"),
+    (name) => (name ? `Hello, ${name}!` : "Hello!"),
+    (name) => (name ? `Ready when you are, ${name}.` : "Ready when you are."),
+  ];
+
+  const pool = [...timeTemplates[period], ...anytimeTemplates];
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  return pick(firstName);
+};
+
+const EmptyChat = ({ onSelectSuggestion }) => {
   const user = useSelector((state) => state.auth.user);
 
-  // Determine greeting based on current time of day
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 10) {
-      return "Good Morning";
-    } else if (hour < 16) {
-      return "What's up";
-    } else {
-      return "Good Evening";
-    }
-  };
-
-  // Get user name and display first name
-  const getDisplayName = () => {
+  const firstName = useMemo(() => {
     const fullName = user?.name || user?.fullName || "";
-    if (!fullName) return "";
+    return fullName.trim().split(/\s+/)[0] || "";
+  }, [user?.name, user?.fullName]);
 
-    const nameParts = fullName.trim().split(" ");
-    const firstName = nameParts[0];
-
-    const randomChoice = Math.random();
-    if (randomChoice < 0.33) {
-      return firstName;
-    } else {
-      return firstName;
-    }
-  };
-
-  const greeting = getGreeting();
-  const displayName = getDisplayName();
-  const headingText = displayName
-    ? `${greeting}, ${displayName}`
-    : `${greeting}`;
+  const headingText = useMemo(() => buildGreeting(firstName), [firstName]);
 
   const suggestions = [
     {
@@ -53,7 +90,7 @@ const EmptyChat = () => {
     },
     {
       title: "Find specific information",
-      mobileTitle: "Find key details form source file",
+      mobileTitle: "Find key details from source file",
       description: "Ask about any detail from the uploaded source",
     },
   ];
@@ -69,7 +106,7 @@ const EmptyChat = () => {
           glow={0}
         >
           <h1 className="mb-4 font-heading text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[var(--text-main)]">
-            {headingText}!
+            {headingText}
           </h1>
         </GradientText>
 
@@ -84,6 +121,8 @@ const EmptyChat = () => {
         {suggestions.map((item, idx) => (
           <motion.button
             key={idx}
+            type="button"
+            onClick={() => onSelectSuggestion?.(item.title)}
             layout
             transition={{ duration: 0.3, ease: easeInOut }}
             whileHover={{ scale: 1 }}

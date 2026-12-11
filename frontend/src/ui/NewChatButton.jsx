@@ -16,7 +16,7 @@ const NewChatButton = ({
         aria-label="New chat"
         className="w-full rounded-lg p-2.5 text-[var(--text-secondary)] flex items-center justify-start md:justify-center gap-2 hover:text-[var(--text-main)] transition-colors hover:bg-[var(--bg-card)]"
       >
-        <CircleFadingPlus size={22} strokeWidth={1.8} className="shrink-0" />
+        <CircleFadingPlus size={17} strokeWidth={1.8} className="shrink-0" />
         {showName && (
           <span
             className={`text-sm font-medium ${
