@@ -20,6 +20,8 @@ import {
   FolderKanban,
 } from "lucide-react";
 
+import ComingSoonSettings from "../settings/ComingSoonSettings";
+
 import GeneralSettings from "../settings/General";
 import ProfileSettings from "../settings/ProfileSettings";
 
@@ -70,7 +72,7 @@ const Settings = () => {
   // Active tab helper data
   const activeTabItem = allTabs.find((tab) => tab.id === activeTab);
   const ActiveIcon = activeTabItem?.icon || FolderKanban;
-  const tabLabel = activeTabItem?.label || activeTab.replace("-", " ");
+  const tabLabel = activeTabItem?.label || activeTab;
 
   return (
     <div className="border border-[var(--border-light)]/50 flex flex-col md:flex-row overflow-hidden rounded-xl h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
@@ -242,33 +244,7 @@ const Settings = () => {
         {TAB_COMPONENTS[activeTab] ? (
           TAB_COMPONENTS[activeTab]
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center relative select-none">
-            {/* Soft Ambient Glow */}
-            <div className="absolute w-48 h-48 bg-[(--bg-main)] rounded-full blur-3xl pointer-events-none -z-0" />
-
-            <div className="relative z-10 flex flex-col items-center max-w-sm">
-              {/* Dynamic Icon Container */}
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-2 relative group">
-                <div className="absolute inset-0 opacity-50 group-hover:opacity-100 transition-opacity" />
-                <ActiveIcon className="w-7 h-7 text-[var(--text-secondary)] group-hover:text-[var(--text-main)] transition-colors relative z-10" />
-              </div>
-
-              {/* Title */}
-              <h4 className="text-sm font-semibold text-[var(--text-main)] tracking-tight mb-1">
-                {tabLabel} Settings
-              </h4>
-
-              {/* Subtitle */}
-              <p className="text-xs max-w-xs mt-2 text-[var(--text-secondary)] leading-relaxed opacity-70">
-                Options for{" "}
-                <span className="font-medium text-[var(--text-main)]">
-                  {tabLabel}
-                </span>{" "}
-                are currently being developed and will be available in an
-                upcoming update.
-              </p>
-            </div>
-          </div>
+          <ComingSoonSettings icon={activeTabItem?.icon} label={tabLabel} />
         )}
       </div>
     </div>
