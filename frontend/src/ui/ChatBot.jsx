@@ -12,7 +12,7 @@ import {
   Logs,
   User,
 } from "lucide-react";
-import {Link} from 'react-router-dom'
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence, easeInOut } from "framer-motion";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
@@ -572,16 +572,8 @@ const ChatBot = () => {
                 animate={{ x: 0 }}
                 exit={{ x: "-100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 250 }}
-                className="absolute top-0 left-0 bottom-0 w-54 bg-[var(--bg-main)] border-r border-[var(--border-light)]/50 z-50 flex flex-col md:hidden shadow-2xl"
+                className="absolute top-0 left-0 bottom-0 w-54 bg-[var(--bg-main)] border-r border-[var(--border-light)]/20 z-50 flex flex-col md:hidden shadow-2xl"
               >
-                <div className="flex items-center justify-between px-3 py-3 shrink-0">
-                  <div className="flex items-center gap-4">
-                    <img src="./logo.svg" className="w-7" alt="" />
-                    <h2 className="text-2xl font-light text-[var(--text-main)]/85 font-heading">
-                      Lens L<span className="text-sm">M</span>.
-                    </h2>
-                  </div>
-                </div>
                 <div className="flex-1 overflow-y-auto">
                   <SidePanel
                     onNewChat={() => {

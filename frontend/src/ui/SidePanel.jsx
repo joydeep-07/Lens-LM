@@ -108,99 +108,114 @@ const SidePanel = ({
   };
 
   return (
-    <div className="w-full md:w-12 h-full flex flex-col justify-between items-start md:items-center py-4 bg-[var(--bg-main)]">
-      {/* Top Section: New Chat & Main Navigation */}
-      <div className="flex flex-col items-start md:items-center gap-4 w-full px-3 md:px-2">
-        {/* New Chat Button */}
-        <NewChatButton
-          onClick={onNewChat}
-          showName={true}
-          hideNameOnLaptop={true}
-        />
-        <div className="w-full md:w-8 h-[1px] bg-[var(--border-light)] my-1" />
-
-        {/* Chat List / History Shortcuts */}
-        <div className="flex flex-col gap-2 w-full items-start md:items-center">
-          <PopupModal
-            icon={MessageSquare}
-            title="Chat History"
-            ariaLabel="Chat History"
-            showName={true}
-            hideNameOnLaptop={true}
-            size="panel"
-          >
-            <ChatHistory onResumeChat={onResumeChat} />
-          </PopupModal>
-
-          <MobileDrawerModalItem
-            isMobile={isMobile}
-            icon={LayoutDashboard}
-            title="Documents"
-            ariaLabel="Documents"
-          >
-            <Files />
-          </MobileDrawerModalItem>
-
-          <MobileDrawerModalItem
-            isMobile={isMobile}
-            icon={CircleCheckBig}
-            title="Rules Settings"
-            ariaLabel="Rules Settings"
-          >
-            <Rules />
-          </MobileDrawerModalItem>
-
-          <MobileDrawerModalItem
-            isMobile={isMobile}
-            icon={Volume2}
-            title="Voice Settings"
-            ariaLabel="Voice Settings"
-          >
-            <VoiceSelector
-              selectedVoiceUri={selectedVoiceUri}
-              setSelectedVoiceUri={setSelectedVoiceUri}
+    <>
+      <div className="w-full md:w-12 h-full flex flex-col justify-between items-start md:items-center py-4 bg-[var(--bg-main)]">
+        {/* Top Section: New Chat & Main Navigation */}
+        <div>
+          <button className="flex md:hidden items-center gap-2 px-3 py-2 pb-10 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer">
+            <img
+              src="/logo.svg"
+              alt="Lens LM Logo"
+              className="h-6 w-6 object-contain shrink-0"
             />
-          </MobileDrawerModalItem>
+            <span className="font-heading text-lg font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
+              Lens L<span className="text-xs">M</span>
+            </span>
+          </button>
+
+          <div className="flex flex-col items-start md:items-center gap-4 w-full px-3 md:px-2">
+            {/* New Chat Button */}
+            <NewChatButton
+              onClick={onNewChat}
+              showName={true}
+              hideNameOnLaptop={true}
+            />
+            <div className="w-full md:w-8 h-[1px] bg-[var(--border-light)] my-1" />
+
+            {/* Chat List / History Shortcuts */}
+            <div className="flex flex-col gap-2 w-full items-start md:items-center">
+              <PopupModal
+                icon={MessageSquare}
+                title="Chat History"
+                ariaLabel="Chat History"
+                showName={true}
+                hideNameOnLaptop={true}
+                size="panel"
+              >
+                <ChatHistory onResumeChat={onResumeChat} />
+              </PopupModal>
+
+              <MobileDrawerModalItem
+                isMobile={isMobile}
+                icon={LayoutDashboard}
+                title="Documents"
+                ariaLabel="Documents"
+              >
+                <Files />
+              </MobileDrawerModalItem>
+
+              <MobileDrawerModalItem
+                isMobile={isMobile}
+                icon={CircleCheckBig}
+                title="Rules Settings"
+                ariaLabel="Rules Settings"
+              >
+                <Rules />
+              </MobileDrawerModalItem>
+
+              <MobileDrawerModalItem
+                isMobile={isMobile}
+                icon={Volume2}
+                title="Voice Settings"
+                ariaLabel="Voice Settings"
+              >
+                <VoiceSelector
+                  selectedVoiceUri={selectedVoiceUri}
+                  setSelectedVoiceUri={setSelectedVoiceUri}
+                />
+              </MobileDrawerModalItem>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Section: Theme, Settings, Profile */}
+        <div className="flex flex-col items-start md:items-center gap-2 w-full px-3 md:px-2">
+          <ThemeToggle showName={true} hideNameOnLaptop={true} />
+
+          <div
+            onClickCapture={handleMobileProfileRedirect}
+            className="w-full md:w-auto flex"
+          >
+            <PopupModal
+              icon={Settings}
+              title="Settings"
+              ariaLabel="Settings"
+              showName={true}
+              hideNameOnLaptop={true}
+              size="panel"
+            >
+              <Settings69 />
+            </PopupModal>
+          </div>
+
+          <div
+            onClickCapture={handleMobileProfileRedirect}
+            className="w-full md:w-auto flex"
+          >
+            <PopupModal
+              icon={User}
+              title="Profile"
+              ariaLabel="Profile"
+              showName={true}
+              hideNameOnLaptop={true}
+              size="panel"
+            >
+              <Profile />
+            </PopupModal>
+          </div>
         </div>
       </div>
-
-      {/* Bottom Section: Theme, Settings, Profile */}
-      <div className="flex flex-col items-start md:items-center gap-2 w-full px-3 md:px-2">
-        <ThemeToggle showName={true} hideNameOnLaptop={true} />
-
-        <div
-          onClickCapture={handleMobileProfileRedirect}
-          className="w-full md:w-auto flex"
-        >
-          <PopupModal
-            icon={Settings}
-            title="Settings"
-            ariaLabel="Settings"
-            showName={true}
-            hideNameOnLaptop={true}
-            size="panel"
-          >
-            <Settings69 />
-          </PopupModal>
-        </div>
-
-        <div
-          onClickCapture={handleMobileProfileRedirect}
-          className="w-full md:w-auto flex"
-        >
-          <PopupModal
-            icon={User}
-            title="Profile"
-            ariaLabel="Profile"
-            showName={true}
-            hideNameOnLaptop={true}
-            size="panel"
-          >
-            <Profile />
-          </PopupModal>
-        </div>
-      </div>
-    </div>
+    </>
   );
 };
 
