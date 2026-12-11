@@ -1,6 +1,6 @@
 # Lens LM
 
-> An AI-powered document research assistant built with React, Node.js, MongoDB, and Groq. Upload PDFs, Word documents, spreadsheets, and code files — then ask questions and get accurate answers grounded in your documents using Retrieval-Augmented Generation (RAG).
+> An AI-powered document research assistant built with React, Node.js, MongoDB, and Groq. Upload PDFs, Word documents, spreadsheets, and code files then ask questions and get accurate answers grounded in your documents using Retrieval-Augmented Generation (RAG).
 
 ---
 
