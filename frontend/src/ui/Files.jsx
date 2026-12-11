@@ -138,7 +138,7 @@ const Files = () => {
 
   return (
     <>
-      <div className="border border-[var(--border-light)]/50 flex flex-col overflow-hidden rounded-xl h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
+      <div className="border border-[var(--border-light)]/50 flex flex-col overflow-hidden rounded-3xl md:rounded-xl h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
         {/* Header & Controls */}
         <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[var(--border-light)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0 bg-[var(--bg-secondary)]/30">
           <div className="flex items-center gap-3">

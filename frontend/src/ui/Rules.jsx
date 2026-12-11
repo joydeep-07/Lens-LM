@@ -411,7 +411,7 @@ const Rules = () => {
   const charCount = content.length;
 
   return (
-    <div className="flex h-[min(37.5rem,calc(100dvh-1.75rem))] w-full flex-col overflow-hidden rounded-lg border border-[var(--border-light)]/50 bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl sm:h-[min(37.5rem,calc(100dvh-3rem))]">
+    <div className="flex h-[min(37.5rem,calc(100dvh-1.75rem))] w-full flex-col overflow-hidden rounded-t-3xl md:rounded-xl border border-[var(--border-light)]/50 bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl sm:h-[min(37.5rem,calc(100dvh-3rem))]">
       {/* VS Code Title Bar (compact 32px height) */}
       <div className="flex h-8 shrink-0 items-center justify-between border-b border-[var(--border-light)]/40 bg-[var(--bg-secondary)]/70 px-3">
         <div className="flex items-center gap-2">

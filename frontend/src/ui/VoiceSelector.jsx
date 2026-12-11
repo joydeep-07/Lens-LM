@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Volume2, Check, Mic, Play, Speaker } from "lucide-react";
+import { Check, Mic, Play, Speaker } from "lucide-react";
 import { motion } from "framer-motion";
 import Strands from "../components/Strands";
 
@@ -89,16 +89,16 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
     : "None selected";
 
   return (
-    <div className="border border-[var(--border-light)]/50 flex flex-col md:flex-row overflow-hidden rounded-xl h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
+    <div className="border border-[var(--border-light)]/50 flex flex-col md:flex-row overflow-hidden rounded-3xl md:rounded-xl h-auto md:h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-auto md:sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
       {/* Left Sidebar: Voice List Navigation */}
-      <div className="w-full md:w-64 max-h-[38%] md:max-h-none border-b md:border-b-0 md:border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none shrink-0 z-10 min-h-0">
+      <div className="w-full md:w-64 max-h-[65dvh] md:max-h-none border-b-0 md:border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none shrink-0 z-10 min-h-0">
         <div className="px-4 pt-4 pb-2 border-b border-[var(--border-light)]/20">
           <div className="text-[13px] uppercase tracking-wider text-[var(--text-main)]/80 font-semibold mb-0.5">
             Voices Available ({voices.length})
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-2 py-2 space-y-1 text-xs font-medium">
+        <div className="flex-1 overflow-y-auto px-3 py-3 grid grid-cols-2 gap-2 md:flex md:flex-col md:gap-0 md:space-y-1 md:px-2 md:py-2 text-xs font-medium">
           {voices.map((voice) => {
             const isSelected = selectedVoiceUri === voice.voiceURI;
             const cleanName = getCleanName(voice.name);
@@ -107,16 +107,16 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
               <button
                 key={voice.voiceURI}
                 onClick={() => handleVoiceSelect(voice)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded transition-colors text-left relative ${
+                className={`w-full h-[100px] md:h-auto flex items-center justify-between px-3 py-2.5 rounded-lg md:rounded border md:border-0 transition-colors text-left relative ${
                   isSelected
-                    ? "text-[var(--text-main)] font-semibold"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-main)]"
+                    ? "text-[var(--text-main)] font-semibold border-[var(--google-blue)]/50 bg-[var(--bg-card)]/60 md:bg-transparent md:border-0"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-main)] border-[var(--border-light)]/20 bg-[var(--bg-main)]/60 md:bg-transparent md:border-0"
                 }`}
               >
                 {isSelected && (
                   <motion.div
                     layoutId="activeVoiceTab"
-                    className="absolute inset-0 bg-[var(--bg-card)]/50 rounded z-0"
+                    className="hidden md:block absolute inset-0 bg-[var(--bg-card)]/50 rounded z-0"
                     transition={{
                       type: "spring",
                       stiffness: 400,
@@ -125,7 +125,7 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
                   />
                 )}
 
-                <div className="flex items-center gap-2.5 truncate z-10 min-w-0">
+                <div className="flex items-center gap-2 md:gap-2.5 truncate z-10 min-w-0">
                   <Mic
                     size={14}
                     className={`shrink-0 z-10 ${
@@ -150,8 +150,8 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
         </div>
       </div>
 
-      {/* Right Main Content Panel */}
-      <div className="flex-1 min-w-0 min-h-0 flex flex-col md:h-full overflow-y-auto relative">
+      {/* Right Main Content Panel (Hidden on mobile, visible from md up) */}
+      <div className="hidden md:flex flex-1 min-w-0 min-h-0 flex-col md:h-full overflow-y-auto relative">
         {/* Absolute Background Strands Layer */}
         <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none overflow-hidden opacity-50">
           <div className="flex items-center justify-center w-full h-full">

@@ -1,6 +1,6 @@
 // src/ui/SidePanel.jsx
-import React from "react";
-import { useNavigate } from "react-router-dom"; 
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   MessageSquare,
   User,
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import ThemeToggle from "../components/ThemeToggle";
 import PopupModal from "../components/PopupModal";
+import BottomDrawer from "../components/BottomDrawer";
 import ChatHistory from "./ChatHistory";
 import Settings69 from "./Settings";
 import Profile from "./Profile";
@@ -21,6 +22,74 @@ import Rules from "./Rules";
 
 const MOBILE_BREAKPOINT_PX = 768;
 
+const useIsMobile = (breakpointPx = MOBILE_BREAKPOINT_PX) => {
+  const getMatches = () =>
+    typeof window !== "undefined" ? window.innerWidth < breakpointPx : false;
+
+  const [isMobile, setIsMobile] = useState(getMatches);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const mediaQuery = window.matchMedia(`(max-width: ${breakpointPx - 1}px)`);
+    const handleChange = () => setIsMobile(mediaQuery.matches);
+
+    handleChange();
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, [breakpointPx]);
+
+  return isMobile;
+};
+
+const MobileDrawerModalItem = ({
+  isMobile,
+  icon,
+  title,
+  ariaLabel,
+  children,
+}) => {
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const handleMobileCapture = (e) => {
+    if (!isMobile) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDrawerOpen(true);
+  };
+
+  return (
+    <>
+      <div
+        onClickCapture={handleMobileCapture}
+        className="w-full md:w-auto flex"
+      >
+        <PopupModal
+          icon={icon}
+          title={title}
+          ariaLabel={ariaLabel || title}
+          showName={true}
+          hideNameOnLaptop={true}
+          size="panel"
+        >
+          {children}
+        </PopupModal>
+      </div>
+
+      {isMobile && (
+        <BottomDrawer
+          isOpen={isDrawerOpen}
+          onOpenChange={setIsDrawerOpen}
+          title={title}
+          ariaLabel={ariaLabel || title}
+        >
+          {children}
+        </BottomDrawer>
+      )}
+    </>
+  );
+};
+
 const SidePanel = ({
   onNewChat,
   selectedVoiceUri,
@@ -28,6 +97,7 @@ const SidePanel = ({
   onResumeChat,
 }) => {
   const navigate = useNavigate();
+  const isMobile = useIsMobile(MOBILE_BREAKPOINT_PX);
 
   const handleMobileProfileRedirect = (e) => {
     if (window.innerWidth < MOBILE_BREAKPOINT_PX) {
@@ -62,41 +132,35 @@ const SidePanel = ({
             <ChatHistory onResumeChat={onResumeChat} />
           </PopupModal>
 
-          <PopupModal
+          <MobileDrawerModalItem
+            isMobile={isMobile}
             icon={LayoutDashboard}
             title="Documents"
             ariaLabel="Documents"
-            showName={true}
-            hideNameOnLaptop={true}
-            size="panel"
           >
             <Files />
-          </PopupModal>
+          </MobileDrawerModalItem>
 
-          <PopupModal
+          <MobileDrawerModalItem
+            isMobile={isMobile}
             icon={CircleCheckBig}
             title="Rules Settings"
             ariaLabel="Rules Settings"
-            showName={true}
-            hideNameOnLaptop={true}
-            size="panel"
           >
             <Rules />
-          </PopupModal>
+          </MobileDrawerModalItem>
 
-          <PopupModal
+          <MobileDrawerModalItem
+            isMobile={isMobile}
             icon={Volume2}
             title="Voice Settings"
             ariaLabel="Voice Settings"
-            showName={true}
-            hideNameOnLaptop={true}
-            size="panel"
           >
             <VoiceSelector
               selectedVoiceUri={selectedVoiceUri}
               setSelectedVoiceUri={setSelectedVoiceUri}
             />
-          </PopupModal>
+          </MobileDrawerModalItem>
         </div>
       </div>
 
