@@ -186,8 +186,8 @@ export const sendChatMessage = async (req, res) => {
     });
 
    const modelMap = {
-     "Nova Mini": "openai/gpt-oss-20b",
-     "Nova Pro": "openai/gpt-oss-120b",
+     "Lens Mini": "openai/gpt-oss-20b",
+     "Lens Pro": "openai/gpt-oss-120b",
      "Lens Ultra": "openai/gpt-oss-120b",
    };
    const selectedGroqModel = modelMap[model] || "openai/gpt-oss-120b";
