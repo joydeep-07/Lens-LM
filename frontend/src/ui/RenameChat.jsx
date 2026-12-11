@@ -8,17 +8,35 @@ export default function RenameChat({
   chatId,
   currentTitle = "",
   onChatRenamed,
+  isOpen: externalIsOpen,
+  onOpenChange: externalOnOpenChange,
+  onClose,
 }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
   const [title, setTitle] = useState(currentTitle);
   const [loading, setLoading] = useState(false);
 
+  const isControlled = typeof externalIsOpen === "boolean";
+  const modalOpen = isControlled ? externalIsOpen : internalOpen;
+
   useEffect(() => {
     setTitle(currentTitle);
-  }, [currentTitle]);
+  }, [currentTitle, modalOpen]);
+
+  const setModalOpen = (nextOpen) => {
+    if (!isControlled) {
+      setInternalOpen(nextOpen);
+    }
+    if (typeof externalOnOpenChange === "function") {
+      externalOnOpenChange(nextOpen);
+    }
+    if (!nextOpen && typeof onClose === "function") {
+      onClose();
+    }
+  };
 
   const handleClose = () => {
-    setIsOpen(false);
+    setModalOpen(false);
   };
 
   const handleSave = async () => {
@@ -45,28 +63,30 @@ export default function RenameChat({
 
   return (
     <>
-      {/* Rename button trigger */}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setTitle(currentTitle);
-          setIsOpen(true);
-        }}
-        aria-label="Rename conversation"
-        title="Rename conversation"
-        className="rounded p-1 text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors hover:bg-[var(--bg-secondary)]"
-      >
-        <Edit3 size={13} strokeWidth={1.8} />
-      </button>
+      {/* Only render the standalone trigger when not externally controlled */}
+      {!isControlled && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setTitle(currentTitle);
+            setModalOpen(true);
+          }}
+          aria-label="Rename conversation"
+          title="Rename conversation"
+          className="rounded p-1 text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors hover:bg-[var(--bg-secondary)]"
+        >
+          <Edit3 size={13} strokeWidth={1.8} />
+        </button>
+      )}
 
       {/* Rename popup modal rendered via shared PopupModal */}
       <PopupModal
         title="Rename Conversation"
         ariaLabel="Rename Conversation"
         size="dialog"
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
+        isOpen={modalOpen}
+        onOpenChange={setModalOpen}
       >
         <div
           aria-labelledby="rename-modal-title"
@@ -92,6 +112,11 @@ export default function RenameChat({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && title.trim() && !loading) {
+                  handleSave();
+                }
+              }}
               placeholder="Conversation title..."
               autoFocus
               disabled={loading}
@@ -115,9 +140,7 @@ export default function RenameChat({
               disabled={loading || !title.trim()}
               className="h-9 rounded-sm bg-[var(--text-main)] px-5 text-xs font-medium text-[var(--bg-main)] transition-opacity hover:opacity-80 disabled:opacity-50 flex items-center gap-1.5"
             >
-              {loading && (
-                <LoaderCircle size={13} className="animate-spin" />
-              )}
+              {loading && <LoaderCircle size={13} className="animate-spin" />}
               Save
             </button>
           </div>

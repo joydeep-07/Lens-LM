@@ -38,6 +38,7 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
   const [openMenuChatId, setOpenMenuChatId] = useState(null);
   const [chatToDelete, setChatToDelete] = useState(null);
   const [chatToRename, setChatToRename] = useState(null);
+  const [isRenameOpen, setIsRenameOpen] = useState(false);
 
   const menuContainerRef = useRef(null);
 
@@ -72,7 +73,6 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
     };
   }, []);
 
-  // Close open dropdown on outside click/touch or Escape
   useEffect(() => {
     if (!openMenuChatId) return;
 
@@ -108,19 +108,25 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
     setOpenMenuChatId(null);
   }, [selectedChatId]);
 
+  const openRenameFromMenu = (chat, e) => {
+    e.stopPropagation();
+    setOpenMenuChatId(null);
+    setChatToRename(chat);
+    setIsRenameOpen(true);
+  };
+
+  const closeRenameModal = () => {
+    setIsRenameOpen(false);
+    setChatToRename(null);
+  };
+
   const handleChatRenamed = (chatId, newTitle) => {
     setChats((prev) =>
       prev.map((chat) =>
         chat.id === chatId ? { ...chat, title: newTitle } : chat,
       ),
     );
-    setChatToRename(null);
-  };
-
-  const openRenameFromMenu = (chat, e) => {
-    e.stopPropagation();
-    setOpenMenuChatId(null);
-    setChatToRename(chat);
+    closeRenameModal();
   };
 
   const promptDeleteChat = (id, e) => {
@@ -159,10 +165,9 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
 
   return (
     <div className="w-full text-[var(--text-main)] space-y-1.5">
-      {/* Section Header */}
       <div className="flex items-center justify-between px-2 py-0.5">
         <span className="text-[11px] flex gap-1.5 items-center uppercase tracking-wider font-semibold text-[var(--text-secondary)]">
-          <Clock size={13} strokeWidth={2.5} className="shrink-0 " />
+          <Clock size={13} strokeWidth={2.5} className="shrink-0" />
           <span>Recent Chats</span>
         </span>
         {!isLoading && chats.length > 0 && (
@@ -277,10 +282,11 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
 
       {chatToRename && (
         <RenameChat
+          key={chatToRename.id}
           chatId={chatToRename.id}
           currentTitle={chatToRename.title}
-          isOpen={Boolean(chatToRename)}
-          onClose={() => setChatToRename(null)}
+          isOpen={isRenameOpen}
+          onClose={closeRenameModal}
           onChatRenamed={handleChatRenamed}
         />
       )}

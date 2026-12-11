@@ -120,7 +120,7 @@ const Navbar = ({
 
   if (isChat) {
     return (
-      <nav className="flex items-center justify-between w-full shrink-0 px-4 sm:px-3 py-4 sm:py-2.5">
+      <nav className="flex items-center justify-between w-full bg-transparent rounded-full shrink-0 px-4 sm:px-3 py-4 sm:py-2.5">
         {/* Left: Brand / SidePanel Trigger */}
         <div className="flex items-center gap-2 shrink-0">
           {onOpenSidePanel ? (

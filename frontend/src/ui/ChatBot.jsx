@@ -441,7 +441,7 @@ const ChatBot = () => {
                           ]}
                           label="Thinking…"
                           doneLabel="Thought for"
-                          fontSize={10}
+                          fontSize={8}
                           breathPeriod={1.6}
                           breathDepth={0.5}
                           settleDuration={350}

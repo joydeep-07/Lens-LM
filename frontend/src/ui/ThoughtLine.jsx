@@ -33,7 +33,7 @@ export default function ThoughtLine({
   collapseOnSettle = true,
   color = "var(--text-main)",
   glyphColor = "var(--accent-primary)",
-  fontSize = 16,
+  fontSize = 12,
   breathPeriod = 1.6,
   breathDepth = 0.45,
   shimmer = true,
