@@ -4,7 +4,7 @@ import api from "../api/axios";
 import endpoints from "../api/endpoints";
 import PopupModal from "../components/PopupModal";
 
-const VERSION = "V3.1";
+const VERSION = "V3.2";
 
 const StatusBadge = () => {
   const [isHealthy, setIsHealthy] = useState(null);

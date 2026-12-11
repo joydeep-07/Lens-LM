@@ -12,7 +12,7 @@ import {
   Logs,
   User,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, easeInOut } from "framer-motion";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
@@ -29,6 +29,8 @@ import StatusBadge from "./StatusBadge";
 import Navbar from "../layouts/Navbar";
 
 const ChatBot = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -251,34 +253,86 @@ const ChatBot = () => {
   };
 
   // Fetch messages and files when choosing an existing chat from the Chat History
-  const handleResumeChat = async (chatId) => {
+  const handleResumeChat = useCallback(async (chatId) => {
+    if (!chatId) return;
+
+    window.speechSynthesis?.cancel();
+    setSpeakingIndex(null);
     setCurrentChatId(chatId);
     window.dispatchEvent(new CustomEvent("close-popup-modal"));
     setIsMobileSidePanelOpen(false);
+    setIsMobileSourceOpen(false);
 
     try {
       setIsLoading(true);
       const response = await api.get(endpoints.getChat(chatId));
       const chat = response.data.chat;
       if (chat) {
-        if (chat.messages) {
-          const formattedMessages = chat.messages.map((msg) => ({
-            sender: msg.role === "user" ? "user" : "bot",
-            text: msg.content,
-            role: msg.role,
-          }));
-          setMessages(formattedMessages);
-        }
-        if (chat.files) {
-          setFiles(chat.files);
-        }
+        const formattedMessages = Array.isArray(chat.messages)
+          ? chat.messages.map((msg) => ({
+              sender: msg.role === "user" ? "user" : "bot",
+              text: msg.content,
+              role: msg.role,
+            }))
+          : [];
+        setMessages(formattedMessages);
+        setFiles(Array.isArray(chat.files) ? chat.files : []);
+      } else {
+        setMessages([]);
+        setFiles([]);
       }
     } catch (error) {
       console.error("Failed to load chat data:", error);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const queryChatId = searchParams.get("chatId");
+    const stateChatId = location.state?.resumeChatId;
+    const targetChatId = stateChatId || queryChatId;
+
+    if (!targetChatId) return;
+
+    if (queryChatId) {
+      searchParams.delete("chatId");
+    }
+    const nextSearch = searchParams.toString();
+
+    let nextState = location.state;
+    if (
+      location.state &&
+      typeof location.state === "object" &&
+      "resumeChatId" in location.state
+    ) {
+      const restState = { ...location.state };
+      delete restState.resumeChatId;
+      nextState = Object.keys(restState).length > 0 ? restState : null;
+    }
+
+    navigate(
+      {
+        pathname: location.pathname,
+        search: nextSearch ? `?${nextSearch}` : "",
+      },
+      {
+        replace: true,
+        state: nextState,
+      },
+    );
+
+    Promise.resolve().then(() => {
+      handleResumeChat(targetChatId);
+    });
+  }, [
+    location.pathname,
+    location.search,
+    location.state,
+    navigate,
+    handleResumeChat,
+  ]);
 
   return (
     <div className="flex md:h-screen h-dvh overflow-hidden bg-[var(--main)] text-[var(--text-main)]">
@@ -297,6 +351,8 @@ const ChatBot = () => {
               selectedVoiceUri={selectedVoiceUri}
               setSelectedVoiceUri={setSelectedVoiceUri}
               onResumeChat={handleResumeChat}
+              onSelectChat={handleResumeChat}
+              selectedChatId={currentChatId}
             />
 
             <div className="relative flex flex-1 flex-col h-full overflow-hidden">
@@ -572,17 +628,16 @@ const ChatBot = () => {
                 animate={{ x: 0 }}
                 exit={{ x: "-100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 250 }}
-                className="absolute top-0 left-0 bottom-0 w-54 bg-[var(--bg-main)] border-r border-[var(--border-light)]/20 z-50 flex flex-col md:hidden shadow-2xl"
+                className="absolute top-0 left-0 bottom-0 w-74 bg-[var(--bg-main)] border-r border-[var(--border-light)]/20 z-50 flex flex-col md:hidden shadow-2xl"
               >
                 <div className="flex-1 overflow-y-auto">
                   <SidePanel
-                    onNewChat={() => {
-                      handleNewChat();
-                      setIsMobileSidePanelOpen(false);
-                    }}
+                    onNewChat={handleNewChat}
                     selectedVoiceUri={selectedVoiceUri}
                     setSelectedVoiceUri={setSelectedVoiceUri}
                     onResumeChat={handleResumeChat}
+                    onSelectChat={handleResumeChat}
+                    selectedChatId={currentChatId}
                   />
                 </div>
               </motion.div>
