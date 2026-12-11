@@ -1,12 +1,12 @@
 // src/ui/SidePanel.jsx
 import React from "react";
+import { useNavigate } from "react-router-dom"; 
 import {
   MessageSquare,
   User,
   Settings,
   LayoutDashboard,
   Volume2,
-  Scale,
   CircleCheckBig,
 } from "lucide-react";
 import ThemeToggle from "../components/ThemeToggle";
@@ -19,12 +19,24 @@ import Files from "./Files";
 import VoiceSelector from "./VoiceSelector";
 import Rules from "./Rules";
 
+const MOBILE_BREAKPOINT_PX = 768;
+
 const SidePanel = ({
   onNewChat,
   selectedVoiceUri,
   setSelectedVoiceUri,
   onResumeChat,
 }) => {
+  const navigate = useNavigate();
+
+  const handleMobileProfileRedirect = (e) => {
+    if (window.innerWidth < MOBILE_BREAKPOINT_PX) {
+      e.preventDefault();
+      e.stopPropagation();
+      navigate("/profile");
+    }
+  };
+
   return (
     <div className="w-full md:w-12 h-full flex flex-col justify-between items-start md:items-center py-4 bg-[var(--bg-main)]">
       {/* Top Section: New Chat & Main Navigation */}
@@ -92,27 +104,37 @@ const SidePanel = ({
       <div className="flex flex-col items-start md:items-center gap-2 w-full px-3 md:px-2">
         <ThemeToggle showName={true} hideNameOnLaptop={true} />
 
-        <PopupModal
-          icon={Settings}
-          title="Settings"
-          ariaLabel="Settings"
-          showName={true}
-          hideNameOnLaptop={true}
-          size="panel"
+        <div
+          onClickCapture={handleMobileProfileRedirect}
+          className="w-full md:w-auto flex"
         >
-          <Settings69 />
-        </PopupModal>
+          <PopupModal
+            icon={Settings}
+            title="Settings"
+            ariaLabel="Settings"
+            showName={true}
+            hideNameOnLaptop={true}
+            size="panel"
+          >
+            <Settings69 />
+          </PopupModal>
+        </div>
 
-        <PopupModal
-          icon={User}
-          title="Profile"
-          ariaLabel="Profile"
-          showName={true}
-          hideNameOnLaptop={true}
-          size="panel"
+        <div
+          onClickCapture={handleMobileProfileRedirect}
+          className="w-full md:w-auto flex"
         >
-          <Profile />
-        </PopupModal>
+          <PopupModal
+            icon={User}
+            title="Profile"
+            ariaLabel="Profile"
+            showName={true}
+            hideNameOnLaptop={true}
+            size="panel"
+          >
+            <Profile />
+          </PopupModal>
+        </div>
       </div>
     </div>
   );
