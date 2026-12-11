@@ -43,7 +43,7 @@ const ChatBot = () => {
   const [speakingIndex, setSpeakingIndex] = useState(null);
 
   // Model & Level state selectors
-  const [selectedModel, setSelectedModel] = useState("Nova Mini");
+  const [selectedModel, setSelectedModel] = useState("Lens Mini");
   const [selectedLevel, setSelectedLevel] = useState("High");
   const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
   const [isLevelDropdownOpen, setIsLevelDropdownOpen] = useState(false);
@@ -69,7 +69,7 @@ const ChatBot = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMobileSidePanelOpen, isMobileSourceOpen]);
 
-  const models = ["Nova Mini", "Nova Pro", "Lens Ultra"];
+  const models = ["Lens Mini", "Lens Pro", "Lens Ultra"];
   const levels = ["High", "Medium", "Low"];
 
   const messagesEndRef = useRef(null);

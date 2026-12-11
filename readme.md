@@ -7,7 +7,7 @@
 ## Features
 
 - **OTP-based authentication** — passwordless login via 6-digit email codes with rate limiting and brute-force protection
-- **Multi-model AI** — Nova Mini, Nova Pro, and Lens Ultra powered by Groq (OpenAI-compatible routing)
+- **Multi-model AI** — Lens Mini, Lens Pro, and Lens Ultra powered by Groq (OpenAI-compatible routing)
 - **RAG pipeline** — semantic search over uploaded documents using local `all-MiniLM-L6-v2` embeddings (Xenova/transformers.js)
 - **Document support** — PDF, DOCX, TXT, Markdown, CSV, XLSX, images, and code files (JS, JSX, HTML, CSS, Python)
 - **Chat history** — full conversation browser with search, filter by pinned, preview, and export
