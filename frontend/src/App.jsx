@@ -5,6 +5,7 @@ import Auth from "./pages/Auth";
 import Home from "./pages/Home";
 import ThemeProvider from "./components/ThemeProvider";
 import MobileProfile from "./pages/MobileProfile";
+import Documentation from "./pages/Documentation";
 
 const MOBILE_QUERY = "(max-width: 767px)";
 
@@ -32,6 +33,7 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/docs" element={<Documentation />} />
           <Route path="/profile" element={<MobileProfile />} />
         </Routes>
       </BrowserRouter>

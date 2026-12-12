@@ -22,6 +22,8 @@
 
   /* Primary Accent */
   --accent-primary: #b2d959;
+  --accent-gradient: #0b2c5d; /* Rich dark blue */
+  --accent-gradient-full: linear-gradient(135deg, #b2d959 0%, #0b2c5d 100%);
 
   /* Borders */
   --border-light: #292929;
@@ -55,7 +57,9 @@
 
   /* Primary Accent */
   --accent-primary: #5d8c14;
-
+ --accent-gradient: #38bdf8; /* Crisp sky blue */
+  --accent-gradient-full: linear-gradient(135deg, #5d8c14 0%, #38bdf8 100%);
+  
   /* Borders */
   --border-light: #dadce0;
 

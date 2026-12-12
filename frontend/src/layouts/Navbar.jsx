@@ -213,14 +213,14 @@ const Navbar = ({
           </Link>
 
           <Link
-            to="/support"
+            to="/docs"
             className="font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors"
           >
             Support
           </Link>
 
           <Link
-            to="/privacy"
+            to="/docs"
             className="font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors"
           >
             Privacy

@@ -13,6 +13,7 @@ const MOBILE_QUERY = "(max-width: 767px)";
 
 const Hero = () => {
   const glowBoxRef = useRef(null);
+  const topLeftWallGlowRef = useRef(null);
   const [prompt, setPrompt] = useState("");
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState("login");
@@ -36,7 +37,7 @@ const Hero = () => {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Subtle ambient breathing effect only
+      // Subtle ambient breathing effect only on prompt glow
       gsap.to(".ambient-glow", {
         opacity: 0.62,
         scale: 1.02,
@@ -45,7 +46,30 @@ const Hero = () => {
         yoyo: true,
         ease: "sine.inOut",
       });
-    }, glowBoxRef);
+
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (topLeftWallGlowRef.current && !prefersReducedMotion) {
+        gsap.fromTo(
+          topLeftWallGlowRef.current,
+          {
+            opacity: 0.5,
+            scale: 1,
+            transformOrigin: "0% 0%",
+          },
+          {
+            opacity: 0.72,
+            scale: 1.03,
+            duration: 5,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          },
+        );
+      }
+    });
 
     return () => ctx.revert();
   }, []);
@@ -96,10 +120,45 @@ const Hero = () => {
     )
   `;
 
+  // Top-left wall glow: left wall 70% from top, full top wall reach on mobile with soft fade
+  const topLeftWallGlowStyle = {
+    background: `
+      radial-gradient(
+        ellipse 120% 38% at 50% 0%,
+        color-mix(in srgb, var(--accent-gradient) 60%, transparent) 0%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 42% 92% at 0% 35%,
+        color-mix(in srgb, var(--accent-gradient) 56%, transparent) 0%,
+        transparent 100%
+      ),
+      radial-gradient(
+        circle at 0% 0%,
+        color-mix(in srgb, var(--accent-gradient) 66%, transparent) 0%,
+        transparent 58%
+      )
+    `,
+    filter: "blur(52px)",
+    willChange: "transform, opacity",
+    WebkitMaskImage:
+      "radial-gradient(125% 110% at 0% 0%, #000 36%, transparent 90%)",
+    maskImage:
+      "radial-gradient(125% 110% at 0% 0%, #000 36%, transparent 90%)",
+  };
+
   return (
     <section className="relative min-h-[100dvh] flex flex-col justify-between px-4 sm:px-6 md:px-12 py-4 overflow-x-hidden bg-[var(--bg-main)] text-[var(--text-main)]">
       {/* Background Decoration */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {/* Top-Left Wall Glow (Full top wall on mobile, Left wall: 70% from top) */}
+        <div
+          ref={topLeftWallGlowRef}
+          aria-hidden="true"
+          className="absolute top-0 left-0 w-full md:w-[96%] h-[70%] opacity-60"
+          style={topLeftWallGlowStyle}
+        />
+
         <div className="absolute w-[320px] sm:w-[500px] h-[320px] sm:h-[500px] rounded-full bg-[var(--accent-primary)] opacity-[0.04] blur-[140px] -top-40 left-1/2 -translate-x-1/2" />
 
         <DottedGlowBackground
