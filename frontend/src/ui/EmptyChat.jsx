@@ -2,70 +2,7 @@ import React, { useMemo } from "react";
 import { easeInOut, motion } from "framer-motion";
 import { useSelector } from "react-redux";
 import GradientText from "../components/GradientText";
-
-const getTimePeriod = (hour) => {
-  if (hour >= 5 && hour < 12) return "morning";
-  if (hour >= 12 && hour < 17) return "afternoon";
-  if (hour >= 17 && hour < 22) return "evening";
-  return "night";
-};
-
-const buildGreeting = (firstName) => {
-  const hour = new Date().getHours();
-  const period = getTimePeriod(hour);
-
-  const timeTemplates = {
-    morning: [
-      (name) => (name ? `Good Morning, ${name}!` : "Good Morning!"),
-      (name) => (name ? `Morning, ${name}!` : "Top of the morning!"),
-      (name) => (name ? `Rise and shine, ${name}!` : "Ready to dive in?"),
-      (name) => (name ? `Fresh start today, ${name}?` : "Fresh start today?"),
-    ],
-    afternoon: [
-      (name) => (name ? `Good afternoon, ${name}!` : "Good afternoon!"),
-      (name) =>
-        name ? `Hey ${name}, what's on your mind?` : "What's on your mind?",
-      (name) => (name ? `What's up, ${name}?` : "What's up?"),
-      (name) =>
-        name ? `How's your day going, ${name}?` : "How's your day going?",
-    ],
-    evening: [
-      (name) => (name ? `Good evening, ${name}!` : "Good evening!"),
-      (name) =>
-        name
-          ? `Hey ${name}, winding down or diving in?`
-          : "Winding down or diving in?",
-      (name) => (name ? `Welcome back, ${name}!` : "Welcome back!"),
-      (name) =>
-        name
-          ? `What are we exploring tonight, ${name}?`
-          : "What are we exploring tonight?",
-    ],
-    night: [
-      (name) =>
-        name
-          ? `Burning the midnight oil, ${name}?`
-          : "Burning the midnight oil?",
-      (name) => (name ? `Late night session, ${name}?` : "Late night session?"),
-      (name) => (name ? `Still going strong, ${name}!` : "Still going strong!"),
-      (name) =>
-        name
-          ? `Hey ${name}, what can I help with?`
-          : "Hey there, what can I help with?",
-    ],
-  };
-
-  const anytimeTemplates = [
-    (name) => (name ? `Hey ${name}!` : "Hey there!"),
-    (name) => (name ? `Good to see you, ${name}!` : "Good to see you!"),
-    (name) => (name ? `Hello, ${name}!` : "Hello!"),
-    (name) => (name ? `Ready when you are, ${name}.` : "Ready when you are."),
-  ];
-
-  const pool = [...timeTemplates[period], ...anytimeTemplates];
-  const pick = pool[Math.floor(Math.random() * pool.length)];
-  return pick(firstName);
-};
+import { getHeroContent } from "../utils/greeting";
 
 const EmptyChat = ({ onSelectSuggestion }) => {
   const user = useSelector((state) => state.auth.user);
@@ -75,7 +12,10 @@ const EmptyChat = ({ onSelectSuggestion }) => {
     return fullName.trim().split(/\s+/)[0] || "";
   }, [user?.name, user?.fullName]);
 
-  const headingText = useMemo(() => buildGreeting(firstName), [firstName]);
+  const { heading, subtext } = useMemo(
+    () => getHeroContent(firstName),
+    [firstName],
+  );
 
   const suggestions = [
     {
@@ -106,13 +46,12 @@ const EmptyChat = ({ onSelectSuggestion }) => {
           glow={0}
         >
           <h1 className="mb-4 font-heading text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[var(--text-main)]">
-            {headingText}
+            {heading}
           </h1>
         </GradientText>
 
         <p className="max-w-lg text-xs font-normal leading-relaxed tracking-wide text-[var(--text-secondary)]">
-          Upload documents, ask questions, and get intelligent answers, concise
-          summaries, and clear explanations.
+          {subtext}
         </p>
       </div>
 
