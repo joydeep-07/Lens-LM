@@ -188,6 +188,7 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
           {visibleChats.map((chat) => {
             const isSelected = selectedChatId === chat.id;
             const isMenuOpen = openMenuChatId === chat.id;
+            const displayTitle = chat.title || "Untitled Chat";
 
             return (
               <li
@@ -199,8 +200,11 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
                     : "text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--bg-secondary)]/35"
                 }`}
               >
-                <span className="text-xs truncate flex-1 min-w-0 leading-snug">
-                  {chat.title || "Untitled Chat"}
+                <span
+                  title={displayTitle}
+                  className="block text-[13px] truncate overflow-hidden flex-1 min-w-0 text-ellipsis leading-snug"
+                >
+                  {displayTitle}
                 </span>
 
                 {isSelected && (

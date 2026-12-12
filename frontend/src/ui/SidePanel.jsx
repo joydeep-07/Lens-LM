@@ -1,4 +1,3 @@
-// src/ui/SidePanel.jsx
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -111,34 +110,37 @@ const SidePanel = ({
   };
 
   return (
-    <>
-      <div className="w-full md:w-12 h-full flex flex-col justify-between items-start md:items-center py-4 bg-[var(--bg-main)]">
-        {/* Top Section: New Chat & Main Navigation */}
-        <div className="flex flex-col items-start md:items-center w-full md:w-auto flex-1 min-w-0">
-          <button
-            type="button"
-            className="flex md:hidden items-center gap-2 px-3 py-2 pb-10 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
-          >
-            <img
-              src="/logo.svg"
-              alt="Lens LM Logo"
-              className="h-6 w-6 object-contain shrink-0"
-            />
-            <span className="font-heading text-lg font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
-              Lens L<span className="text-xs">M</span>
-            </span>
-          </button>
+    <div className="w-full md:w-12 h-full overflow-hidden flex flex-col justify-between items-start md:items-center py-4 bg-[var(--bg-main)]">
+      {/* Top Section: Brand, New Chat & Scrollable Navigation/History */}
+      <div className="flex flex-col items-start md:items-center w-full md:w-auto flex-1 min-h-0 min-w-0">
+        <button
+          type="button"
+          className="shrink-0 flex md:hidden items-center gap-2 px-3 py-2 pb-6 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+        >
+          <img
+            src="/logo.svg"
+            alt="Lens LM Logo"
+            className="h-6 w-6 object-contain shrink-0"
+          />
+          <span className="font-heading text-lg font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
+            Lens L<span className="text-xs">M</span>
+          </span>
+        </button>
 
-          <div className="flex flex-col items-start md:items-center gap-4 w-full px-3 md:px-2">
-            {/* New Chat Button */}
+        <div className="flex flex-col items-start md:items-center gap-0 w-full flex-1 min-h-0 px-3 md:px-2">
+          {/* New Chat Button (Fixed) */}
+          <div className="shrink-0 w-full flex pb-2 items-center md:justify-center">
             <NewChatButton
               onClick={onNewChat}
               showName={true}
               hideNameOnLaptop={true}
             />
-            <div className="w-full md:w-8 h-[1px] bg-[var(--border-light)] my-1" />
+          </div>
 
-            {/* Chat List / History Shortcuts */}
+          {/* <div className="shrink-0 w-full md:w-8 h-[1px] bg-[var(--border-light)]" /> */}
+
+          {/* Scrollable Middle Box */}
+          <div className="w-full h-[70vh] border-y py-2 border-[var(--border-light)]/70 overflow-y-auto overscroll-contain pr-0.5">
             <div className="flex flex-col gap-2 w-full items-start md:items-center">
               <div className="hidden md:flex md:w-auto items-center justify-center">
                 <PopupModal
@@ -183,57 +185,57 @@ const SidePanel = ({
                 />
               </MobileDrawerModalItem>
             </div>
-          </div>
 
-          {/* Mobile Chat History */}
-          <div className="flex md:hidden flex-col w-full flex-1 min-w-0 px-3 pt-4">
-            <MobileChatHistory
-              selectedChatId={selectedChatId}
-              onSelectChat={(chatId) => {
-                (onSelectChat || onResumeChat)?.(chatId);
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Bottom Section: Theme, Settings, Profile */}
-        <div className="flex flex-col items-start md:items-center gap-2 w-full px-3 md:px-2">
-          <ThemeToggle showName={true} hideNameOnLaptop={true} />
-
-          <div
-            onClickCapture={handleMobileProfileRedirect}
-            className="w-full md:w-auto flex"
-          >
-            <PopupModal
-              icon={Settings}
-              title="Settings"
-              ariaLabel="Settings"
-              showName={true}
-              hideNameOnLaptop={true}
-              size="panel"
-            >
-              <Settings69 />
-            </PopupModal>
-          </div>
-
-          <div
-            onClickCapture={handleMobileProfileRedirect}
-            className="w-full md:w-auto flex"
-          >
-            <PopupModal
-              icon={User}
-              title="Profile"
-              ariaLabel="Profile"
-              showName={true}
-              hideNameOnLaptop={true}
-              size="panel"
-            >
-              <Profile />
-            </PopupModal>
+            {/* Mobile Chat History */}
+            <div className="flex md:hidden flex-col w-full min-w-0 pt-2">
+              <MobileChatHistory
+                selectedChatId={selectedChatId}
+                onSelectChat={(chatId) => {
+                  (onSelectChat || onResumeChat)?.(chatId);
+                }}
+              />
+            </div>
           </div>
         </div>
       </div>
-    </>
+
+      {/* Bottom Section: Theme, Settings, Profile (Fixed) */}
+      <div className="shrink-0 flex flex-col items-start md:items-center gap-2 w-full pt-2 px-3 md:px-2 bg-[var(--bg-main)]">
+        <ThemeToggle showName={true} hideNameOnLaptop={true} />
+
+        <div
+          onClickCapture={handleMobileProfileRedirect}
+          className="w-full md:w-auto flex"
+        >
+          <PopupModal
+            icon={Settings}
+            title="Settings"
+            ariaLabel="Settings"
+            showName={true}
+            hideNameOnLaptop={true}
+            size="panel"
+          >
+            <Settings69 />
+          </PopupModal>
+        </div>
+
+        <div
+          onClickCapture={handleMobileProfileRedirect}
+          className="w-full md:w-auto flex"
+        >
+          <PopupModal
+            icon={User}
+            title="Profile"
+            ariaLabel="Profile"
+            showName={true}
+            hideNameOnLaptop={true}
+            size="panel"
+          >
+            <Profile />
+          </PopupModal>
+        </div>
+      </div>
+    </div>
   );
 };
 
