@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { User } from "lucide-react";
 import StatusBadge from "../ui/StatusBadge";
@@ -15,8 +15,10 @@ const Navbar = ({
   variant = "default", // "default" | "chat"
   onNewChat,
   onOpenSidePanel,
+  showThemeToggleOnAuth = false,
 }) => {
   const { user, isAuthenticated } = useSelector((state) => state.auth);
+  const location = useLocation();
 
   const [authMode, setAuthMode] = useState("login");
   const [authLoading, setAuthLoading] = useState(false);
@@ -207,21 +209,34 @@ const Navbar = ({
         <div className="hidden md:flex items-center justify-center gap-6 text-xs text-[var(--text-secondary)]">
           <Link
             to="/docs"
-            className="font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors"
+            className={`font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors ${
+              location.pathname === "/docs" ||
+              location.pathname.startsWith("/docs/documentation")
+                ? "text-[var(--google-blue)]"
+                : ""
+            }`}
           >
             Documentation
           </Link>
 
           <Link
-            to="/docs"
-            className="font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors"
+            to="/docs/support"
+            className={`font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors ${
+              location.pathname.startsWith("/docs/support")
+                ? "text-[var(--google-blue)]"
+                : ""
+            }`}
           >
             Support
           </Link>
 
           <Link
-            to="/docs"
-            className="font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors"
+            to="/docs/privacy"
+            className={`font-medium tracking-wider hover:text-[var(--google-blue)] transition-colors ${
+              location.pathname.startsWith("/docs/privacy")
+                ? "text-[var(--google-blue)]"
+                : ""
+            }`}
           >
             Privacy
           </Link>
@@ -236,7 +251,9 @@ const Navbar = ({
           <div className="hidden md:block h-5 sm:h-7 border-l border-[var(--border-light)]/50 shrink-0" />
 
           <div className="flex items-center gap-2 md:gap-4 shrink-0">
-            {!isAuthenticated && <ThemeToggle showName={false} />}
+            {(!isAuthenticated || showThemeToggleOnAuth) && (
+              <ThemeToggle showName={false} />
+            )}
 
             {/* QR code hidden on mobile screens (<768px) */}
             <div className="hidden md:flex items-center shrink-0">

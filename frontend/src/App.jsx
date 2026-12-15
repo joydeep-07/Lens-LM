@@ -34,6 +34,8 @@ const App = () => {
           <Route path="/" element={<Home />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/docs" element={<Documentation />} />
+          <Route path="/docs/:section" element={<Documentation />} />
+          <Route path="/docs/:section/:topic" element={<Documentation />} />
           <Route path="/profile" element={<MobileProfile />} />
         </Routes>
       </BrowserRouter>
