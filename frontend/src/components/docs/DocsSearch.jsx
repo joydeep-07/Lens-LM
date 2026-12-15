@@ -121,7 +121,7 @@ const DocsSearch = ({ onSelectResult }) => {
 
   return (
     <div ref={containerRef} className="relative w-full">
-      <div className="flex items-center gap-2 rounded-xl border border-[var(--border-light)]/60 bg-[var(--bg-secondary)]/70 px-3 py-2 text-xs text-[var(--text-main)] transition-colors focus-within:border-[var(--google-blue)]/70">
+      <div className="flex items-center gap-2 rounded-sm border border-[var(--border-light)]/60 bg-[var(--bg-secondary)]/70 px-3 py-2 text-xs text-[var(--text-main)] transition-colors focus-within:border-[var(--google-blue)]/70">
         <Search size={14} className="shrink-0 text-[var(--text-muted)]" />
         <input
           ref={inputRef}

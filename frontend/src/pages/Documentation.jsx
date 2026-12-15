@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 
 import Navbar from "../layouts/Navbar";
-import Footer from "../layouts/Footer";
 import DocsSidebar from "../components/docs/DocsSidebar";
 import DocsSearch from "../components/docs/DocsSearch";
 import DocBlocks from "../components/docs/DocBlocks";
@@ -23,6 +22,7 @@ import {
   SUPPORT_TOPICS,
   PRIVACY_TOPICS,
 } from "../data/docsContent";
+import DocsFooter from "../components/docs/DocsFooter";
 
 const SECTION_META = {
   documentation: {
@@ -333,6 +333,7 @@ const Documentation = () => {
               )}
             </div>
           </div>
+         <DocsFooter/>
         </main>
       </div>
 
