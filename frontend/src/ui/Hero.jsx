@@ -148,7 +148,7 @@ const Hero = () => {
   };
 
   return (
-    <section className="relative min-h-[100dvh] flex flex-col justify-between px-4 sm:px-6 md:px-12 py-4 overflow-x-hidden bg-[var(--bg-main)] text-[var(--text-main)]">
+    <section className="relative min-h-dvh flex flex-col justify-between px-4 sm:px-6 md:px-12 py-4 overflow-x-hidden bg-[var(--bg-main)] text-[var(--text-main)]">
       {/* Background Decoration */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {/* Top-Left Wall Glow (Full top wall on mobile, Left wall: 70% from top) */}
