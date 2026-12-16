@@ -13,7 +13,7 @@ import endpoints from "../api/endpoints";
 import DeleteModal from "../components/DeleteModal";
 import RenameChat from "./RenameChat";
 
-const INITIAL_VISIBLE_COUNT = 5;
+const INITIAL_VISIBLE_COUNT = 15;
 
 const ChatHistorySkeleton = () => (
   <ul className="space-y-1 py-0.5" aria-hidden="true">
