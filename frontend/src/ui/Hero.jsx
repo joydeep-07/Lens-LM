@@ -105,20 +105,21 @@ const Hero = () => {
   );
 
   // Wide, feathered conic arc so the glow stays long and full across the center span
-  const lCornerSweepGradient = `
-    conic-gradient(
-      from var(--glow-angle, 0deg) at 50% 50%,
-      transparent 0deg,
-      rgba(66, 133, 244, 0.16) 150deg,
-      var(--google-blue) 185deg,
-      var(--google-red) 215deg,
-      rgba(255, 255, 255, 0.85) 240deg,
-      var(--google-yellow) 265deg,
-      var(--google-green) 295deg,
-      rgba(66, 133, 244, 0.22) 325deg,
-      transparent 360deg
-    )
-  `;
+ const lCornerSweepGradient = `
+  conic-gradient(
+    from var(--glow-angle, 0deg) at 50% 50%,
+    transparent 0deg,
+    rgba(66, 133, 244, 0.12) 140deg,
+    rgba(66, 133, 244, 0.65) 165deg,
+    var(--google-blue) 180deg,
+    var(--google-red) 215deg,
+    var(--google-yellow) 255deg,
+    var(--google-green) 295deg,
+    rgba(52, 168, 83, 0.65) 315deg,
+    rgba(66, 133, 244, 0.12) 340deg,
+    transparent 360deg
+  )
+`;
 
   // Top-left wall glow: left wall 70% from top, full top wall reach on mobile with soft fade
   const topLeftWallGlowStyle = {
