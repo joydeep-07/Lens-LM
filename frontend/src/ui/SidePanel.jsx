@@ -19,6 +19,7 @@ import Files from "./Files";
 import VoiceSelector from "./VoiceSelector";
 import Rules from "./Rules";
 import MobileChatHistory from "./MobileChatHistory";
+import LazyImage from "../components/LazyImage";
 
 const MOBILE_BREAKPOINT_PX = 768;
 
@@ -117,9 +118,11 @@ const SidePanel = ({
           type="button"
           className="shrink-0 flex md:hidden items-center gap-2 px-3 py-2 pb-6 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
         >
-          <img
+          <LazyImage
             src="/logo.svg"
             alt="Lens LM Logo"
+            width={24}
+            height={24}
             className="h-6 w-6 object-contain shrink-0"
           />
           <span className="font-heading text-lg font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">

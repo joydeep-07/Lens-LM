@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Check, Mic, Play, Speaker } from "lucide-react";
 import { motion } from "framer-motion";
 import Strands from "../components/Strands";
+import LazyImage from "../components/LazyImage";
 
 const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
   const [voices, setVoices] = useState([]);
@@ -185,7 +186,13 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-8 shrink-0">
-                    <img src="./logo.svg" alt="" className="w-full h-auto" />
+                    <LazyImage
+                      src="./logo.svg"
+                      alt=""
+                      width={32}
+                      height={32}
+                      className="w-full h-auto"
+                    />
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-base font-semibold text-[var(--text-main)] truncate">

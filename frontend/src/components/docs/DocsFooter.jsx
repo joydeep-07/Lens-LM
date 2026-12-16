@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
+import LazyImage from "../LazyImage";
 
 const FOOTER_GROUPS = [
   {
@@ -62,9 +63,11 @@ const DocsFooter = () => {
         {/* Brand Column */}
         <div className="space-y-3 md:col-span-5">
           <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
-            <img
+            <LazyImage
               src="/logo.svg"
               alt="Lens LM Logo"
+              width={28}
+              height={28}
               className="h-7 w-7 object-contain shrink-0"
             />
             <span className="font-heading text-lg font-light tracking-tight text-[var(--text-main)] leading-none">

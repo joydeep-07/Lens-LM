@@ -15,6 +15,7 @@ import FileSkeleton from "../skeleton/FileSkeleton";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
 import { formatDate } from "../utils/dateFormatter"; 
+import LazyImage from "../components/LazyImage";
 
 const Files = () => {
   const [filesList, setFilesList] = useState([]);
@@ -142,7 +143,13 @@ const Files = () => {
         {/* Header & Controls */}
         <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[var(--border-light)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0 bg-[var(--bg-secondary)]/30">
           <div className="flex items-center gap-3">
-            <img src="./word.svg" className="w-4" />
+            <LazyImage
+              src="./word.svg"
+              alt=""
+              width={16}
+              height={21}
+              className="w-4 h-auto"
+            />
             <h2 className="text-sm uppercase font-medium text-[var(--text-main)]/80 ">
               Documents
             </h2>
@@ -228,9 +235,11 @@ const Files = () => {
                         /* TILES VIEW (Card block layout) */
                         <div className="h-full flex flex-col justify-between gap-3 rounded-sm border border-[var(--border-light)]/20 bg-[var(--bg-card)]/40 p-4 transition-colors hover:border-[var(--border-light)]/60 text-left">
                           <div className="flex items-start justify-between">
-                            <img
+                            <LazyImage
                               src={getFileIcon(fileName)}
-                              className="h-10"
+                              width={40}
+                              height={40}
+                              className="h-10 w-10 object-contain object-left"
                               alt=""
                             />
                             <div className="flex items-center gap-1">
@@ -276,9 +285,11 @@ const Files = () => {
                         <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-light)]/20 bg-[var(--bg-card)]/40 p-3.5 transition-colors hover:border-[var(--border-light)]/60 w-full">
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="flex w-8 shrink-0 items-center justify-center">
-                              <img
+                              <LazyImage
                                 src={getFileIcon(fileName)}
-                                className="h-8"
+                                width={32}
+                                height={32}
+                                className="h-8 w-8 object-contain"
                                 alt=""
                               />
                             </div>

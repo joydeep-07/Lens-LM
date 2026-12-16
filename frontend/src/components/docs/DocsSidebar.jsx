@@ -20,6 +20,7 @@ import {
   SUPPORT_TOPICS,
   PRIVACY_TOPICS,
 } from "../../data/docsContent";
+import StatusBadge from "../../ui/StatusBadge";
 
 const SECTION_ICONS = {
   documentation: BookOpen,
@@ -84,7 +85,7 @@ const DocsSidebar = ({
   };
 
   return (
-    <aside className="flex h-[90vh] w-full flex-col gap-2 overflow-hidden bg-[var(--bg-main)] text-[var(--text-main)]">
+    <aside className="flex h-[90vh] lg:h-full w-full flex-col gap-2 overflow-hidden bg-[var(--bg-main)] text-[var(--text-main)]">
       {/* Fixed Top Block */}
       <div className="shrink-0 rounded-lg px-2 py-1.5">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">
@@ -99,7 +100,7 @@ const DocsSidebar = ({
       <nav
         ref={scrollContainerRef}
         aria-label="Documentation navigation"
-        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain border-y border-[var(--border-light)]/70 py-3 pr-0.5"
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto overflow-x-hidden overscroll-contain border-y border-[var(--border-light)]/70 py-3 pr-0.5"
       >
         {/* Primary 3-Section Switcher */}
         <div className="space-y-1.5">
@@ -255,17 +256,17 @@ const DocsSidebar = ({
       </nav>
 
       {/* Fixed Bottom Block */}
-      <div className="shrink-0 rounded-lg p-1">
+      <div className="shrink-0 hidden md:flex rounded-lg p-1">
         <button
           type="button"
           onClick={handleScrollToBottom}
           className="flex w-full cursor-pointer items-center justify-between rounded-sm border border-[var(--border-light)]/30 bg-[var(--bg-secondary)]/30 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-main)]"
         >
-          <span>Lens LM Docs · v1.0</span>
-          <ArrowDownToLine
-            size={14}
-            className="shrink-0 text-[var(--text-muted)]"
-          />
+          <div className="flex items-center gap-2">
+            <img src="./logo.svg" className="w-5" alt="" />
+            <span>Lens LM </span>
+          </div>
+          <StatusBadge />
         </button>
       </div>
     </aside>

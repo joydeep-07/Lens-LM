@@ -15,6 +15,7 @@ import QrCode from "./QrCode";
 import PopupModal from "../components/PopupModal";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
+import LazyImage from "../components/LazyImage";
 
 const Source = ({ chatId, onChatCreated, files, setFiles }) => {
   const fileInputRef = useRef(null);
@@ -177,8 +178,10 @@ const Source = ({ chatId, onChatCreated, files, setFiles }) => {
                     className="flex items-center gap-3 rounded-lg border border-[var(--border-light)]/20 bg-[var(--bg-card)]/40 p-2.5 transition-all hover:border-[var(--border-light)]/60"
                   >
                     <div className="flex w-7 shrink-0 items-center justify-center">
-                      <img
+                      <LazyImage
                         src={getFileIcon(fileName)}
+                        width={28}
+                        height={28}
                         className="h-7 w-7 object-contain"
                         alt=""
                       />

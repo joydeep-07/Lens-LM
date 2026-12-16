@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { User } from "lucide-react";
+import { Equal, User } from "lucide-react";
 import StatusBadge from "../ui/StatusBadge";
 import PopupModal from "../components/PopupModal";
 import BottomDrawer from "../components/BottomDrawer";
@@ -10,11 +10,14 @@ import ThemeToggle from "../components/ThemeToggle";
 import QrCode from "../ui/QrCode";
 import Wifi from "../ui/Wifi";
 import NewChatButton from "../ui/NewChatButton";
+import MobileDocsDrawer from "../components/docs/MobileDocsDrawer";
+import LazyImage from "../components/LazyImage";
 
 const Navbar = ({
   variant = "default", // "default" | "chat"
   onNewChat,
   onOpenSidePanel,
+  onOpenDocsSidebar,
   showThemeToggleOnAuth = false,
 }) => {
   const { user, isAuthenticated } = useSelector((state) => state.auth);
@@ -24,6 +27,7 @@ const Navbar = ({
   const [authLoading, setAuthLoading] = useState(false);
   const [socialMessage, setSocialMessage] = useState("");
   const [isMobileAuthOpen, setIsMobileAuthOpen] = useState(false);
+  const [isDocsSidebarOpen, setIsDocsSidebarOpen] = useState(false);
 
   const isChat = variant === "chat";
 
@@ -32,6 +36,14 @@ const Navbar = ({
       setIsMobileAuthOpen(false);
     }
   }, [isAuthenticated]);
+
+  const handleOpenDocsSidebar = () => {
+    if (onOpenDocsSidebar) {
+      onOpenDocsSidebar();
+      return;
+    }
+    setIsDocsSidebarOpen(true);
+  };
 
   const handleAuthModeChange = (mode) => {
     if (authLoading || authMode === mode) return;
@@ -132,9 +144,12 @@ const Navbar = ({
               aria-label="Toggle chat history drawer"
               className="flex md:hidden items-center gap-2 px-1.5 py-1 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
             >
-              <img
+              <LazyImage
                 src="/logo.svg"
                 alt="Lens LM Logo"
+                width={24}
+                height={24}
+                priority
                 className="h-6 w-6 object-contain shrink-0"
               />
               <span className="font-heading text-lg font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
@@ -148,9 +163,12 @@ const Navbar = ({
             className={`${onOpenSidePanel ? "hidden md:flex" : "flex"} items-center justify-start gap-2 md:gap-2.5 shrink-0 w-fit`}
           >
             <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center shrink-0">
-              <img
+              <LazyImage
                 src="/logo.svg"
                 alt="Lens LM Logo"
+                width={28}
+                height={28}
+                priority
                 className="h-6 w-6 sm:h-7 sm:w-7 object-contain"
               />
             </div>
@@ -188,22 +206,81 @@ const Navbar = ({
     <nav className="sticky top-0 z-50 w-full px-0 sm:px-6 py-0 sm:py-3">
       <div className="mx-auto grid w-full grid-cols-2 md:grid-cols-3 md:border-none border border-[var(--border-light)]/20 items-center gap-2 sm:gap-4 rounded-full md:rounded-none bg-[var(--bg-main)]/80 md:bg-transparent backdrop-blur-md md:backdrop-blur-none px-4 py-3 md:p-0">
         {/* LOGO AND TITLE */}
-        <Link
-          to="/"
-          className="flex items-center justify-start gap-2 md:gap-3 shrink-0 w-fit"
-        >
-          <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center shrink-0">
-            <img
-              src="/logo.svg"
-              alt="Lens LM Logo"
-              className="h-6 w-6 sm:h-7 sm:w-7 md:h-9 md:w-9 object-contain"
-            />
-          </div>
+        {!isAuthenticated ? (
+          <div className="flex items-center justify-start shrink-0 w-fit">
+            {/* Mobile (<768px): Menu + Logo opens Documentation sidebar */}
+            <button
+              type="button"
+              onClick={handleOpenDocsSidebar}
+              aria-label="Open documentation navigation"
+              className="flex md:hidden items-center justify-start gap-2 shrink-0 w-fit cursor-pointer"
+            >
+              {/* MENU ICON */}
+              <div className="div flex flex-col gap-[7px] ">
+                <div className="border h-[2px] bg-[var(--text-main)] w-[20px] border-[var(--text-main)] "></div>
+                <div className="border h-[2px] bg-[var(--text-main)] w-[20px] border-[var(--text-main)] "></div>
+              </div>
+              <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center shrink-0">
+                <LazyImage
+                  src="/logo.svg"
+                  alt="Lens LM Logo"
+                  width={36}
+                  height={36}
+                  priority
+                  className="h-6 w-6 sm:h-7 sm:w-7 md:h-9 md:w-9 object-contain"
+                />
+              </div>
+            </button>
 
-          <span className="font-heading text-base sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
-            Lens L<span className="text-xs sm:text-sm">M</span>
-          </span>
-        </Link>
+            {/* Desktop (>=768px): Logo + Title navigates home */}
+            <Link
+              to="/"
+              className="hidden md:flex items-center justify-start gap-2 md:gap-3 shrink-0 w-fit"
+            >
+              <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center shrink-0">
+                <LazyImage
+                  src="/logo.svg"
+                  alt="Lens LM Logo"
+                  width={36}
+                  height={36}
+                  priority
+                  className="h-6 w-6 sm:h-7 sm:w-7 md:h-9 md:w-9 object-contain"
+                />
+              </div>
+
+              <span className="font-heading flex items-end text-base sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
+                Lens L
+                <span className="text-xs sm:text-sm translate-y-[2px]">M</span>
+              </span>
+            </Link>
+          </div>
+        ) : (
+          <Link
+            to="/"
+            className="flex items-center justify-start gap-2 md:gap-3 shrink-0 w-fit"
+          >
+            {/* MENU ICON */}
+            <div className="div md:hidden flex flex-col gap-[7px] ">
+              <div className="border h-[2px] bg-[var(--text-main)] w-[20px] border-[var(--text-main)] "></div>
+              <div className="border h-[2px] bg-[var(--text-main)] w-[20px] border-[var(--text-main)] "></div>
+            </div>
+            <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center shrink-0">
+              <LazyImage
+                src="/logo.svg"
+                alt="Lens LM Logo"
+                width={36}
+                height={36}
+                priority
+                className="h-6 w-6 sm:h-7 sm:w-7 md:h-9 md:w-9 object-contain"
+              />
+            </div>
+
+            <span className="font-heading hidden md:flex items-end text-base sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
+              Lens L
+              <span className="text-xs sm:text-sm translate-y-[2px]">M</span>
+            </span>
+          </Link>
+        )}
 
         {/* CENTER: NAVIGATION LINKS (DESKTOP) */}
         <div className="hidden md:flex items-center justify-center gap-6 text-xs text-[var(--text-secondary)]">
@@ -262,6 +339,14 @@ const Navbar = ({
           </div>
         </div>
       </div>
+
+      {!isAuthenticated && !onOpenDocsSidebar && (
+        <MobileDocsDrawer
+          isOpen={!isAuthenticated && isDocsSidebarOpen}
+          onClose={() => setIsDocsSidebarOpen(false)}
+          layoutIdPrefix="navbar-mobile"
+        />
+      )}
     </nav>
   );
 };

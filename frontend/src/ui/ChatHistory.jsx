@@ -21,6 +21,7 @@ import RenderText from "../components/RenderText";
 import DeleteModal from "../components/DeleteModal";
 import RenameChat from "./RenameChat";
 import { formatDate } from "../utils/dateFormatter";
+import LazyImage from "../components/LazyImage";
 
 const ChatHistory = ({ onResumeChat }) => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -393,7 +394,13 @@ const ChatHistory = ({ onResumeChat }) => {
             {/* Conversation Header */}
             <header className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-4 border-b border-[var(--border-light)]/40">
               <div className="flex items-center gap-3 min-w-0">
-                <img src="./logo.svg" className="h-6 w-6 shrink-0" alt="" />
+                <LazyImage
+                  src="./logo.svg"
+                  width={24}
+                  height={24}
+                  className="h-6 w-6 shrink-0"
+                  alt=""
+                />
                 <h2 className="text-md font-medium text-[var(--text-main)]/80 truncate">
                   {activeChatData.title}
                 </h2>
