@@ -144,17 +144,20 @@ const Navbar = ({
               aria-label="Toggle chat history drawer"
               className="flex md:hidden items-center gap-2 px-1.5 py-1 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
             >
-              <LazyImage
-                src="/logo.svg"
-                alt="Lens LM Logo"
-                width={24}
-                height={24}
-                priority
-                className="h-6 w-6 object-contain shrink-0"
-              />
-              <span className="font-heading text-lg font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
-                Lens L<span className="text-xs">M</span>
-              </span>
+              <div className="div flex flex-col gap-[7px] ">
+                <div className="border h-[2px] bg-[var(--text-main)] w-[20px] border-[var(--text-main)] "></div>
+                <div className="border h-[2px] bg-[var(--text-main)] w-[20px] border-[var(--text-main)] "></div>
+              </div>
+              <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center shrink-0">
+                <LazyImage
+                  src="/logo.svg"
+                  alt="Lens LM Logo"
+                  width={36}
+                  height={36}
+                  priority
+                  className="h-6 w-6 sm:h-7 sm:w-7 md:h-9 md:w-9 object-contain"
+                />
+              </div>
             </button>
           ) : null}
 
@@ -191,8 +194,6 @@ const Navbar = ({
           </div>
 
           <StatusBadge />
-
-          
 
           {!isAuthenticated && <ThemeToggle showName={false} />}
 
