@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowLeft } from "lucide-react";
 import DocsSidebar from "./DocsSidebar";
 import { DOC_SECTIONS, DOCUMENTATION_CATEGORIES } from "../../data/docsContent";
 
@@ -133,7 +132,7 @@ const MobileDocsDrawer = ({
                 onClick={onClose}
                 className="flex w-full items-center justify-center gap-2 rounded-sm border border-[var(--border-light)]/50 bg-[var(--bg-secondary)]/60 px-3 py-4 text-xs font-medium text-[var(--text-main)] hover:bg-[var(--bg-secondary)] transition-colors"
               >
-                <img src="./logo.svg" className="w-4" alt="" />
+                <img src="/logo.svg" className="w-4 h-4 object-contain" alt="" />
                 <span>Return to Lens LM</span>
               </Link>
             </div>

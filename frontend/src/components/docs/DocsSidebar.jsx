@@ -100,7 +100,7 @@ const DocsSidebar = ({
       <nav
         ref={scrollContainerRef}
         aria-label="Documentation navigation"
-        className="min-h-0 flex-1 space-y-5 overflow-y-auto overflow-x-hidden overscroll-contain border-y border-[var(--border-light)]/70 py-3 pr-0.5"
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto overflow-x-hidden overscroll-contain pb-16 py-3 pr-0.5"
       >
         {/* Primary 3-Section Switcher */}
         <div className="space-y-1.5">

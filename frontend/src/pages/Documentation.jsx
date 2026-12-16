@@ -181,7 +181,7 @@ const Documentation = () => {
           />
         </div>
       ) : (
-        <div className="sticky top-0 z-40 px-4 sm:px-6 md:px-12 md:bg-[var(--bg-main)]/85 md:backdrop-blur-md">
+        <div className="sticky top-0 z-40 bg-gradient-to-b from-[var(--bg-main)] via-[var(--bg-main)]/85 to-transparent px-4 py-4 sm:px-6 md:px-12 md:py-0 md:bg-none md:bg-[var(--bg-main)]/85 md:backdrop-blur-md">
           <Navbar onOpenDocsSidebar={() => setIsMobileNavOpen(true)} />
         </div>
       )}

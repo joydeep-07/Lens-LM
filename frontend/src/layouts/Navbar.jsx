@@ -204,7 +204,7 @@ const Navbar = ({
 
   return (
     <nav className="sticky top-0 z-50 w-full px-0 sm:px-6 py-0 sm:py-3">
-      <div className="mx-auto grid w-full grid-cols-2 md:grid-cols-3 md:border-none border border-[var(--border-light)]/20 items-center gap-2 sm:gap-4 rounded-full md:rounded-none bg-[var(--bg-main)]/80 md:bg-transparent backdrop-blur-md md:backdrop-blur-none px-4 py-3 md:p-0">
+      <div className="mx-auto flex w-full items-center justify-between md:grid md:grid-cols-3 md:border-none border border-[var(--border-light)]/20 gap-2 sm:gap-4 rounded-full md:rounded-none bg-[var(--bg-main)]/80 md:bg-transparent backdrop-blur-md md:backdrop-blur-none px-4 py-3 md:p-0">
         {/* LOGO AND TITLE */}
         {!isAuthenticated ? (
           <div className="flex items-center justify-start shrink-0 w-fit">
@@ -213,7 +213,7 @@ const Navbar = ({
               type="button"
               onClick={handleOpenDocsSidebar}
               aria-label="Open documentation navigation"
-              className="flex md:hidden items-center justify-start gap-2 shrink-0 w-fit cursor-pointer"
+              className="flex md:hidden items-center justify-start gap-2 shrink-0 w-fit -my-1.5 -ml-1.5 px-1.5 py-1.5 rounded-full cursor-pointer transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--google-blue)]/50"
             >
               {/* MENU ICON */}
               <div className="div flex flex-col gap-[7px] ">
