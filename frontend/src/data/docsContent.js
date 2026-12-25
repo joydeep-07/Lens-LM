@@ -667,7 +667,7 @@ export const DOCUMENTATION_CATEGORIES = [
           {
             type: "list",
             items: [
-              "Free-Plan ElevenLabs Voices: Browser voices have been replaced with 21 ElevenLabs premade voices that work via the API without a paid subscription, grouped by country, language, and gender.",
+              "Free-Plan ElevenLabs Voices: Browser voices have been replaced with 6 curated ElevenLabs premade voices that work via the API without a paid subscription, grouped by country, language, and gender.",
               "Instant Sample Preview: Clicking any voice in the list selects it and plays a short spoken greeting. On desktop, you can also click Test Voice Sample or Stop Sample at any time.",
               "Metadata Display: The desktop Voice Settings panel displays the voice name, accent/language, voice ID, description, and live Generating/Speaking/Ready status.",
             ],

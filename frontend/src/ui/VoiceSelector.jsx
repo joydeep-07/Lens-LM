@@ -28,7 +28,7 @@ const LANGUAGE_LABELS = {
   ar: "Arabic",
 };
 
-const COUNTRY_ORDER = ["United States", "United Kingdom", "Australia"];
+const COUNTRY_ORDER = ["United States", "United Kingdom"];
 
 const getVoiceDisplayMeta = (voice) => {
   const local = VOICE_BY_ID.get(voice?.id);
