@@ -1,190 +1,332 @@
 export const VOICE_STORAGE_KEY = "lenslm_selected_voice_id";
-export const DEFAULT_VOICE_ID = "FF20guQVlAWTxmSRcTSk";
+export const DEFAULT_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb";
 
 export const ELEVENLABS_VOICES = [
   // =============================================
-  // INDIA (IN) — sorted by Language, then Gender
+  // UNITED STATES (US) — Female, Male, Neutral
   // =============================================
   {
-    id: "j5PhP1QJv2DvlhRv3mEv",
-    name: "Subhajit",
-    country: "India",
-    countryCode: "IN",
-    language: "Bengali",
-    gender: "Male",
-    accent: "Bengali",
-    description:
-      "Rich, warm, and unhurried young Bengali male storyteller voice.",
-    sampleText:
-      "Hello! I am Subhajit. It is a pleasure to meet you, and I am ready to read your responses aloud.",
-    previewUrl:
-      "https://storage.googleapis.com/eleven-public-prod/database/workspace/ed9b05e6324c457685490352e9a1ec90/voices/j5PhP1QJv2DvlhRv3mEv/cx5szOCwC8vySIoIqzIO.mp3",
-  },
-  {
-    id: "EQajdcMa8fccc3KCqwGO",
-    name: "Vanishree",
-    country: "India",
-    countryCode: "IN",
+    id: "hpp4J3VqNfWAUOO0d1Us",
+    name: "Bella",
+    country: "United States",
+    countryCode: "US",
     language: "English",
     gender: "Female",
-    accent: "Indian",
+    accent: "American",
     description:
-      "Naturally casual and friendly young Indian female English voice for conversational narration.",
+      "Warm, bright, and professional Standard American female voice with crisp diction.",
     sampleText:
-      "Hello! I am Vanishree. I am here to read your answers aloud in a friendly, natural tone.",
+      "Hello! I am Bella. I am ready to read your answers aloud clearly and professionally.",
     previewUrl:
-      "https://storage.googleapis.com/eleven-public-prod/database/workspace/026ffec484024f718be26b0c5c47c97d/voices/EQajdcMa8fccc3KCqwGO/HvXsRFfiqKRma9QXresv.mp3",
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/hpp4J3VqNfWAUOO0d1Us/dab0f5ba-3aa4-48a8-9fad-f138fea1126d.mp3",
   },
   {
-    id: "WnqpigFkjCBYOKILKQaa",
-    name: "Shivam",
-    country: "India",
-    countryCode: "IN",
+    id: "cgSgspJ2msm6clMCkdW9",
+    name: "Jessica",
+    country: "United States",
+    countryCode: "US",
     language: "English",
-    gender: "Male",
-    accent: "Indian",
-    description:
-      "Young Indian male voice with a clear, natural, and professional English delivery.",
-    sampleText:
-      "Hello! I am Shivam. I am ready to read your answers aloud clearly and professionally.",
-    previewUrl:
-      "https://storage.googleapis.com/eleven-public-prod/database/workspace/2f76cc7eb9574718b8488451c7cb3251/voices/WnqpigFkjCBYOKILKQaa/3d269d28-b299-4640-9d4c-0d5692e6ae48.mp3",
-  },
-  {
-    id: "7wlfJf72PCt9FjPj0Beg",
-    name: "Nishi",
-    country: "India",
-    countryCode: "IN",
-    language: "English, Hindi",
     gender: "Female",
-    accent: "Indian",
+    accent: "American",
     description:
-      "Versatile, expressive middle-aged Indian female bilingual voice for Hindi and English storytelling.",
+      "Young, playful, bright, and warm American female voice.",
     sampleText:
-      "Hello! I am Nishi. I can read your answers aloud in Hindi and English with expressive narration.",
+      "Hi there! I am Jessica. I am happy to read your answers aloud anytime you need me.",
     previewUrl:
-      "https://storage.googleapis.com/eleven-public-prod/database/user/dE86yiRIhRS9TM1ZQRxtQ3YYoQS2/voices/7wlfJf72PCt9FjPj0Beg/OWPH9tP9haMBWbjvYMwX.mp3",
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/cgSgspJ2msm6clMCkdW9/56a97bf8-b69b-448f-846c-c3a11683d45a.mp3",
   },
   {
-    id: "dloMvYEKtYloiwx06kR4",
-    name: "Bhavesh",
-    country: "India",
-    countryCode: "IN",
-    language: "English, Hindi",
-    gender: "Male",
-    accent: "Indian",
-    description:
-      "Casual, warm, and conversational young Indian male voice fluent in English, Hindi, and Hinglish.",
-    sampleText:
-      "Hey there! I am Bhavesh. Whenever you need an answer read aloud, I am here to help.",
-    previewUrl:
-      "https://api.us.elevenlabs.io/v1/voices/dloMvYEKtYloiwx06kR4/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJjODRkOTI0OTRjNzI0YjcwYWQ5NTA1ZjY2ZjFmY2I3NSIsImZpbGVuYW1lIjoibjdxRVpqSTIzRDRJQVYwNWFUUlUubXAzIiwidGltZXN0YW1wIjoxNzk4MTcxMjAwMDAwMDAwfQ%3D%3D",
-  },
-  {
-    id: "FF20guQVlAWTxmSRcTSk",
-    name: "Ravi Bhushan",
-    country: "India",
-    countryCode: "IN",
-    language: "Hindi",
-    gender: "Male",
-    accent: "Indian",
-    description:
-      "Warm, confident, middle-aged Indian male Hindi voice with clear diction and natural emotion.",
-    sampleText:
-      "Hello! I am Ravi Bhushan. I am ready to read your answers aloud with clear, natural narration.",
-    previewUrl:
-      "https://storage.googleapis.com/eleven-public-prod/database/workspace/cf9affd11b7545228f6ed8ae001e9be2/voices/FF20guQVlAWTxmSRcTSk/G4HwhqQ5J7UrrIJXCtqY.mp3",
-  },
-
-  // =============================================
-  // UNITED KINGDOM (GB)
-  // =============================================
-  {
-    id: "oaGwHLz3csUaSnc2NBD4",
-    name: "Benedict",
-    country: "United Kingdom",
-    countryCode: "GB",
+    id: "FGY2WhTYpPnrIDTdsKH5",
+    name: "Laura",
+    country: "United States",
+    countryCode: "US",
     language: "English",
-    gender: "Male",
-    accent: "British",
+    gender: "Female",
+    accent: "American",
     description:
-      "Warm, deep, smooth, and well-spoken middle-aged British male narrator.",
+      "Young adult American female voice with sunny enthusiasm and a quirky edge.",
     sampleText:
-      "Hello! I am Benedict. It would be my pleasure to read your answers aloud smoothly and clearly.",
+      "Hey! I am Laura. Let me read your responses aloud with a bright, engaging voice.",
     previewUrl:
-      "https://storage.googleapis.com/eleven-public-prod/database/user/eT2FMH4U3OcTgOMgwaniBe8TIVD3/voices/oaGwHLz3csUaSnc2NBD4/jpbFhcDV9qDkYed0GaPU.mp3",
+      "https://api.us.elevenlabs.io/v1/voices/FGY2WhTYpPnrIDTdsKH5/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJwcmVtYWRlIiwiZmlsZW5hbWUiOiI2NzM0MTc1OS1hZDA4LTQxYTUtYmU2ZS1kZTEyZmU0NDg2MTgubXAzIiwidGltZXN0YW1wIjoxNzk4MTcxMjAwMDAwMDAwfQ%3D%3D",
   },
   {
-    id: "qkG6pQFWpZTnYnoQZGFs",
-    name: "Timothy Pemberton",
-    country: "United Kingdom",
-    countryCode: "GB",
+    id: "XrExE9yKIg1WjnnlVkGX",
+    name: "Matilda",
+    country: "United States",
+    countryCode: "US",
     language: "English",
-    gender: "Male",
-    accent: "British",
+    gender: "Female",
+    accent: "American",
     description:
-      "Deep, commanding, middle-aged British male voice with a refined, posh accent.",
+      "Knowledgeable, professional American female voice with a pleasing alto pitch.",
     sampleText:
-      "Hello! I am Timothy Pemberton. Allow me to read your responses aloud with clarity and distinction.",
+      "Hello! I am Matilda. I will read your responses clearly and professionally.",
     previewUrl:
-      "https://storage.googleapis.com/eleven-public-prod/database/workspace/93c4db3d74194960bf7b4e9b1c67fcce/voices/qkG6pQFWpZTnYnoQZGFs/hLbax50pIrgABs9XMKEF.mp3",
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/XrExE9yKIg1WjnnlVkGX/b930e18d-6b4d-466e-bab2-0ae97c6d8535.mp3",
   },
-
-  // =============================================
-  // UNITED STATES (US)
-  // =============================================
   {
-    id: "FmtiHEcHpocK7YiZwa46",
-    name: "Jason",
+    id: "EXAVITQu4vr4xnSDxMaL",
+    name: "Sarah",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Female",
+    accent: "American",
+    description:
+      "Confident, warm, and reassuring American female voice with a mature tone.",
+    sampleText:
+      "Hello! I am Sarah. I am here to read your responses calmly and clearly.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/EXAVITQu4vr4xnSDxMaL/01a3e33c-6e99-4ee7-8543-ff2216a32186.mp3",
+  },
+  {
+    id: "pNInz6obpgDQGcFmaJgB",
+    name: "Adam",
     country: "United States",
     countryCode: "US",
     language: "English",
     gender: "Male",
     accent: "American",
     description:
-      "Warm, grounded middle-aged American male narrator with thoughtful, relaxed delivery.",
+      "Dominant, firm, and bright American male voice with confident delivery.",
     sampleText:
-      "Hello! I am Jason. I am ready to read your responses aloud clearly and naturally.",
+      "Hello! I am Adam. I am ready to read your responses aloud with clarity and confidence.",
     previewUrl:
-      "https://storage.googleapis.com/eleven-public-prod/database/workspace/6387c0c57bd448c9b5a81d4c3161a125/voices/FmtiHEcHpocK7YiZwa46/YDmwF2rMMMOo9UmN9nqC.mp3",
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/pNInz6obpgDQGcFmaJgB/d6905d7a-dd26-4187-bfff-1bd3a5ea7cac.mp3",
+  },
+  {
+    id: "pqHfZKP75CvOlQylNhV4",
+    name: "Bill",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Male",
+    accent: "American",
+    description:
+      "Wise, mature, friendly, and comforting American male narrator voice.",
+    sampleText:
+      "Hello! I am Bill. It is a pleasure to read your answers aloud for you.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/pqHfZKP75CvOlQylNhV4/d782b3ff-84ba-4029-848c-acf01285524d.mp3",
+  },
+  {
+    id: "nPczCjzI2devNBz1zQrb",
+    name: "Brian",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Male",
+    accent: "American",
+    description:
+      "Deep, resonant, and comforting middle-aged American male voice.",
+    sampleText:
+      "Hello! I am Brian. I am ready to narrate your responses clearly and smoothly.",
+    previewUrl:
+      "https://api.us.elevenlabs.io/v1/voices/nPczCjzI2devNBz1zQrb/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJwcmVtYWRlIiwiZmlsZW5hbWUiOiIyZGQzZTcyYy00ZmQzLTQyZjEtOTNlYS1hYmM1ZDRlNWFhMWQubXAzIiwidGltZXN0YW1wIjoxNzk4MTcxMjAwMDAwMDAwfQ%3D%3D",
+  },
+  {
+    id: "N2lVS1w4EtoT3dr4eOWO",
+    name: "Callum",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Male",
+    accent: "American",
+    description:
+      "Husky, gravelly American male character voice.",
+    sampleText:
+      "Hello! I am Callum. Whenever you want a reply read aloud, just press listen.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/N2lVS1w4EtoT3dr4eOWO/ac833bd8-ffda-4938-9ebc-b0f99ca25481.mp3",
+  },
+  {
+    id: "iP95p4xoKVk53GoZ742B",
+    name: "Chris",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Male",
+    accent: "American",
+    description:
+      "Charming, natural, and down-to-earth American male voice.",
+    sampleText:
+      "Hey there! I am Chris. I am happy to read your answers aloud anytime.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/iP95p4xoKVk53GoZ742B/3f4bde72-cc48-40dd-829f-57fbf906f4d7.mp3",
+  },
+  {
+    id: "cjVigY5qzO86Huf0OWal",
+    name: "Eric",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Male",
+    accent: "American",
+    description:
+      "Smooth, trustworthy middle-aged American male voice.",
+    sampleText:
+      "Hello! I am Eric. I am ready to read your responses in a smooth, clear voice.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/cjVigY5qzO86Huf0OWal/d098fda0-6456-4030-b3d8-63aa048c9070.mp3",
+  },
+  {
+    id: "SOYHLrjzK2X1ezoPC6cr",
+    name: "Harry",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Male",
+    accent: "American",
+    description:
+      "Bold, animated young American male character voice.",
+    sampleText:
+      "Hello! I am Harry. Ready to read your answers aloud whenever you are.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/SOYHLrjzK2X1ezoPC6cr/86d178f6-f4b6-4e0e-85be-3de19f490794.mp3",
+  },
+  {
+    id: "TX3LPaxmHKxFdv7VOQHJ",
+    name: "Liam",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Male",
+    accent: "American",
+    description:
+      "Energetic, warm young adult American male voice.",
+    sampleText:
+      "Hey! I am Liam. I am ready to read your answers aloud with energy and warmth.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3",
+  },
+  {
+    id: "CwhRBWXzGAHq8TQ4Fs17",
+    name: "Roger",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Male",
+    accent: "American",
+    description:
+      "Laid-back, casual, and resonant American male voice.",
+    sampleText:
+      "Hello! I am Roger. Happy to read your replies aloud in a relaxed, natural tone.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/CwhRBWXzGAHq8TQ4Fs17/58ee3ff5-f6f2-4628-93b8-e38eb31806b0.mp3",
+  },
+  {
+    id: "bIHbv24MWmeRgasZH58o",
+    name: "Will",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Male",
+    accent: "American",
+    description:
+      "Relaxed, optimistic, conversational young American male voice.",
+    sampleText:
+      "Hey there! I am Will. I am here to read your responses in a calm, friendly voice.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/bIHbv24MWmeRgasZH58o/8caf8f3d-ad29-4980-af41-53f20c72d7a4.mp3",
+  },
+  {
+    id: "SAz9YHcvj6GT2YYXdXww",
+    name: "River",
+    country: "United States",
+    countryCode: "US",
+    language: "English",
+    gender: "Neutral",
+    accent: "American",
+    description:
+      "Relaxed, neutral, and informative American voice for narration and conversation.",
+    sampleText:
+      "Hello! I am River. I am ready to read your responses calmly and clearly.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/SAz9YHcvj6GT2YYXdXww/e6c95f0b-2227-491a-b3d7-2249240decb7.mp3",
   },
 
   // =============================================
-  // AUSTRALIA (AU)
+  // UNITED KINGDOM (GB) — Female, Male
   // =============================================
   {
-    id: "UVXT2nskVOynYCONC3Iy",
-    name: "Ryan",
+    id: "Xb7hH8MSUJpSbSDYk0k2",
+    name: "Alice",
+    country: "United Kingdom",
+    countryCode: "GB",
+    language: "English",
+    gender: "Female",
+    accent: "British",
+    description:
+      "Clear, engaging, and friendly British female educator voice.",
+    sampleText:
+      "Hello! I am Alice. I am delighted to read your answers aloud clearly and warmly.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/Xb7hH8MSUJpSbSDYk0k2/d10f7534-11f6-41fe-a012-2de1e482d336.mp3",
+  },
+  {
+    id: "pFZP5JQG7iQjIQuC4Bku",
+    name: "Lily",
+    country: "United Kingdom",
+    countryCode: "GB",
+    language: "English",
+    gender: "Female",
+    accent: "British",
+    description:
+      "Velvety, warm, and clear British female narrator voice.",
+    sampleText:
+      "Hello! I am Lily. I would be happy to read your responses aloud with warmth and clarity.",
+    previewUrl:
+      "https://storage.googleapis.com/eleven-public-prod/premade/voices/pFZP5JQG7iQjIQuC4Bku/89b68b35-b3dd-4348-a84a-a3c13a3c2b30.mp3",
+  },
+  {
+    id: "onwK4e9ZLuTAKqWW03F9",
+    name: "Daniel",
+    country: "United Kingdom",
+    countryCode: "GB",
+    language: "English",
+    gender: "Male",
+    accent: "British",
+    description:
+      "Steady, strong British male broadcaster voice.",
+    sampleText:
+      "Hello! I am Daniel. I am ready to read your responses with steady, clear delivery.",
+    previewUrl:
+      "https://api.us.elevenlabs.io/v1/voices/onwK4e9ZLuTAKqWW03F9/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJwcmVtYWRlIiwiZmlsZW5hbWUiOiI3ZWVlMDIzNi0xYTcyLTRiODYtYjMwMy01ZGNhZGMwMDdiYTkubXAzIiwidGltZXN0YW1wIjoxNzk4MTcxMjAwMDAwMDAwfQ%3D%3D",
+  },
+  {
+    id: "JBFqnCBsd6RMkjVDRZzb",
+    name: "George",
+    country: "United Kingdom",
+    countryCode: "GB",
+    language: "English",
+    gender: "Male",
+    accent: "British",
+    description:
+      "Warm, resonant British male storyteller voice.",
+    sampleText:
+      "Hello! I am George. It is a pleasure to read your answers aloud for you.",
+    previewUrl:
+      "https://api.us.elevenlabs.io/v1/voices/JBFqnCBsd6RMkjVDRZzb/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJwcmVtYWRlIiwiZmlsZW5hbWUiOiJlNjIwNmQxYS0wNzIxLTQ3ODctYWFmYi0wNmE2ZTcwNWNhYzUubXAzIiwidGltZXN0YW1wIjoxNzk4MTcxMjAwMDAwMDAwfQ%3D%3D",
+  },
+
+  // =============================================
+  // AUSTRALIA (AU) — Male
+  // =============================================
+  {
+    id: "IKne3meq5aSn9XLyUdCD",
+    name: "Charlie",
     country: "Australia",
     countryCode: "AU",
     language: "English",
     gender: "Male",
     accent: "Australian",
     description:
-      "Confident, articulate, and calm middle-aged Australian male presenter voice.",
+      "Deep, confident, and energetic young Australian male voice.",
     sampleText:
-      "Hello! I am Ryan. I am ready to read your responses aloud in a clear, calm tone.",
+      "G'day! I am Charlie. I am ready to read your responses aloud anytime you need me.",
     previewUrl:
-      "https://storage.googleapis.com/eleven-public-prod/database/workspace/fbc86f54217344b0aa63e7bae95b3084/voices/UVXT2nskVOynYCONC3Iy/6e8cf77d-d59c-4e5f-8e91-5616fb7e0d02.mp3",
-  },
-
-  // =============================================
-  // ARABIC ACCENT (no specific country assigned by ElevenLabs)
-  // =============================================
-  {
-    id: "8zix1abYKaEzO8roizqz",
-    name: "Mo",
-    country: "Arabic Region",
-    countryCode: "",
-    language: "English",
-    gender: "Male",
-    accent: "Arabic",
-    description:
-      "Calm, middle-aged male English voice with an Arabic accent for clear understanding.",
-    sampleText:
-      "Hello! I am Mo. I will read your responses clearly and calmly whenever you need me.",
-    previewUrl:
-      "https://storage.googleapis.com/eleven-public-prod/database/workspace/abc461cd68e34e4ebcf837f931f678f5/voices/8zix1abYKaEzO8roizqz/MyDEuyOzypVINpnDdNBY.mp3",
+      "https://api.us.elevenlabs.io/v1/voices/IKne3meq5aSn9XLyUdCD/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJwcmVtYWRlIiwiZmlsZW5hbWUiOiIxMDJkZTZmMi0yMmVkLTQzZTAtYTFmMS0xMTFmYTc1YzU0ODEubXAzIiwidGltZXN0YW1wIjoxNzk4MTcxMjAwMDAwMDAwfQ%3D%3D",
   },
 ];
 

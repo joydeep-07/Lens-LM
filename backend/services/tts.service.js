@@ -74,29 +74,6 @@ const fetchAccountVoicesMap = async (apiKey) => {
   }
 };
 
-const fetchSharedVoice = async (voiceId, apiKey) => {
-  try {
-    const response = await axios.get(`${ELEVENLABS_BASE_URL}/shared-voices`, {
-      headers: {
-        "xi-api-key": apiKey,
-      },
-      params: {
-        search: voiceId,
-        page_size: 5,
-      },
-      timeout: 8000,
-    });
-
-    const list = Array.isArray(response.data?.voices)
-      ? response.data.voices
-      : [];
-
-    return list.find((entry) => entry.voice_id === voiceId) || null;
-  } catch {
-    return null;
-  }
-};
-
 export const getConfiguredVoices = async () => {
   const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
 
@@ -104,7 +81,7 @@ export const getConfiguredVoices = async () => {
     return ELEVENLABS_VOICES.map((voice) => ({
       ...voice,
       previewUrl: voice.previewUrl || null,
-      category: null,
+      category: "premade",
     }));
   }
 
@@ -115,43 +92,34 @@ export const getConfiguredVoices = async () => {
 
   const accountVoices = await fetchAccountVoicesMap(apiKey);
 
-  const enriched = await Promise.all(
-    ELEVENLABS_VOICES.map(async (voice) => {
-      let remote = accountVoices.get(voice.id);
-      let isSharedFallback = false;
-
-      if (!remote) {
-        remote = await fetchSharedVoice(voice.id, apiKey);
-        isSharedFallback = Boolean(remote);
-      }
-
-      if (!remote) {
-        return {
-          ...voice,
-          previewUrl: voice.previewUrl || null,
-          category: null,
-        };
-      }
-
-      const labels = remote.labels || {};
-      const remoteShortName = remote.name
-        ?.split(/\s*[-–—]\s*/)[0]
-        ?.trim();
-
+  const enriched = ELEVENLABS_VOICES.map((voice) => {
+    const remote = accountVoices.get(voice.id);
+    if (!remote) {
       return {
         ...voice,
-        name: voice.name || remoteShortName,
-        country: voice.country,
-        countryCode: voice.countryCode || "",
-        language: voice.language || labels.language || remote.language || "",
-        gender: labels.gender || remote.gender || voice.gender,
-        accent: labels.accent || remote.accent || voice.accent,
-        description: remote.description?.trim() || voice.description,
-        previewUrl: remote.preview_url || voice.previewUrl || null,
-        category: remote.category || (isSharedFallback ? "professional" : null),
+        previewUrl: voice.previewUrl || null,
+        category: "premade",
       };
-    }),
-  );
+    }
+
+    const labels = remote.labels || {};
+    const remoteShortName = remote.name
+      ?.split(/\s*[-–—]\s*/)[0]
+      ?.trim();
+
+    return {
+      ...voice,
+      name: voice.name || remoteShortName,
+      country: voice.country,
+      countryCode: voice.countryCode || "",
+      language: voice.language || labels.language || "",
+      gender: voice.gender || labels.gender || "",
+      accent: voice.accent || labels.accent || "",
+      description: remote.description?.trim() || voice.description,
+      previewUrl: remote.preview_url || voice.previewUrl || null,
+      category: remote.category || "premade",
+    };
+  });
 
   cachedVoices = enriched;
   cachedVoicesAt = now;

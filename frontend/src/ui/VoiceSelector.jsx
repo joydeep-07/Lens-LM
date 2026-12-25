@@ -28,13 +28,7 @@ const LANGUAGE_LABELS = {
   ar: "Arabic",
 };
 
-const COUNTRY_ORDER = [
-  "India",
-  "United Kingdom",
-  "United States",
-  "Australia",
-  "Arabic Region",
-];
+const COUNTRY_ORDER = ["United States", "United Kingdom", "Australia"];
 
 const getVoiceDisplayMeta = (voice) => {
   const local = VOICE_BY_ID.get(voice?.id);
@@ -234,7 +228,6 @@ const VoiceSelector = ({ selectedVoiceId, setSelectedVoiceId }) => {
   const metaParts = selectedVoiceObj
     ? [
         selectedVoiceMeta?.country,
-        selectedVoiceMeta?.accent === "Arabic" ? "Arabic accent" : "",
         selectedVoiceMeta?.gender,
         selectedVoiceObj.id,
       ].filter(Boolean)
