@@ -1,24 +1,38 @@
 import React, { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
+const TypingCursor = () => (
+  <span className="typing-cursor" aria-hidden="true" />
+);
+
 /* ------------------------------------------------------------------
 Main RenderText Component
 ------------------------------------------------------------------- */
-const RenderText = ({ text }) => {
-  if (!text) return null;
+const RenderText = React.memo(({ text, isTyping = false }) => {
+  if (!text) return isTyping ? <TypingCursor /> : null;
 
   // Clean up HTML break tags and replace with newlines
-const sanitized = text
-  .replace(/<br\s*\/?>/gi, "\n")
-  .replace(/\u00A0/g, " ")
-  .replace(/\r\n?/g, "\n");
+  const sanitized = text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/\u00A0/g, " ")
+    .replace(/\r\n?/g, "\n");
 
   // Split text into chunks: code blocks vs regular text blocks
   const parts = sanitized.split(/(```[\s\S]*?```)/g);
 
+  let lastNonEmptyPartIdx = -1;
+  for (let i = parts.length - 1; i >= 0; i--) {
+    if (parts[i].trim() !== "") {
+      lastNonEmptyPartIdx = i;
+      break;
+    }
+  }
+
   return (
     <div className="space-y-2">
       {parts.map((part, index) => {
+        const showCursorHere = isTyping && index === lastNonEmptyPartIdx;
+
         // Render Fenced Code Blocks (```language ... ```)
         if (part.startsWith("```") && part.endsWith("```")) {
           const lines = part.slice(3, -3).trim().split("\n");
@@ -31,24 +45,41 @@ const sanitized = text
           }
 
           return (
-            <CodeBlock key={index} language={language} code={codeContent} />
+            <CodeBlock
+              key={index}
+              language={language}
+              code={codeContent}
+              showCursor={showCursorHere}
+            />
           );
         }
 
         // Render Regular Markdown Blocks
-        return renderTextBlock(part, index);
+        return renderTextBlock(part, index, showCursorHere);
       })}
     </div>
   );
-};
+});
+
+RenderText.displayName = "RenderText";
 
 /* ------------------------------------------------------------------
 Helper: render a single text block (anything not in fenced code)
 ------------------------------------------------------------------- */
 
-const renderTextBlock = (block, key) => {
+const renderTextBlock = (block, key, showCursor = false) => {
   const lines = block.split("\n");
   const elements = [];
+
+  let lastContentLineIdx = -1;
+  if (showCursor) {
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (lines[i].trim() !== "") {
+        lastContentLineIdx = i;
+        break;
+      }
+    }
+  }
 
   let listOpen = false;
   let listType = null;
@@ -81,6 +112,7 @@ const renderTextBlock = (block, key) => {
   while (idx < lines.length) {
     const raw = lines[idx];
     const line = raw.trim();
+    const isLastLine = showCursor && idx === lastContentLineIdx;
 
     /* 1. Blockquote */
     if (line.startsWith(">")) {
@@ -92,6 +124,7 @@ const renderTextBlock = (block, key) => {
           className="border-l-4 border-[var(--border-light,#ccc)]/20 pl-3 italic text-[var(--text-muted,#666)] my-1"
         >
           {renderInlineMarkdown(line.slice(1).trim())}
+          {isLastLine && <TypingCursor />}
         </blockquote>,
       );
 
@@ -109,6 +142,9 @@ const renderTextBlock = (block, key) => {
           className="my-3 border-0 border-t border-[var(--border-light,#e5e7eb)]/30"
         />,
       );
+      if (isLastLine) {
+        elements.push(<TypingCursor key={`cursor-${key}-${idx}`} />);
+      }
 
       idx++;
       continue;
@@ -136,6 +172,7 @@ const renderTextBlock = (block, key) => {
           className={sizeClass}
         >
           {renderInlineMarkdown(headingMatch[2].trim())}
+          {isLastLine && <TypingCursor />}
         </Tag>,
       );
 
@@ -147,6 +184,7 @@ const renderTextBlock = (block, key) => {
     if (line.startsWith("|") && line.endsWith("|")) {
       flushList();
 
+      const tableStartIdx = idx;
       const tableLines = [];
 
       while (
@@ -158,7 +196,10 @@ const renderTextBlock = (block, key) => {
         idx++;
       }
 
-      const tableRows = [];
+      const tableIncludesLast =
+        showCursor && lastContentLineIdx >= tableStartIdx && lastContentLineIdx < idx;
+
+      const parsedRows = [];
       let isHeaderGroup = true;
 
       tableLines.forEach((tableLine, tIdx) => {
@@ -181,26 +222,36 @@ const renderTextBlock = (block, key) => {
         }
 
         const isHeader = isHeaderGroup && tIdx === 0;
-        const CellTag = isHeader ? "th" : "td";
+        parsedRows.push({ cells, isHeader, tIdx });
+      });
 
-        tableRows.push(
+      const tableRows = parsedRows.map(({ cells, isHeader, tIdx }, rowPos) => {
+        const CellTag = isHeader ? "th" : "td";
+        const isLastRow = rowPos === parsedRows.length - 1;
+
+        return (
           <tr
             key={`row-${key}-${tIdx}`}
             className="border-b border-[var(--border-light,#e5e7eb)]/20"
           >
-            {cells.map((cell, cIdx) => (
-              <CellTag
-                key={`cell-${key}-${tIdx}-${cIdx}`}
-                className={`px-4 py-2.5 text-left align-top ${
-                  isHeader
-                    ? "font-semibold bg-[var(--bg-secondary,#f3f4f6)]/30 text-[var(--text-main,#111)]"
-                    : "text-[var(--text-main,#111)]"
-                }`}
-              >
-                {renderInlineMarkdown(cell)}
-              </CellTag>
-            ))}
-          </tr>,
+            {cells.map((cell, cIdx) => {
+              const isLastCell =
+                tableIncludesLast && isLastRow && cIdx === cells.length - 1;
+              return (
+                <CellTag
+                  key={`cell-${key}-${tIdx}-${cIdx}`}
+                  className={`px-4 py-2.5 text-left align-top ${
+                    isHeader
+                      ? "font-semibold bg-[var(--bg-secondary,#f3f4f6)]/30 text-[var(--text-main,#111)]"
+                      : "text-[var(--text-main,#111)]"
+                  }`}
+                >
+                  {renderInlineMarkdown(cell)}
+                  {isLastCell && <TypingCursor />}
+                </CellTag>
+              );
+            })}
+          </tr>
         );
       });
 
@@ -243,6 +294,7 @@ const renderTextBlock = (block, key) => {
           className="list-item mb-1 leading-relaxed"
         >
           {renderInlineMarkdown(content.trim())}
+          {isLastLine && <TypingCursor />}
         </li>,
       );
 
@@ -260,6 +312,7 @@ const renderTextBlock = (block, key) => {
           className="my-1 leading-relaxed text-[var(--text-main,#111)]"
         >
           {renderInlineMarkdown(line)}
+          {isLastLine && <TypingCursor />}
         </p>,
       );
     }
@@ -324,7 +377,7 @@ const renderInlineMarkdown = (text) => {
 /* ------------------------------------------------------------------
 Code Block Sub-component (with copy-to-clipboard)
 ------------------------------------------------------------------- */
-const CodeBlock = ({ language, code }) => {
+const CodeBlock = ({ language, code, showCursor = false }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -361,7 +414,10 @@ const CodeBlock = ({ language, code }) => {
 
       {/* Code Body */}
       <pre className="p-3 overflow-x-auto text-[var(--text-main,#111)] leading-relaxed whitespace-pre">
-        <code>{code}</code>
+        <code>
+          {code}
+          {showCursor && <TypingCursor />}
+        </code>
       </pre>
     </div>
   );

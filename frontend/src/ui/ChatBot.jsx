@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
 import RenderText from "../components/RenderText";
+import SmoothBotReply from "../components/SmoothBotReply";
 import { getInitialVoiceId } from "../constants/voices";
 import { playVoiceAudio, stopActiveAudio } from "../utils/audioPlayer";
 
@@ -41,6 +42,7 @@ const ChatBot = () => {
   const [currentChatId, setCurrentChatId] = useState(null);
   const [copied, setCopied] = useState(false);
   const [selectedVoiceId, setSelectedVoiceId] = useState(getInitialVoiceId);
+  const [typingMessageId, setTypingMessageId] = useState(null);
 
   // Shared files state between ChatBot and Source panel
   const [files, setFiles] = useState([]);
@@ -81,6 +83,23 @@ const ChatBot = () => {
 
   const messagesEndRef = useRef(null);
   const messagesEndMobileRef = useRef(null);
+  const desktopScrollRef = useRef(null);
+  const mobileScrollRef = useRef(null);
+
+  const handleTypingComplete = useCallback((id) => {
+    setTypingMessageId((curr) => (curr === id ? null : curr));
+  }, []);
+
+  const handleTypingProgress = useCallback(() => {
+    [desktopScrollRef.current, mobileScrollRef.current].forEach((el) => {
+      if (!el || el.offsetParent === null) return;
+      const distanceFromBottom =
+        el.scrollHeight - el.scrollTop - el.clientHeight;
+      if (distanceFromBottom < 140) {
+        el.scrollTop = el.scrollHeight;
+      }
+    });
+  }, []);
 
   // Auto-scroll to bottom smoothly when messages update or loading state changes
   useEffect(() => {
@@ -159,6 +178,7 @@ const ChatBot = () => {
 
     const userMessage = { sender: "user", text: text, role: "user" };
 
+    setTypingMessageId(null);
     setMessages((prev) => [...prev, userMessage]);
     if (text === message) setMessage("");
     setIsLoading(true);
@@ -179,19 +199,27 @@ const ChatBot = () => {
         model: selectedModel,
       });
 
+      const replyId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const botReply = {
+        id: replyId,
         sender: "bot",
         text: response.data.message,
         role: "assistant",
+        startedAt: performance.now(),
       };
+      setTypingMessageId(replyId);
       setMessages((prev) => [...prev, botReply]);
     } catch (error) {
       console.error("Failed to send message:", error);
+      const replyId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      setTypingMessageId(replyId);
       setMessages((prev) => [
         ...prev,
         {
+          id: replyId,
           sender: "bot",
           text: "We're unable to connect to the backend server or process your request right now. Please try again.",
+          startedAt: performance.now(),
         },
       ]);
     } finally {
@@ -260,6 +288,7 @@ const ChatBot = () => {
     stopActiveAudio();
     setSpeakingIndex(null);
     setAudioLoadingIndex(null);
+    setTypingMessageId(null);
     setCurrentChatId(null);
     setMessages([]);
     setMessage("");
@@ -273,6 +302,7 @@ const ChatBot = () => {
     stopActiveAudio();
     setSpeakingIndex(null);
     setAudioLoadingIndex(null);
+    setTypingMessageId(null);
     setCurrentChatId(chatId);
     window.dispatchEvent(new CustomEvent("close-popup-modal"));
     setIsMobileSidePanelOpen(false);
@@ -371,88 +401,123 @@ const ChatBot = () => {
             />
 
             <div className="relative flex flex-1 flex-col h-full overflow-hidden">
-              <div className="flex-1 overflow-y-auto pb-4 px-0 z-10 space-y-4">
+              <div
+                ref={desktopScrollRef}
+                className="flex-1 overflow-y-auto pb-4 px-0 z-10 space-y-4"
+              >
                 {messages.length === 0 ? (
                   <EmptyChat />
                 ) : (
                   <div className="flex flex-col gap-4 py-2">
                     <AnimatePresence>
-                      {messages.map((msg, index) => (
-                        <motion.div
-                          key={index}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.3, ease: "easeOut" }}
-                          className={`flex flex-col ${
-                            msg.sender === "user" ? "items-end" : "items-start"
-                          }`}
-                        >
-                          <div
-                            className={`max-w-[85%] px-4 py-2 text-xs ${
+                      {messages.map((msg, index) => {
+                        const isTypingReply =
+                          msg.sender === "bot" &&
+                          Boolean(msg.id) &&
+                          msg.id === typingMessageId;
+                        return (
+                          <motion.div
+                            key={index}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, ease: "easeOut" }}
+                            className={`flex flex-col ${
                               msg.sender === "user"
-                                ? "bg-[var(--bg-secondary)] text-justify rounded-tl-xl rounded-tr-none rounded-bl-xl rounded-br-xl text-[var(--text-main)]/90 leading-relaxed border border-[var(--border-light)]"
-                                : "text-[var(--text-main)] w-full text-[var(--text-main)]/90 leading-relaxed"
+                                ? "items-end"
+                                : "items-start"
                             }`}
                           >
-                            <RenderText text={msg.text} />
-
-                            {msg.sender === "bot" && (
-                              <div className="mt-3 flex items-center gap-3 text-[var(--text-muted)]">
-                                <button
-                                  onClick={() => handleCopy(msg.text)}
-                                  className="transition-colors hover:text-[var(--text-main)]"
-                                  title={copied ? "Copied!" : "Copy"}
-                                >
-                                  {copied ? (
-                                    <Check
-                                      size={15}
-                                      strokeWidth={1.8}
-                                      className="text-green-500"
-                                    />
-                                  ) : (
-                                    <Copy size={15} strokeWidth={1.8} />
-                                  )}
-                                </button>
-                                <button
-                                  onClick={handleRegenerate}
-                                  className="transition-colors hover:text-[var(--text-main)]"
-                                  title="Regenerate"
-                                >
-                                  <RotateCw size={15} strokeWidth={1.8} />
-                                </button>
-                                <button
-                                  onClick={() => handleListen(msg.text, index)}
-                                  className={`transition-colors hover:text-[var(--text-main)] ${
-                                    speakingIndex === index ||
-                                    audioLoadingIndex === index
-                                      ? "text-[var(--google-blue)]"
-                                      : ""
-                                  }`}
-                                  title={
-                                    audioLoadingIndex === index
-                                      ? "Generating audio..."
-                                      : speakingIndex === index
-                                        ? "Stop reading"
-                                        : "Listen"
+                            <div
+                              className={`max-w-[85%] px-4 py-2 text-xs ${
+                                msg.sender === "user"
+                                  ? "bg-[var(--bg-secondary)] text-justify rounded-tl-xl rounded-tr-none rounded-bl-xl rounded-br-xl text-[var(--text-main)]/90 leading-relaxed border border-[var(--border-light)]"
+                                  : "text-[var(--text-main)] w-full text-[var(--text-main)]/90 leading-relaxed"
+                              }`}
+                            >
+                              {msg.sender === "bot" ? (
+                                <SmoothBotReply
+                                  text={msg.text}
+                                  isActive={isTypingReply}
+                                  startedAt={msg.startedAt}
+                                  onComplete={() =>
+                                    handleTypingComplete(msg.id)
                                   }
+                                  onProgress={handleTypingProgress}
+                                />
+                              ) : (
+                                <RenderText text={msg.text} />
+                              )}
+
+                              {msg.sender === "bot" && (
+                                <motion.div
+                                  initial={false}
+                                  animate={{ opacity: isTypingReply ? 0 : 1 }}
+                                  transition={{
+                                    duration: 0.25,
+                                    ease: "easeOut",
+                                  }}
+                                  className={`mt-3 flex items-center gap-3 text-[var(--text-muted)] ${
+                                    isTypingReply ? "pointer-events-none" : ""
+                                  }`}
                                 >
-                                  {audioLoadingIndex === index ? (
-                                    <Loader2
-                                      size={15}
-                                      strokeWidth={1.8}
-                                      className="animate-spin"
-                                    />
-                                  ) : speakingIndex === index ? (
-                                    <VolumeX size={15} strokeWidth={1.8} />
-                                  ) : (
-                                    <Volume2 size={15} strokeWidth={1.8} />
-                                  )}
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </motion.div>
-                      ))}
+                                  <button
+                                    onClick={() => handleCopy(msg.text)}
+                                    className="transition-colors hover:text-[var(--text-main)]"
+                                    title={copied ? "Copied!" : "Copy"}
+                                  >
+                                    {copied ? (
+                                      <Check
+                                        size={15}
+                                        strokeWidth={1.8}
+                                        className="text-green-500"
+                                      />
+                                    ) : (
+                                      <Copy size={15} strokeWidth={1.8} />
+                                    )}
+                                  </button>
+                                  <button
+                                    onClick={handleRegenerate}
+                                    className="transition-colors hover:text-[var(--text-main)]"
+                                    title="Regenerate"
+                                  >
+                                    <RotateCw size={15} strokeWidth={1.8} />
+                                  </button>
+                                  <button
+                                    onClick={() =>
+                                      handleListen(msg.text, index)
+                                    }
+                                    className={`transition-colors hover:text-[var(--text-main)] ${
+                                      speakingIndex === index ||
+                                      audioLoadingIndex === index
+                                        ? "text-[var(--google-blue)]"
+                                        : ""
+                                    }`}
+                                    title={
+                                      audioLoadingIndex === index
+                                        ? "Generating audio..."
+                                        : speakingIndex === index
+                                          ? "Stop reading"
+                                          : "Listen"
+                                    }
+                                  >
+                                    {audioLoadingIndex === index ? (
+                                      <Loader2
+                                        size={15}
+                                        strokeWidth={1.8}
+                                        className="animate-spin"
+                                      />
+                                    ) : speakingIndex === index ? (
+                                      <VolumeX size={15} strokeWidth={1.8} />
+                                    ) : (
+                                      <Volume2 size={15} strokeWidth={1.8} />
+                                    )}
+                                  </button>
+                                </motion.div>
+                              )}
+                            </div>
+                          </motion.div>
+                        );
+                      })}
                     </AnimatePresence>
 
                     {isLoading && (
@@ -539,70 +604,96 @@ const ChatBot = () => {
         />
 
         {/* Mobile Chat Area */}
-        <div className="flex-1 overflow-y-auto px-2 py-2 space-y-4">
+        <div
+          ref={mobileScrollRef}
+          className="flex-1 overflow-y-auto px-2 py-2 space-y-4"
+        >
           {messages.length === 0 ? (
             <EmptyChat />
           ) : (
             <div className="flex flex-col gap-4 py-2">
               <AnimatePresence>
-                {messages.map((msg, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
-                    className={`flex flex-col ${
-                      msg.sender === "user" ? "items-end" : "items-start"
-                    }`}
-                  >
-                    <div
-                      className={`max-w-[87%] px-2 py-2 text-xs ${
-                        msg.sender === "user"
-                          ? "bg-[var(--bg-secondary)] text-justify rounded-tl-xl rounded-tr-none rounded-bl-xl rounded-br-xl text-[var(--text-main)]/90 leading-relaxed border border-[var(--border-light)]"
-                          : "text-[var(--text-main)] w-full text-[var(--text-main)]/90 leading-relaxed"
+                {messages.map((msg, index) => {
+                  const isTypingReply =
+                    msg.sender === "bot" &&
+                    Boolean(msg.id) &&
+                    msg.id === typingMessageId;
+                  return (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, ease: "easeOut" }}
+                      className={`flex flex-col ${
+                        msg.sender === "user" ? "items-end" : "items-start"
                       }`}
                     >
-                      <RenderText text={msg.text} />
-                      {msg.sender === "bot" && (
-                        <div className="mt-3 flex items-center gap-3 text-[var(--text-muted)]">
-                          <button
-                            onClick={() => handleCopy(msg.text)}
-                            className="transition-colors hover:text-[var(--text-main)]"
-                          >
-                            {copied ? (
-                              <Check size={15} className="text-green-500" />
-                            ) : (
-                              <Copy size={15} />
-                            )}
-                          </button>
-                          <button
-                            onClick={handleRegenerate}
-                            className="transition-colors hover:text-[var(--text-main)]"
-                          >
-                            <RotateCw size={15} />
-                          </button>
-                          <button
-                            onClick={() => handleListen(msg.text, index)}
-                            className={`transition-colors hover:text-[var(--text-main)] ${
-                              speakingIndex === index ||
-                              audioLoadingIndex === index
-                                ? "text-[var(--google-blue)]"
-                                : ""
+                      <div
+                        className={`max-w-[87%] px-2 py-2 text-xs ${
+                          msg.sender === "user"
+                            ? "bg-[var(--bg-secondary)] text-justify rounded-tl-xl rounded-tr-none rounded-bl-xl rounded-br-xl text-[var(--text-main)]/90 leading-relaxed border border-[var(--border-light)]"
+                            : "text-[var(--text-main)] w-full text-[var(--text-main)]/90 leading-relaxed"
+                        }`}
+                      >
+                        {msg.sender === "bot" ? (
+                          <SmoothBotReply
+                            text={msg.text}
+                            isActive={isTypingReply}
+                            startedAt={msg.startedAt}
+                            onComplete={() => handleTypingComplete(msg.id)}
+                            onProgress={handleTypingProgress}
+                          />
+                        ) : (
+                          <RenderText text={msg.text} />
+                        )}
+                        {msg.sender === "bot" && (
+                          <motion.div
+                            initial={false}
+                            animate={{ opacity: isTypingReply ? 0 : 1 }}
+                            transition={{ duration: 0.25, ease: "easeOut" }}
+                            className={`mt-3 flex items-center gap-3 text-[var(--text-muted)] ${
+                              isTypingReply ? "pointer-events-none" : ""
                             }`}
                           >
-                            {audioLoadingIndex === index ? (
-                              <Loader2 size={15} className="animate-spin" />
-                            ) : speakingIndex === index ? (
-                              <VolumeX size={15} />
-                            ) : (
-                              <Volume2 size={15} />
-                            )}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                ))}
+                            <button
+                              onClick={() => handleCopy(msg.text)}
+                              className="transition-colors hover:text-[var(--text-main)]"
+                            >
+                              {copied ? (
+                                <Check size={15} className="text-green-500" />
+                              ) : (
+                                <Copy size={15} />
+                              )}
+                            </button>
+                            <button
+                              onClick={handleRegenerate}
+                              className="transition-colors hover:text-[var(--text-main)]"
+                            >
+                              <RotateCw size={15} />
+                            </button>
+                            <button
+                              onClick={() => handleListen(msg.text, index)}
+                              className={`transition-colors hover:text-[var(--text-main)] ${
+                                speakingIndex === index ||
+                                audioLoadingIndex === index
+                                  ? "text-[var(--google-blue)]"
+                                  : ""
+                              }`}
+                            >
+                              {audioLoadingIndex === index ? (
+                                <Loader2 size={15} className="animate-spin" />
+                              ) : speakingIndex === index ? (
+                                <VolumeX size={15} />
+                              ) : (
+                                <Volume2 size={15} />
+                              )}
+                            </button>
+                          </motion.div>
+                        )}
+                      </div>
+                    </motion.div>
+                  );
+                })}
               </AnimatePresence>
 
               {isLoading && (

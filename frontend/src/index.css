@@ -142,9 +142,34 @@ button {
   will-change: transform, opacity;
 }
 
+@keyframes typingCursorPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: 0.28em;
+  border-radius: 9999px;
+  vertical-align: middle;
+  background-color: var(--accent-primary);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent-primary) 55%, transparent);
+  animation: typingCursorPulse 0.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glow-sweep-layer,
-  .ambient-glow {
+  .ambient-glow,
+  .typing-cursor {
     animation: none !important;
     transition: none !important;
   }
