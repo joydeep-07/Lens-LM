@@ -59,7 +59,7 @@ export const DOCUMENTATION_CATEGORIES = [
               "Selectable AI models routed through the Groq API: Lens Mini, Lens Pro, and Lens Ultra.",
               "Multi-tab Custom Rules editor (up to 20 Markdown tabs) that persists per account and guides every conversation.",
               "Full Chat History browser with title and message search, pinning, renaming, transcript export (.txt), and session resuming.",
-              "Browser-native Text-to-Speech playback with an interactive voice selector, plus persistent light and dark themes.",
+              "ElevenLabs neural Text-to-Speech playback with an interactive voice selector, plus persistent light and dark themes.",
             ],
           },
           {
@@ -570,7 +570,7 @@ export const DOCUMENTATION_CATEGORIES = [
             items: [
               "Copy: Copies the raw Markdown text of the AI response to your clipboard.",
               "Regenerate: Resends your preceding user prompt to generate a fresh response.",
-              "Listen / Stop reading: Reads the AI response aloud using your selected browser voice.",
+              "Listen / Stop reading: Reads the AI response aloud using your selected ElevenLabs voice.",
             ],
           },
         ],
@@ -625,12 +625,12 @@ export const DOCUMENTATION_CATEGORIES = [
         id: "voice-output-tts",
         title: "Using Voice Output (Text-to-Speech)",
         summary:
-          "Listen to AI responses aloud using your browser's built-in Web Speech API.",
-        keywords: ["voice", "tts", "listen", "speechSynthesis", "audio", "read aloud"],
+          "Listen to AI responses aloud using ElevenLabs neural voices.",
+        keywords: ["voice", "tts", "listen", "elevenlabs", "audio", "read aloud"],
         blocks: [
           {
             type: "paragraph",
-            text: "Lens LM includes browser-based text-to-speech (TTS) playback so you can listen to any AI reply directly from the chat window.",
+            text: "Lens LM uses ElevenLabs multilingual text-to-speech (TTS) through a secure backend proxy so you can listen to any AI reply directly from the chat window.",
           },
           {
             type: "steps",
@@ -638,38 +638,38 @@ export const DOCUMENTATION_CATEGORIES = [
               {
                 title: "Click the Listen Icon",
                 description:
-                  "Below any assistant message, click the speaker icon (Volume2) to start reading that response aloud.",
+                  "Below any assistant message, click the speaker icon (Volume2) to generate and play that response aloud.",
               },
               {
                 title: "Stop Playback Anytime",
                 description:
-                  "While a message is speaking, the icon highlights in blue and switches to a mute/stop icon (VolumeX). Click it again, start a new chat, or switch chats to stop playback.",
+                  "While audio is generating or playing, the icon highlights in blue. Click it again, start a new chat, or switch chats to stop playback.",
               },
             ],
           },
           {
             type: "paragraph",
-            text: "Playback uses window.speechSynthesis with a default pitch of 0.95 and rate of 1.0, requiring no external audio API or extra charges.",
+            text: "Playback strips Markdown syntax and code blocks before synthesis using ElevenLabs multilingual v2 (configurable via ELEVENLABS_MODEL_ID).",
           },
         ],
       },
       {
         id: "voice-settings",
-        title: "Browser Voice Settings",
+        title: "ElevenLabs Voice Settings",
         summary:
-          "Browse available system and browser voices, preview samples, and pick your preferred speaker.",
-        keywords: ["voice selector", "voices", "natural", "english", "preview"],
+          "Choose from the configured ElevenLabs voices, preview samples, and pick your preferred speaker.",
+        keywords: ["voice selector", "voices", "elevenlabs", "preview"],
         blocks: [
           {
             type: "paragraph",
-            text: "Open Voice Settings from the SidePanel to inspect and choose among the voices installed on your device and browser.",
+            text: "Open Voice Settings from the SidePanel to browse and preview the ElevenLabs voices configured for Lens LM.",
           },
           {
             type: "list",
             items: [
-              "Smart Voice Sorting: Lens LM filters for English voices (falling back to all available voices if no English voices are reported) and prioritizes voices tagged as Natural, Enhanced, Premium, or Online.",
-              "Instant Sample Preview: Clicking any voice in the list selects it and plays a short spoken greeting. On desktop, you can also click Test Voice Sample at any time.",
-              "Metadata Display: The desktop Voice Settings panel displays the voice's clean name, language code, voiceURI, and live Speaking/Ready status.",
+              "Curated ElevenLabs Voices: Browser voices have been replaced with five configured ElevenLabs voice IDs.",
+              "Instant Sample Preview: Clicking any voice in the list selects it and plays a short spoken greeting. On desktop, you can also click Test Voice Sample or Stop Sample at any time.",
+              "Metadata Display: The desktop Voice Settings panel displays the voice name, accent/language, voice ID, description, and live Generating/Speaking/Ready status.",
             ],
           },
         ],
@@ -678,8 +678,8 @@ export const DOCUMENTATION_CATEGORIES = [
         id: "voice-input-and-limitations",
         title: "Voice Input & Limitations",
         summary:
-          "Current status of microphone dictation, browser voice availability, and session persistence.",
-        keywords: ["mic", "microphone", "speech to text", "dictation", "limitations", "browser"],
+          "Current status of microphone dictation, ElevenLabs API setup, and saved preferences.",
+        keywords: ["mic", "microphone", "speech to text", "dictation", "limitations", "elevenlabs"],
         blocks: [
           {
             type: "callout",
@@ -691,14 +691,14 @@ export const DOCUMENTATION_CATEGORIES = [
             type: "heading",
             level: 2,
             id: "voice-limitations",
-            text: "Text-to-Speech Limitations",
+            text: "Text-to-Speech Requirements",
           },
           {
             type: "list",
             items: [
-              "Browser & OS dependency: Available voices come entirely from your browser and operating system (for example, Edge/Chrome Natural Online voices vs. offline OS voices). If window.speechSynthesis is unsupported, Lens LM shows an alert.",
-              "Session-scoped voice choice: Your selected voiceURI is kept in active chat state and resets to the default voice if you reload the page.",
-              "Raw text reading: SpeechSynthesis reads the Markdown response string directly, including formatting characters if present.",
+              "Server API key required: Add ELEVENLABS_API_KEY to your backend environment variables to enable ElevenLabs audio generation.",
+              "Persistent selection: Your selected ElevenLabs voice ID is stored in localStorage on your device.",
+              "Length cap: Responses longer than 5,000 characters after Markdown cleanup are truncated before synthesis.",
             ],
           },
         ],
@@ -1039,9 +1039,9 @@ export const SUPPORT_TOPICS = [
       {
         type: "list",
         items: [
-          "'Text-to-speech is not supported in this browser': Ensure you are using a modern desktop or mobile browser that implements window.speechSynthesis.",
-          "No voices appearing in Voice Settings: Some browsers load OS voices asynchronously. Wait a moment after opening Voice Settings or check your device's system Text-to-Speech language packs.",
-          "Audio plays with the wrong voice after refresh: Voice selection is stored in memory for the current session; re-select your preferred voice in Voice Settings after reloading.",
+          "'ElevenLabs API key is not configured on the server': Add ELEVENLABS_API_KEY to your backend environment variables and restart the server.",
+          "Voice not found error: Make sure each configured voice ID is added to your ElevenLabs Voice Library for the account tied to your API key.",
+          "Quota or rate limit exceeded: Check your remaining ElevenLabs character quota or retry after a short pause.",
           "Clicking the microphone icon does nothing in chat: Speech-to-text microphone input is not implemented in this version of Lens LM.",
         ],
       },
@@ -1275,7 +1275,7 @@ export const PRIVACY_TOPICS = [
         items: [
           "Chat Persistence: Chats and messages stored in the Chat collection do not have an automatic expiration (TTL) index; they remain stored until you delete the chat.",
           "Custom Rules Persistence: Rules saved in the Rules Editor are stored in MongoDB (UserRule) and cached in your browser's localStorage under vscode_rules_tabs_v1_<userId>.",
-          "Browser Voice Playback: Text-to-Speech uses your browser's local window.speechSynthesis engine. Note that depending on your browser and OS, 'Online' or 'Natural' OS voices may stream audio through your browser vendor's speech service.",
+          "ElevenLabs Voice Playback: Text-to-Speech sends sanitized assistant reply text through the Lens LM backend to ElevenLabs and streams back MP3 audio. Your selected voice ID is stored locally in localStorage under lenslm_selected_voice_id.",
           "Nodemailer Diagnostic Endpoint: The backend includes an email transport utility and diagnostic /api/auth/email-status endpoint, but user registration and login do not send transactional emails in the current build.",
         ],
       },

@@ -11,6 +11,7 @@ import multer from "multer";
 import authRoutes from "./routes/auth.route.js";
 import chatRoutes from "./routes/chat.route.js";
 import rulesRoutes from "./routes/rules.route.js";
+import ttsRoutes from "./routes/tts.route.js";
 
 const app = express();
 
@@ -182,6 +183,19 @@ const registerLimiter = rateLimit({
 app.use("/api/auth/login", loginLimiter);
 app.use("/api/auth/register", registerLimiter);
 
+const ttsLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many speech requests. Please try again later.",
+  },
+});
+
+app.use("/api/auth/tts", ttsLimiter);
+
 // ----------------------------------------------------
 // Health check & Diagnostic endpoints.
 // ----------------------------------------------------
@@ -214,6 +228,7 @@ app.get("/api/auth/email-status", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/auth", chatRoutes);
 app.use("/api/auth", rulesRoutes);
+app.use("/api/auth", ttsRoutes);
 
 // ----------------------------------------------------
 // Unknown routes & error handling.

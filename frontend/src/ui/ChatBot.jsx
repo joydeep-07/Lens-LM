@@ -7,6 +7,7 @@ import {
   RotateCw,
   Volume2,
   VolumeX,
+  Loader2,
   Menu,
   X,
   Logs,
@@ -14,9 +15,12 @@ import {
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, easeInOut } from "framer-motion";
+import { toast } from "sonner";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
 import RenderText from "../components/RenderText";
+import { getInitialVoiceId } from "../constants/voices";
+import { playVoiceAudio, stopActiveAudio } from "../utils/audioPlayer";
 
 import Source from "./Source";
 import EmptyChat from "./EmptyChat";
@@ -36,13 +40,14 @@ const ChatBot = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [currentChatId, setCurrentChatId] = useState(null);
   const [copied, setCopied] = useState(false);
-  const [selectedVoiceUri, setSelectedVoiceUri] = useState("");
+  const [selectedVoiceId, setSelectedVoiceId] = useState(getInitialVoiceId);
 
   // Shared files state between ChatBot and Source panel
   const [files, setFiles] = useState([]);
 
-  // Speech synthesis state
+  // ElevenLabs audio playback state
   const [speakingIndex, setSpeakingIndex] = useState(null);
+  const [audioLoadingIndex, setAudioLoadingIndex] = useState(null);
 
   // Model & Level state selectors
   const [selectedModel, setSelectedModel] = useState("Lens Mini");
@@ -210,42 +215,51 @@ const ChatBot = () => {
     await handleSend(lastUserText);
   };
 
-  // Text-to-speech reader
-  const handleListen = (text, index) => {
-    if (!("speechSynthesis" in window)) {
-      alert("Text-to-speech is not supported in this browser.");
-      return;
-    }
+  useEffect(() => {
+    return () => {
+      stopActiveAudio();
+    };
+  }, []);
 
-    if (speakingIndex === index) {
-      window.speechSynthesis.cancel();
+  // ElevenLabs Text-to-Speech reader
+  const handleListen = async (text, index) => {
+    if (speakingIndex === index || audioLoadingIndex === index) {
+      stopActiveAudio();
       setSpeakingIndex(null);
+      setAudioLoadingIndex(null);
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    stopActiveAudio();
+    setSpeakingIndex(null);
+    setAudioLoadingIndex(index);
 
-    const voices = window.speechSynthesis.getVoices();
-    const chosenVoice = voices.find((v) => v.voiceURI === selectedVoiceUri);
+    const handleReset = () => {
+      setSpeakingIndex(null);
+      setAudioLoadingIndex(null);
+    };
 
-    if (chosenVoice) {
-      utterance.voice = chosenVoice;
+    try {
+      await playVoiceAudio({
+        text,
+        voiceId: selectedVoiceId,
+        onStart: () => {
+          setAudioLoadingIndex(null);
+          setSpeakingIndex(index);
+        },
+        onEnd: handleReset,
+        onStop: handleReset,
+      });
+    } catch (error) {
+      handleReset();
+      toast.error(error.message || "Unable to play voice audio right now.");
     }
-
-    utterance.pitch = 0.95;
-    utterance.rate = 1.0;
-
-    utterance.onend = () => setSpeakingIndex(null);
-    utterance.onerror = () => setSpeakingIndex(null);
-
-    setSpeakingIndex(index);
-    window.speechSynthesis.speak(utterance);
   };
 
   const handleNewChat = () => {
-    window.speechSynthesis?.cancel();
+    stopActiveAudio();
     setSpeakingIndex(null);
+    setAudioLoadingIndex(null);
     setCurrentChatId(null);
     setMessages([]);
     setMessage("");
@@ -256,8 +270,9 @@ const ChatBot = () => {
   const handleResumeChat = useCallback(async (chatId) => {
     if (!chatId) return;
 
-    window.speechSynthesis?.cancel();
+    stopActiveAudio();
     setSpeakingIndex(null);
+    setAudioLoadingIndex(null);
     setCurrentChatId(chatId);
     window.dispatchEvent(new CustomEvent("close-popup-modal"));
     setIsMobileSidePanelOpen(false);
@@ -348,8 +363,8 @@ const ChatBot = () => {
           <div className="flex h-full gap-2 w-full overflow-hidden">
             <SidePanel
               onNewChat={handleNewChat}
-              selectedVoiceUri={selectedVoiceUri}
-              setSelectedVoiceUri={setSelectedVoiceUri}
+              selectedVoiceId={selectedVoiceId}
+              setSelectedVoiceId={setSelectedVoiceId}
               onResumeChat={handleResumeChat}
               onSelectChat={handleResumeChat}
               selectedChatId={currentChatId}
@@ -407,14 +422,27 @@ const ChatBot = () => {
                                 </button>
                                 <button
                                   onClick={() => handleListen(msg.text, index)}
-                                  className={`transition-colors hover:text-[var(--text-main)] ${speakingIndex === index ? "text-[var(--google-blue)]" : ""}`}
+                                  className={`transition-colors hover:text-[var(--text-main)] ${
+                                    speakingIndex === index ||
+                                    audioLoadingIndex === index
+                                      ? "text-[var(--google-blue)]"
+                                      : ""
+                                  }`}
                                   title={
-                                    speakingIndex === index
-                                      ? "Stop reading"
-                                      : "Listen"
+                                    audioLoadingIndex === index
+                                      ? "Generating audio..."
+                                      : speakingIndex === index
+                                        ? "Stop reading"
+                                        : "Listen"
                                   }
                                 >
-                                  {speakingIndex === index ? (
+                                  {audioLoadingIndex === index ? (
+                                    <Loader2
+                                      size={15}
+                                      strokeWidth={1.8}
+                                      className="animate-spin"
+                                    />
+                                  ) : speakingIndex === index ? (
                                     <VolumeX size={15} strokeWidth={1.8} />
                                   ) : (
                                     <Volume2 size={15} strokeWidth={1.8} />
@@ -555,9 +583,16 @@ const ChatBot = () => {
                           </button>
                           <button
                             onClick={() => handleListen(msg.text, index)}
-                            className={`transition-colors hover:text-[var(--text-main)] ${speakingIndex === index ? "text-[var(--google-blue)]" : ""}`}
+                            className={`transition-colors hover:text-[var(--text-main)] ${
+                              speakingIndex === index ||
+                              audioLoadingIndex === index
+                                ? "text-[var(--google-blue)]"
+                                : ""
+                            }`}
                           >
-                            {speakingIndex === index ? (
+                            {audioLoadingIndex === index ? (
+                              <Loader2 size={15} className="animate-spin" />
+                            ) : speakingIndex === index ? (
                               <VolumeX size={15} />
                             ) : (
                               <Volume2 size={15} />
@@ -633,8 +668,8 @@ const ChatBot = () => {
                 <div className="flex-1 overflow-y-auto">
                   <SidePanel
                     onNewChat={handleNewChat}
-                    selectedVoiceUri={selectedVoiceUri}
-                    setSelectedVoiceUri={setSelectedVoiceUri}
+                    selectedVoiceId={selectedVoiceId}
+                    setSelectedVoiceId={setSelectedVoiceId}
                     onResumeChat={handleResumeChat}
                     onSelectChat={handleResumeChat}
                     selectedChatId={currentChatId}

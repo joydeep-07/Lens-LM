@@ -93,8 +93,8 @@ const MobileDrawerModalItem = ({
 
 const SidePanel = ({
   onNewChat,
-  selectedVoiceUri,
-  setSelectedVoiceUri,
+  selectedVoiceId,
+  setSelectedVoiceId,
   onResumeChat,
   onSelectChat,
   selectedChatId = null,
@@ -183,8 +183,8 @@ const SidePanel = ({
                 ariaLabel="Voice Settings"
               >
                 <VoiceSelector
-                  selectedVoiceUri={selectedVoiceUri}
-                  setSelectedVoiceUri={setSelectedVoiceUri}
+                  selectedVoiceId={selectedVoiceId}
+                  setSelectedVoiceId={setSelectedVoiceId}
                 />
               </MobileDrawerModalItem>
             </div>

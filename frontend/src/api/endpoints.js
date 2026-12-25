@@ -41,6 +41,10 @@ const endpoints = {
   getRules: `${BASE_URL}/auth/rules`,
   saveRules: `${BASE_URL}/auth/rules`,
   deleteRules: `${BASE_URL}/auth/rules`,
+
+  // Voice / Text-to-Speech (ElevenLabs)
+  getVoices: `${BASE_URL}/auth/voices`,
+  synthesizeSpeech: `${BASE_URL}/auth/tts`,
 };
 
 export default endpoints;

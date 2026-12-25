@@ -1,93 +1,244 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Check, Mic, Play, Speaker } from "lucide-react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { Check, Loader2, Mic, Play, Speaker, Square } from "lucide-react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import Strands from "../components/Strands";
 import LazyImage from "../components/LazyImage";
+import CountryFlag from "../components/CountryFlag";
+import api from "../api/axios";
+import endpoints from "../api/endpoints";
+import {
+  ELEVENLABS_VOICES,
+  VOICE_BY_ID,
+  VOICE_STORAGE_KEY,
+} from "../constants/voices";
+import { playVoiceAudio, stopActiveAudio } from "../utils/audioPlayer";
 
-const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
-  const [voices, setVoices] = useState([]);
-  const [isSynthesizing, setIsSynthesizing] = useState(false);
+const getShortVoiceName = (name) =>
+  String(name || "")
+    .split(/\s*[-–—]\s*/)[0]
+    .trim();
+
+const LANGUAGE_LABELS = {
+  hi: "Hindi",
+  en: "English",
+  bn: "Bengali",
+  ar: "Arabic",
+};
+
+const COUNTRY_ORDER = [
+  "India",
+  "United Kingdom",
+  "United States",
+  "Australia",
+  "Arabic Region",
+];
+
+const getVoiceDisplayMeta = (voice) => {
+  const local = VOICE_BY_ID.get(voice?.id);
+  const rawLang = local?.language || voice?.language || "";
+  const languageLabel =
+    LANGUAGE_LABELS[String(rawLang).toLowerCase()] || rawLang;
+
+  return {
+    name: local?.name || getShortVoiceName(voice?.name),
+    country: local?.country || voice?.country || "Other",
+    countryCode: local?.countryCode ?? voice?.countryCode ?? "",
+    languageLabel,
+    accent: local?.accent || voice?.accent || "",
+    gender: local?.gender || voice?.gender || "",
+    description: local?.description || voice?.description || "",
+  };
+};
+
+const groupVoicesByCountry = (voices) => {
+  const groupsMap = new Map();
+
+  for (const voice of voices) {
+    const meta = getVoiceDisplayMeta(voice);
+    const key = meta.country;
+    if (!groupsMap.has(key)) {
+      groupsMap.set(key, {
+        country: key,
+        countryCode: meta.countryCode,
+        voices: [],
+      });
+    }
+    groupsMap.get(key).voices.push({ voice, meta });
+  }
+
+  return Array.from(groupsMap.values())
+    .sort((a, b) => {
+      const idxA = COUNTRY_ORDER.indexOf(a.country);
+      const idxB = COUNTRY_ORDER.indexOf(b.country);
+      const orderA = idxA === -1 ? COUNTRY_ORDER.length : idxA;
+      const orderB = idxB === -1 ? COUNTRY_ORDER.length : idxB;
+      if (orderA !== orderB) return orderA - orderB;
+      return a.country.localeCompare(b.country);
+    })
+    .map((group) => ({
+      ...group,
+      voices: group.voices.sort((a, b) => {
+        const langCmp = a.meta.languageLabel.localeCompare(b.meta.languageLabel);
+        if (langCmp !== 0) return langCmp;
+        const genderCmp = a.meta.gender.localeCompare(b.meta.gender);
+        if (genderCmp !== 0) return genderCmp;
+        return a.meta.name.localeCompare(b.meta.name);
+      }),
+    }));
+};
+
+const VoiceSelector = ({ selectedVoiceId, setSelectedVoiceId }) => {
+  const [voices, setVoices] = useState(ELEVENLABS_VOICES);
+  const [isConfigured, setIsConfigured] = useState(true);
+  const [status, setStatus] = useState("idle"); // "idle" | "loading" | "playing"
+  const [playingVoiceId, setPlayingVoiceId] = useState(null);
 
   useEffect(() => {
-    const updateVoices = () => {
-      if (!("speechSynthesis" in window)) return;
+    let isMounted = true;
 
-      const availableVoices = window.speechSynthesis.getVoices();
+    const loadVoices = async () => {
+      try {
+        const response = await api.get(endpoints.getVoices);
+        if (!isMounted) return;
 
-      // Sort voices to prioritize "Natural", "Enhanced", or "Premium" tags
-      const sortedVoices = [...availableVoices].sort((a, b) => {
-        const aNatural = /natural|enhanced|premium|online/i.test(a.name)
-          ? 1
-          : 0;
-        const bNatural = /natural|enhanced|premium|online/i.test(b.name)
-          ? 1
-          : 0;
-        return bNatural - aNatural;
-      });
-
-      // Filter for English voices first, or fallback to all voices if none found
-      const englishVoices = sortedVoices.filter((v) => v.lang.startsWith("en"));
-      const displayVoices =
-        englishVoices.length > 0 ? englishVoices : sortedVoices;
-
-      setVoices(displayVoices);
-
-      // Auto-select the first best voice if none is selected
-      if (!selectedVoiceUri && displayVoices.length > 0) {
-        setSelectedVoiceUri(displayVoices[0].voiceURI);
+        if (Array.isArray(response.data?.voices) && response.data.voices.length > 0) {
+          setVoices(response.data.voices);
+        }
+        if (typeof response.data?.configured === "boolean") {
+          setIsConfigured(response.data.configured);
+        }
+      } catch {
+        // Keep bundled fallback voice definitions if endpoint is unavailable
       }
     };
 
-    updateVoices();
+    loadVoices();
 
-    if (typeof window !== "undefined" && window.speechSynthesis) {
-      window.speechSynthesis.onvoiceschanged = updateVoices;
+    return () => {
+      isMounted = false;
+      stopActiveAudio();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedVoiceId && voices.length > 0) {
+      setSelectedVoiceId(voices[0].id);
     }
-  }, [selectedVoiceUri, setSelectedVoiceUri]);
+  }, [selectedVoiceId, setSelectedVoiceId, voices]);
 
-  const getCleanName = (name) => {
-    return name
-      .replace(/Google|Microsoft|Apple|Desktop|Online \(Natural\)/gi, "")
-      .replace(/English \(United States\)|English \(United Kingdom\)/gi, "")
-      .replace(/[-–—]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  };
+  const stopPreview = useCallback(() => {
+    stopActiveAudio();
+    setStatus("idle");
+    setPlayingVoiceId(null);
+  }, []);
 
-  const speakDemo = (voice) => {
-    if (!("speechSynthesis" in window)) return;
+  const speakDemo = useCallback(
+    async (voice) => {
+      if (!voice) return;
 
-    window.speechSynthesis.cancel(); // Stop any ongoing speech
+      if (playingVoiceId === voice.id && status !== "idle") {
+        stopPreview();
+        return;
+      }
 
-    const voiceName = getCleanName(voice.name) || voice.name;
-    const demoText = `Hello! I’m ${voiceName}, it’s a pleasure to meet you. I’m here to help whenever you need me!
-`;
+      const sampleText =
+        voice.sampleText ||
+        `Hello! I am ${getShortVoiceName(voice.name)}. It is a pleasure to meet you, and I am here to help whenever you need me!`;
 
-    const utterance = new SpeechSynthesisUtterance(demoText);
-    utterance.voice = voice;
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
+      setStatus("loading");
+      setPlayingVoiceId(voice.id);
 
-    setIsSynthesizing(true);
+      const handleReset = () => {
+        setStatus("idle");
+        setPlayingVoiceId(null);
+      };
 
-    utterance.onend = () => setIsSynthesizing(false);
-    utterance.onerror = () => setIsSynthesizing(false);
+      try {
+        await playVoiceAudio({
+          text: sampleText,
+          voiceId: voice.id,
+          previewUrl: voice.previewUrl || null,
+          onStart: () => {
+            setStatus("playing");
+            setPlayingVoiceId(voice.id);
+          },
+          onEnd: handleReset,
+          onStop: handleReset,
+        });
+      } catch (error) {
+        // If a remote previewUrl failed, fall back to backend synthesis
+        if (voice.previewUrl) {
+          try {
+            await playVoiceAudio({
+              text: sampleText,
+              voiceId: voice.id,
+              previewUrl: null,
+              onStart: () => {
+                setStatus("playing");
+                setPlayingVoiceId(voice.id);
+              },
+              onEnd: handleReset,
+              onStop: handleReset,
+            });
+            return;
+          } catch (fallbackError) {
+            handleReset();
+            toast.error(
+              fallbackError.message || "Unable to play voice sample.",
+            );
+            return;
+          }
+        }
 
-    window.speechSynthesis.speak(utterance);
-  };
+        handleReset();
+        toast.error(error.message || "Unable to play voice sample.");
+      }
+    },
+    [playingVoiceId, status, stopPreview],
+  );
 
   const handleVoiceSelect = (voice) => {
-    setSelectedVoiceUri(voice.voiceURI);
+    setSelectedVoiceId(voice.id);
+    try {
+      localStorage.setItem(VOICE_STORAGE_KEY, voice.id);
+    } catch {
+      // Ignore storage access errors
+    }
     speakDemo(voice);
   };
 
   const selectedVoiceObj =
-    voices.find((v) => v.voiceURI === selectedVoiceUri) || voices[0];
-  const selectedCleanName = selectedVoiceObj
-    ? getCleanName(selectedVoiceObj.name) || selectedVoiceObj.name
-    : "None selected";
+    voices.find((v) => v.id === selectedVoiceId) || voices[0];
+
+  const isSelectedActive =
+    selectedVoiceObj &&
+    playingVoiceId === selectedVoiceObj.id &&
+    status !== "idle";
+
+  const statusLabel =
+    status === "loading"
+      ? "Generating..."
+      : status === "playing"
+        ? "Speaking..."
+        : "Ready";
+
+  const groupedVoices = useMemo(() => groupVoicesByCountry(voices), [voices]);
+
+  const selectedVoiceMeta = selectedVoiceObj
+    ? getVoiceDisplayMeta(selectedVoiceObj)
+    : null;
+
+  const metaParts = selectedVoiceObj
+    ? [
+        selectedVoiceMeta?.country,
+        selectedVoiceMeta?.accent === "Arabic" ? "Arabic accent" : "",
+        selectedVoiceMeta?.gender,
+        selectedVoiceObj.id,
+      ].filter(Boolean)
+    : [];
 
   return (
     <div className="border border-[var(--border-light)]/50 flex flex-col md:flex-row overflow-hidden rounded-3xl md:rounded-xl h-auto md:h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-auto md:sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
@@ -95,59 +246,95 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
       <div className="w-full md:w-64 max-h-[65dvh] md:max-h-none border-b-0 md:border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none shrink-0 z-10 min-h-0">
         <div className="px-4 pt-4 pb-2 border-b border-[var(--border-light)]/20">
           <div className="text-[13px] uppercase tracking-wider text-[var(--text-main)]/80 font-semibold mb-0.5">
-            Voices Available ({voices.length})
+            LENS's Voices 
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3 py-3 grid grid-cols-2 gap-2 md:flex md:flex-col md:gap-0 md:space-y-1 md:px-2 md:py-2 text-xs font-medium">
-          {voices.map((voice) => {
-            const isSelected = selectedVoiceUri === voice.voiceURI;
-            const cleanName = getCleanName(voice.name);
-
-            return (
-              <button
-                key={voice.voiceURI}
-                onClick={() => handleVoiceSelect(voice)}
-                className={`w-full h-[100px] md:h-auto flex items-center justify-between px-3 py-2.5 rounded-lg md:rounded border md:border-0 transition-colors text-left relative ${
-                  isSelected
-                    ? "text-[var(--text-main)] font-semibold border-[var(--google-blue)]/50 bg-[var(--bg-card)]/60 md:bg-transparent md:border-0"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-main)] border-[var(--border-light)]/20 bg-[var(--bg-main)]/60 md:bg-transparent md:border-0"
-                }`}
-              >
-                {isSelected && (
-                  <motion.div
-                    layoutId="activeVoiceTab"
-                    className="hidden md:block absolute inset-0 bg-[var(--bg-card)]/50 rounded z-0"
-                    transition={{
-                      type: "spring",
-                      stiffness: 400,
-                      damping: 35,
-                    }}
+        <div className="flex-1 overflow-y-auto px-3 py-3 md:px-2 md:py-2 space-y-3 text-xs font-medium">
+          {groupedVoices.map((group) => (
+            <div key={group.country} className="space-y-1">
+              <div className="flex items-center justify-between px-2 pt-1 pb-0.5 text-[10px] uppercase tracking-wider text-[var(--text-secondary)]/80 font-semibold">
+                <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+                  <CountryFlag
+                    code={group.countryCode}
+                    className="w-3.5 h-2.5"
+                    label={group.country}
                   />
-                )}
+                  <span className="truncate">{group.country}</span>
+                </span>
+                <span className="opacity-70">{group.voices.length}</span>
+              </div>
 
-                <div className="flex items-center gap-2 md:gap-2.5 truncate z-10 min-w-0">
-                  <Mic
-                    size={14}
-                    className={`shrink-0 z-10 ${
-                      isSelected
-                        ? "text-[var(--google-blue)] opacity-100"
-                        : "opacity-60"
-                    }`}
-                  />
-                  <span className="truncate z-10">
-                    {cleanName || voice.name}
-                  </span>
-                </div>
+              <div className="grid grid-cols-2 gap-2 md:flex md:flex-col md:gap-0 md:space-y-0.5">
+                {group.voices.map(({ voice, meta: display }) => {
+                  const isSelected = selectedVoiceId === voice.id;
+                  const isThisPlaying =
+                    playingVoiceId === voice.id && status === "playing";
+                  const isThisLoading =
+                    playingVoiceId === voice.id && status === "loading";
+                  const subLabel = [display.languageLabel, display.gender]
+                    .filter(Boolean)
+                    .join(" \u2022 ");
 
-                {isSelected && (
-                  <div className="h-4 w-4 rounded-full bg-[var(--google-blue)] flex items-center justify-center text-white shrink-0 z-10">
-                    <Check size={10} strokeWidth={3} />
-                  </div>
-                )}
-              </button>
-            );
-          })}
+                  return (
+                    <button
+                      key={voice.id}
+                      onClick={() => handleVoiceSelect(voice)}
+                      className={`w-full h-[100px] md:h-auto flex items-center justify-between px-3 py-2.5 rounded-lg md:rounded border md:border-0 transition-colors text-left relative cursor-pointer ${
+                        isSelected
+                          ? "text-[var(--text-main)] font-semibold border-[var(--google-blue)]/50 bg-[var(--bg-card)]/60 md:bg-transparent md:border-0"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-main)] border-[var(--border-light)]/20 bg-[var(--bg-main)]/60 md:bg-transparent md:border-0"
+                      }`}
+                    >
+                      {isSelected && (
+                        <motion.div
+                          layoutId="activeVoiceTab"
+                          className="hidden md:block absolute inset-0 bg-[var(--bg-card)]/50 rounded z-0"
+                          transition={{
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 35,
+                          }}
+                        />
+                      )}
+
+                      <div className="flex items-center gap-2 md:gap-2.5 truncate z-10 min-w-0">
+                        {isThisLoading ? (
+                          <Loader2
+                            size={14}
+                            className="shrink-0 z-10 animate-spin text-[var(--google-blue)]"
+                          />
+                        ) : (
+                          <Mic
+                            size={14}
+                            className={`shrink-0 z-10 ${
+                              isSelected || isThisPlaying
+                                ? "text-[var(--google-blue)] opacity-100"
+                                : "opacity-60"
+                            }`}
+                          />
+                        )}
+                        <div className="min-w-0 truncate z-10">
+                          <div className="truncate">{display.name}</div>
+                          {subLabel && (
+                            <div className="flex items-center gap-1.5 text-[10px] font-normal text-[var(--text-secondary)] truncate mt-0.5">
+                              <span className="truncate">{subLabel}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {isSelected && (
+                        <div className="h-4 w-4 rounded-full bg-[var(--google-blue)] flex items-center justify-center text-white shrink-0 z-10">
+                          <Check size={10} strokeWidth={3} />
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -196,21 +383,40 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-base font-semibold text-[var(--text-main)] truncate">
-                      {selectedCleanName}
+                      {selectedVoiceMeta?.name}
                     </h3>
-                    <p className="text-[10px] text-[var(--text-secondary)] font-medium uppercase tracking-wider mt-0.5 break-words">
-                      Language: {selectedVoiceObj.lang} &bull;{" "}
-                      {selectedVoiceObj.voiceURI}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-[var(--text-secondary)] font-medium uppercase tracking-wider mt-0.5 break-words">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CountryFlag
+                          code={selectedVoiceMeta?.countryCode}
+                          className="w-3.5 h-2.5"
+                          label={selectedVoiceMeta?.languageLabel}
+                        />
+                        <span>{selectedVoiceMeta?.languageLabel}</span>
+                      </span>
+                      {metaParts.length > 0 && (
+                        <span>
+                          &bull; {metaParts.join(" \u2022 ")}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <p className="text-xs max-w-md text-[var(--text-secondary)] leading-relaxed">
-                    Uses free native browser text-to-speech synthesis. Voices
-                    adapt automatically based on your current browser and
-                    operating system.
+                <div className="space-y-2">
+                  {/* <p className="text-xs max-w-md text-[var(--text-secondary)] leading-relaxed">
+                    {selectedVoiceObj.description}
+                  </p> */}
+                  <p className="text-[11px] max-w-md text-[var(--text-secondary)]/80 leading-relaxed">
+                    Powered by ElevenLabs multilingual neural text-to-speech.
+                    Your selected voice is saved automatically on this device.
                   </p>
+                  {!isConfigured && (
+                    <p className="text-[11px] max-w-md text-[var(--google-red)] leading-relaxed">
+                      Add <code className="font-mono">ELEVENLABS_API_KEY</code>{" "}
+                      to your backend environment variables to enable playback.
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -218,16 +424,29 @@ const VoiceSelector = ({ selectedVoiceUri, setSelectedVoiceUri }) => {
                 <span className="text-xs text-[var(--text-secondary)]">
                   Status:{" "}
                   <span className="text-[var(--text-main)] font-medium">
-                    {isSynthesizing ? "Speaking..." : "Ready"}
+                    {statusLabel}
                   </span>
                 </span>
                 <button
                   onClick={() => speakDemo(selectedVoiceObj)}
-                  disabled={isSynthesizing}
-                  className="flex items-center gap-2 px-4 py-2 rounded bg-[var(--google-blue)] text-white text-xs font-medium hover:opacity-90 transition-opacity shadow-sm cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2 rounded bg-[var(--google-blue)] text-white text-xs font-medium hover:opacity-90 transition-opacity shadow-sm cursor-pointer"
                 >
-                  <Play size={13} fill="currentColor" />
-                  {isSynthesizing ? "Playing..." : "Test Voice Sample"}
+                  {isSelectedActive && status === "loading" ? (
+                    <>
+                      <Loader2 size={13} className="animate-spin" />
+                      Generating...
+                    </>
+                  ) : isSelectedActive && status === "playing" ? (
+                    <>
+                      <Square size={11} fill="currentColor" />
+                      Stop Sample
+                    </>
+                  ) : (
+                    <>
+                      <Play size={13} fill="currentColor" />
+                      Test Voice Sample
+                    </>
+                  )}
                 </button>
               </div>
             </div>
