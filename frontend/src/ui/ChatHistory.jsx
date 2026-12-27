@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Search,
   MessageSquare,
+  MoreVertical,
+  Pencil,
   Pin,
   Trash2,
   Clock,
@@ -32,8 +34,39 @@ const ChatHistory = ({ onResumeChat }) => {
   const [activeChatData, setActiveChatData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // State to manage the delete confirmation modal
+  // State to manage the delete confirmation modal, dropdown menu & rename modal
   const [chatToDelete, setChatToDelete] = useState(null);
+  const [openMenuChatId, setOpenMenuChatId] = useState(null);
+  const [chatToRename, setChatToRename] = useState(null);
+  const [isRenameOpen, setIsRenameOpen] = useState(false);
+  const menuContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (!openMenuChatId) return undefined;
+
+    const handleOutside = (event) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target)
+      ) {
+        setOpenMenuChatId(null);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpenMenuChatId(null);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutside);
+    window.addEventListener("keydown", handleEscape, true);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutside);
+      window.removeEventListener("keydown", handleEscape, true);
+    };
+  }, [openMenuChatId]);
 
   // Fetch all chats for the logged-in user on mount
   useEffect(() => {
@@ -267,11 +300,14 @@ const ChatHistory = ({ onResumeChat }) => {
 
             const renderChatItem = (chat) => {
               const isSelected = selectedChat === chat.id;
+              const isMenuOpen = openMenuChatId === chat.id;
               return (
                 <div
                   key={chat.id}
                   onClick={() => setSelectedChat(chat.id)}
-                  className={`relative flex cursor-pointer flex-col gap-1 rounded-xl p-2.5 text-left transition-colors ${
+                  className={`group relative flex cursor-pointer flex-col gap-1 rounded-lg p-2.5 text-left transition-colors ${
+                    isMenuOpen ? "z-30" : "z-10"
+                  } ${
                     isSelected
                       ? "text-[var(--text-primary)]"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -280,7 +316,7 @@ const ChatHistory = ({ onResumeChat }) => {
                   {isSelected && (
                     <motion.div
                       layoutId="activeChatSlideIndicator"
-                      className="absolute inset-0 z-0 rounded-xl bg-[var(--chat-accent-soft)]"
+                      className="absolute inset-0 z-0 rounded-lg bg-[var(--chat-accent-soft)]/50"
                       transition={{
                         type: "spring",
                         stiffness: 400,
@@ -289,62 +325,137 @@ const ChatHistory = ({ onResumeChat }) => {
                     />
                   )}
 
-                  <div className="relative z-10 flex items-center justify-between">
-                    <span className="text-xs truncate font-medium text-[var(--text-main)] pr-2">
-                      {chat.title}
-                    </span>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      {/* Rename chat button */}
-                      <div
-                        className={`flex items-center transition-opacity ${
-                          isSelected
-                            ? "opacity-100"
-                            : "opacity-0 pointer-events-none"
-                        }`}
-                      >
-                        <RenameChat
-                          chatId={chat.id}
-                          currentTitle={chat.title}
-                          onChatRenamed={handleChatRenamed}
+                  <div className="relative z-10 flex items-center justify-between gap-1.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                      {chat.pinned && (
+                        <Pin
+                          size={11}
+                          className="shrink-0 text-[var(--google-yellow)]"
+                          aria-label="Pinned"
                         />
-                      </div>
+                      )}
+                      <span className="truncate text-xs font-medium text-[var(--text-primary)]">
+                        {chat.title}
+                      </span>
+                    </div>
 
-                      {/* Pin button */}
+                    {/* Vertical 3-dot Menu Trigger & Smooth Dropdown (Pin -> Rename -> Delete) */}
+                    <div
+                      ref={isMenuOpen ? menuContainerRef : null}
+                      className="relative shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <button
-                        onClick={(e) => togglePin(chat.id, e)}
-                        title={chat.pinned ? "Unpin conversation" : "Pin conversation"}
-                        aria-label={chat.pinned ? "Unpin conversation" : "Pin conversation"}
-                        className={`p-1 rounded hover:bg-[var(--bg-secondary)] transition-opacity ${
-                          chat.pinned || isSelected
-                            ? "opacity-100"
-                            : "opacity-0 pointer-events-none"
-                        }`}
-                        style={{
-                          color: chat.pinned
-                            ? "var(--google-yellow)"
-                            : "var(--text-muted)",
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenMenuChatId((prev) =>
+                            prev === chat.id ? null : chat.id,
+                          );
                         }}
+                        aria-label="Chat options"
+                        aria-expanded={isMenuOpen}
+                        aria-haspopup="menu"
+                        className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg transition-all hover:bg-[var(--bg-hover)] hover:text-[var(--icon-primary)] ${
+                          isMenuOpen
+                            ? "bg-[var(--bg-hover)] text-[var(--icon-primary)] opacity-100"
+                            : isSelected
+                              ? "text-[var(--icon-primary)] opacity-85 hover:opacity-100"
+                              : "text-[var(--icon-muted)] opacity-60 group-hover:opacity-100"
+                        }`}
                       >
-                        <Pin size={14} />
+                        <MoreVertical size={14} />
                       </button>
 
-                      {/* Delete button */}
-                      <button
-                        onClick={(e) => promptDeleteChat(chat.id, e)}
-                        title="Delete conversation"
-                        aria-label="Delete conversation"
-                        className={`p-1 rounded hover:bg-[var(--bg-secondary)] transition-opacity ${
-                          isSelected
-                            ? "opacity-100"
-                            : "opacity-0 pointer-events-none"
-                        }`}
-                        style={{
-                          color: "var(--google-red)",
-                        }}
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                      <AnimatePresence>
+                        {isMenuOpen && (
+                          <motion.div
+                            key={`chat-menu-${chat.id}`}
+                            role="menu"
+                            aria-label={`Actions for ${chat.title}`}
+                            initial={{
+                              opacity: 0,
+                              y: -6,
+                              scale: 0.94,
+                              filter: "blur(4px)",
+                            }}
+                            animate={{
+                              opacity: 1,
+                              y: 0,
+                              scale: 1,
+                              filter: "blur(0px)",
+                            }}
+                            exit={{
+                              opacity: 0,
+                              y: -4,
+                              scale: 0.95,
+                              filter: "blur(3px)",
+                            }}
+                            transition={{
+                              duration: 0.2,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                            style={{ boxShadow: "var(--shadow-popover)" }}
+                            className="absolute top-full right-0 z-50 mt-1.5 w-36 origin-top-right overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-popover)] p-1 backdrop-blur-xl will-change-[transform,opacity,filter]"
+                          >
+                            {/* 1. Pin / Unpin */}
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={(e) => {
+                                togglePin(chat.id, e);
+                                setOpenMenuChatId(null);
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
+                            >
+                              <Pin
+                                size={13}
+                                className={
+                                  chat.pinned
+                                    ? "shrink-0 text-[var(--google-yellow)]"
+                                    : "shrink-0 text-[var(--icon-muted)]"
+                                }
+                              />
+                              <span>{chat.pinned ? "Unpin" : "Pin"}</span>
+                            </button>
+
+                            {/* 2. Rename */}
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenMenuChatId(null);
+                                setChatToRename(chat);
+                                setIsRenameOpen(true);
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
+                            >
+                              <Pencil
+                                size={13}
+                                className="shrink-0 text-[var(--icon-muted)]"
+                              />
+                              <span>Rename</span>
+                            </button>
+
+                            <div className="my-1 border-t border-[var(--border-subtle)]" />
+
+                            {/* 3. Delete */}
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={(e) => {
+                                setOpenMenuChatId(null);
+                                promptDeleteChat(chat.id, e);
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[var(--google-red)] transition-colors hover:bg-[var(--google-red)]/10"
+                            >
+                              <Trash2 size={13} className="shrink-0" />
+                              <span>Delete</span>
+                            </button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
                   </div>
 
@@ -558,6 +669,25 @@ const ChatHistory = ({ onResumeChat }) => {
           </div>
         )}
       </main>
+
+      {/* Controlled Rename Conversation Modal */}
+      {chatToRename && (
+        <RenameChat
+          key={chatToRename.id}
+          chatId={chatToRename.id}
+          currentTitle={chatToRename.title}
+          isOpen={isRenameOpen}
+          onClose={() => {
+            setIsRenameOpen(false);
+            setChatToRename(null);
+          }}
+          onChatRenamed={(id, newTitle) => {
+            handleChatRenamed(id, newTitle);
+            setIsRenameOpen(false);
+            setChatToRename(null);
+          }}
+        />
+      )}
 
       {/* Delete Confirmation Modal Component */}
       <DeleteModal
