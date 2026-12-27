@@ -4,6 +4,7 @@ import {
   ArrowDown,
   Check,
   Copy,
+  FileText,
   Loader2,
   RotateCcw,
   Volume2,
@@ -12,6 +13,13 @@ import {
 import SmoothBotReply from "../SmoothBotReply";
 
 const BOTTOM_THRESHOLD_PX = 48;
+
+const formatMessageTime = (timestamp) => {
+  if (!timestamp) return "";
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+};
 
 /**
  * Shared responsive conversation thread inspired by PaulHere's ChatThread.
@@ -30,16 +38,35 @@ export default function ChatThread({
   onRegenerate,
   onListen,
   onTypingComplete,
+  autoScroll = true,
+  showTimestamps = false,
+  markdownRendering = true,
+  codeSyntaxHighlighting = true,
+  citationDisplay = true,
+  sourcePreview = true,
 }) {
   const [showScrollDown, setShowScrollDown] = useState(false);
+  const [activeCitation, setActiveCitation] = useState(null);
 
   const scrollContainerRef = useRef(null);
   const contentRef = useRef(null);
-  const shouldAutoScrollRef = useRef(true);
+  const shouldAutoScrollRef = useRef(autoScroll);
+  const autoScrollEnabledRef = useRef(autoScroll);
   const scrollRafRef = useRef(null);
   const programmaticScrollRef = useRef(false);
   const lastScrollTopRef = useRef(0);
   const touchStartYRef = useRef(null);
+
+  useEffect(() => {
+    autoScrollEnabledRef.current = autoScroll;
+    if (!autoScroll) {
+      shouldAutoScrollRef.current = false;
+      if (scrollRafRef.current !== null) {
+        cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+    }
+  }, [autoScroll]);
 
   const stopAutoScrollAnimation = useCallback(() => {
     if (scrollRafRef.current !== null) {
@@ -57,7 +84,7 @@ export default function ChatThread({
   }, []);
 
   const scheduleSmoothBottomChase = useCallback(() => {
-    if (!shouldAutoScrollRef.current) return;
+    if (!autoScrollEnabledRef.current || !shouldAutoScrollRef.current) return;
     if (scrollRafRef.current !== null) return;
 
     const step = () => {
@@ -174,7 +201,7 @@ export default function ChatThread({
   }, [messages.length, scheduleSmoothBottomChase]);
 
   useEffect(() => {
-    if (messages.length > 0 || isLoading) {
+    if ((messages.length > 0 || isLoading) && autoScrollEnabledRef.current) {
       shouldAutoScrollRef.current = true;
       scheduleSmoothBottomChase();
     }
@@ -223,12 +250,17 @@ export default function ChatThread({
                 className="flex flex-col"
               >
                 {isUser ? (
-                  <div className="flex justify-end">
+                  <div className="flex flex-col items-end">
                     <div className="max-w-[85%] rounded-3xl rounded-tr-md border border-[var(--border-subtle)] bg-[var(--bg-bubble-user)] px-4 py-2.5 text-[14.5px] leading-relaxed text-[var(--text-primary)] shadow-xs sm:max-w-[76%] sm:text-[15px]">
                       <p className="break-words [overflow-wrap:anywhere] whitespace-pre-wrap">
                         {msg.text}
                       </p>
                     </div>
+                    {showTimestamps && msg.createdAt && (
+                      <span className="mt-1 px-1 text-[10px] tabular-nums text-[var(--text-muted)]">
+                        {formatMessageTime(msg.createdAt)}
+                      </span>
+                    )}
                   </div>
                 ) : (
                   <div className="flex items-start gap-3">
@@ -255,8 +287,83 @@ export default function ChatThread({
                           startedAt={msg.startedAt}
                           onComplete={() => onTypingComplete?.(msg.id)}
                           onProgress={scheduleSmoothBottomChase}
+                          markdownRendering={markdownRendering}
+                          codeSyntaxHighlighting={codeSyntaxHighlighting}
                         />
                       </div>
+
+                      {/* Source Citations */}
+                      {citationDisplay &&
+                        !isTypingReply &&
+                        Array.isArray(msg.citations) &&
+                        msg.citations.length > 0 && (
+                          <div className="mt-2.5 space-y-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {msg.citations.map((cit, citIdx) => {
+                                const citKey = `${msg.id || index}-${cit.fileId}-${cit.chunkIndex ?? citIdx}`;
+                                const isExpanded = activeCitation === citKey;
+                                return (
+                                  <button
+                                    key={citKey}
+                                    type="button"
+                                    onClick={() => {
+                                      if (!sourcePreview) return;
+                                      setActiveCitation(
+                                        isExpanded ? null : citKey,
+                                      );
+                                    }}
+                                    className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                      sourcePreview
+                                        ? "cursor-pointer hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
+                                        : "cursor-default"
+                                    } ${
+                                      isExpanded
+                                        ? "border-[var(--border-strong)] bg-[var(--chat-accent-soft)] text-[var(--text-primary)]"
+                                        : "border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 text-[var(--text-secondary)]"
+                                    }`}
+                                  >
+                                    <FileText
+                                      size={11}
+                                      className="shrink-0 text-[var(--chat-accent)]"
+                                    />
+                                    <span className="max-w-[180px] truncate">
+                                      {cit.fileName}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {sourcePreview &&
+                              (() => {
+                                const match = msg.citations.find(
+                                  (cit, citIdx) =>
+                                    `${msg.id || index}-${cit.fileId}-${cit.chunkIndex ?? citIdx}` ===
+                                    activeCitation,
+                                );
+                                if (!match?.snippet) return null;
+                                return (
+                                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 p-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                                    <div className="mb-1 flex items-center justify-between gap-2 font-medium text-[var(--text-primary)]">
+                                      <span className="truncate">
+                                        {match.fileName}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => setActiveCitation(null)}
+                                        className="cursor-pointer text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                                      >
+                                        Close
+                                      </button>
+                                    </div>
+                                    <p className="italic opacity-90">
+                                      “{match.snippet}...”
+                                    </p>
+                                  </div>
+                                );
+                              })()}
+                          </div>
+                        )}
 
                       {/* Message Action Row (fades in smoothly after typing completes) */}
                       <div
@@ -330,6 +437,12 @@ export default function ChatThread({
                             <Volume2 size={14} />
                           )}
                         </button>
+
+                        {showTimestamps && msg.createdAt && (
+                          <span className="ml-1.5 text-[10px] tabular-nums text-[var(--text-muted)]">
+                            {formatMessageTime(msg.createdAt)}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

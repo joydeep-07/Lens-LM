@@ -17,6 +17,21 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
+    avatar: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: "",
+    },
+
+    avatarPublicId: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
+      select: false,
+    },
+
     email: {
       type: String,
       required: true,

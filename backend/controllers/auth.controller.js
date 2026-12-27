@@ -3,6 +3,12 @@ import { promisify } from "util";
 import jwt from "jsonwebtoken";
 
 import User from "../models/user.model.js";
+import Chat from "../models/chat.model.js";
+import DocumentChunk from "../models/document-chunk.model.js";
+import UserRule from "../models/user-rule.model.js";
+import UserSettings from "../models/user-settings.model.js";
+import { deleteFromCloudinary } from "../services/cloudinary.service.js";
+import { getOrCreateUserSettings } from "../services/settings.service.js";
 import { maskEmail } from "../services/email.service.js";
 
 // ======================================================
@@ -88,6 +94,7 @@ const formatAuthUser = (user) => ({
   email: user.email,
   name: user.name,
   username: user.username,
+  avatar: user.avatar || "",
   isEmailVerified: user.isEmailVerified,
 });
 
@@ -169,6 +176,10 @@ export const register = async (req, res) => {
     });
 
     await user.save();
+
+    getOrCreateUserSettings(user._id).catch((err) =>
+      console.warn("[Settings] Default initialization skipped:", err.message),
+    );
 
     const token = createToken(user);
     res.cookie("token", token, COOKIE_OPTIONS);
@@ -336,7 +347,7 @@ export const updateProfile = async (req, res) => {
         new: true,
         runValidators: true,
       },
-    ).select("_id email name username isEmailVerified");
+    ).select("_id email name username avatar isEmailVerified");
 
     return res.status(200).json({
       success: true,
@@ -364,4 +375,245 @@ export const logout = (req, res) => {
     success: true,
     message: "Logged out successfully.",
   });
+};
+
+// ======================================================
+// 6. CHANGE PASSWORD
+// POST /api/auth/change-password
+// ======================================================
+
+export const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+
+    if (
+      typeof currentPassword !== "string" ||
+      currentPassword.length === 0 ||
+      currentPassword.length > PASSWORD_MAX_LENGTH
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter your current password.",
+      });
+    }
+
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < PASSWORD_MIN_LENGTH ||
+      newPassword.length > PASSWORD_MAX_LENGTH
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: `New password must be between ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH} characters.`,
+      });
+    }
+
+    if (currentPassword === newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must be different from your current password.",
+      });
+    }
+
+    const user = await User.findById(req.user._id).select("+passwordHash");
+    if (!user || !user.passwordHash) {
+      return res.status(400).json({
+        success: false,
+        message: "Password change is not available for this account.",
+      });
+    }
+
+    const isCurrentValid = await verifyPassword(
+      currentPassword,
+      user.passwordHash,
+    );
+    if (!isCurrentValid) {
+      return res.status(401).json({
+        success: false,
+        message: "Current password is incorrect.",
+      });
+    }
+
+    user.passwordHash = await hashPassword(newPassword);
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Password updated successfully.",
+    });
+  } catch (error) {
+    console.error("[Auth] Change password error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to change your password. Please try again.",
+    });
+  }
+};
+
+// ======================================================
+// 7. UPDATE / REMOVE PROFILE PICTURE
+// POST /api/auth/profile/avatar
+// DELETE /api/auth/profile/avatar
+// ======================================================
+
+export const updateAvatar = async (req, res) => {
+  try {
+    if (!req.file || !req.file.path) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select a valid JPG, PNG, or WebP image (max 2 MB).",
+      });
+    }
+
+    const existingUser = await User.findById(req.user._id).select(
+      "+avatarPublicId",
+    );
+    if (!existingUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    const previousPublicId = existingUser.avatarPublicId;
+
+    existingUser.avatar = req.file.path;
+    existingUser.avatarPublicId = req.file.filename || "";
+    await existingUser.save();
+
+    if (previousPublicId && previousPublicId !== existingUser.avatarPublicId) {
+      deleteFromCloudinary(previousPublicId).catch(() => {});
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile picture updated.",
+      user: formatAuthUser(existingUser),
+    });
+  } catch (error) {
+    console.error("[Auth] Update avatar error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to upload profile picture.",
+    });
+  }
+};
+
+export const deleteAvatar = async (req, res) => {
+  try {
+    const existingUser = await User.findById(req.user._id).select(
+      "+avatarPublicId",
+    );
+    if (!existingUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    const previousPublicId = existingUser.avatarPublicId;
+    existingUser.avatar = "";
+    existingUser.avatarPublicId = "";
+    await existingUser.save();
+
+    if (previousPublicId) {
+      deleteFromCloudinary(previousPublicId).catch(() => {});
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile picture removed.",
+      user: formatAuthUser(existingUser),
+    });
+  } catch (error) {
+    console.error("[Auth] Delete avatar error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to remove profile picture.",
+    });
+  }
+};
+
+// ======================================================
+// 8. DELETE ACCOUNT
+// DELETE /api/auth/account
+// ======================================================
+
+export const deleteAccount = async (req, res) => {
+  try {
+    const { password, confirmation } = req.body || {};
+
+    if (confirmation !== "DELETE") {
+      return res.status(400).json({
+        success: false,
+        message: 'Please type "DELETE" to confirm permanent account deletion.',
+      });
+    }
+
+    const user = await User.findById(req.user._id).select(
+      "+passwordHash +avatarPublicId",
+    );
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Account not found.",
+      });
+    }
+
+    if (user.passwordHash) {
+      if (typeof password !== "string" || !password) {
+        return res.status(400).json({
+          success: false,
+          message: "Please enter your password to confirm account deletion.",
+        });
+      }
+
+      const valid = await verifyPassword(password, user.passwordHash);
+      if (!valid) {
+        return res.status(401).json({
+          success: false,
+          message: "Incorrect password. Account was not deleted.",
+        });
+      }
+    }
+
+    const userChats = await Chat.find({ user: user._id })
+      .select("files.storedName")
+      .lean();
+
+    const cloudDeletePromises = [];
+    for (const chat of userChats) {
+      for (const file of chat.files || []) {
+        if (file?.storedName) {
+          cloudDeletePromises.push(deleteFromCloudinary(file.storedName));
+        }
+      }
+    }
+    if (user.avatarPublicId) {
+      cloudDeletePromises.push(deleteFromCloudinary(user.avatarPublicId));
+    }
+
+    await Promise.allSettled(cloudDeletePromises);
+
+    await Promise.all([
+      DocumentChunk.deleteMany({ userId: user._id }),
+      Chat.deleteMany({ user: user._id }),
+      UserRule.deleteMany({ user: user._id }),
+      UserSettings.deleteMany({ user: user._id }),
+      User.deleteOne({ _id: user._id }),
+    ]);
+
+    clearAuthCookie(res);
+
+    return res.status(200).json({
+      success: true,
+      message: "Your account and all associated data have been permanently deleted.",
+    });
+  } catch (error) {
+    console.error("[Auth] Delete account error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete your account. Please try again.",
+    });
+  }
 };

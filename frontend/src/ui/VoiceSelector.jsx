@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Check, Loader2, Mic, Play, Speaker, Square } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -9,6 +10,8 @@ import LazyImage from "../components/LazyImage";
 import CountryFlag from "../components/CountryFlag";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
+import { saveSettingsPatch } from "../redux/settingsSlice";
+import { getSpeechSpeedRate } from "../utils/browserSpeech";
 import {
   ELEVENLABS_VOICES,
   VOICE_BY_ID,
@@ -85,6 +88,12 @@ const groupVoicesByCountry = (voices) => {
 };
 
 const VoiceSelector = ({ selectedVoiceId, setSelectedVoiceId }) => {
+  const dispatch = useDispatch();
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const speechSpeed = useSelector(
+    (state) => state.settings?.data?.voice?.speechSpeed || "normal",
+  );
+  const playbackRate = getSpeechSpeedRate(speechSpeed);
   const [voices, setVoices] = useState(ELEVENLABS_VOICES);
   const [isConfigured, setIsConfigured] = useState(true);
   const [status, setStatus] = useState("idle"); // "idle" | "loading" | "playing"
@@ -155,6 +164,7 @@ const VoiceSelector = ({ selectedVoiceId, setSelectedVoiceId }) => {
           text: sampleText,
           voiceId: voice.id,
           previewUrl: voice.previewUrl || null,
+          playbackRate,
           onStart: () => {
             setStatus("playing");
             setPlayingVoiceId(voice.id);
@@ -170,6 +180,7 @@ const VoiceSelector = ({ selectedVoiceId, setSelectedVoiceId }) => {
               text: sampleText,
               voiceId: voice.id,
               previewUrl: null,
+              playbackRate,
               onStart: () => {
                 setStatus("playing");
                 setPlayingVoiceId(voice.id);
@@ -191,7 +202,7 @@ const VoiceSelector = ({ selectedVoiceId, setSelectedVoiceId }) => {
         toast.error(error.message || "Unable to play voice sample.");
       }
     },
-    [playingVoiceId, status, stopPreview],
+    [playingVoiceId, status, stopPreview, playbackRate],
   );
 
   const handleVoiceSelect = (voice) => {
@@ -200,6 +211,9 @@ const VoiceSelector = ({ selectedVoiceId, setSelectedVoiceId }) => {
       localStorage.setItem(VOICE_STORAGE_KEY, voice.id);
     } catch {
       // Ignore storage access errors
+    }
+    if (isAuthenticated) {
+      dispatch(saveSettingsPatch({ voice: { selectedVoiceId: voice.id } }));
     }
     speakDemo(voice);
   };

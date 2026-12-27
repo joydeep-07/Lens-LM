@@ -1,7 +1,8 @@
 // src/ui/Source.jsx
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Loader2, Logs, Plus, Upload, X } from "lucide-react";
+import { Loader2, Logs, PanelRightClose, RefreshCw, Upload, X } from "lucide-react";
+import { toast } from "sonner";
 import EmptySource from "./EmptySource";
 import QrCode from "./QrCode";
 import api from "../api/axios";
@@ -9,11 +10,39 @@ import endpoints from "../api/endpoints";
 import LazyImage from "../components/LazyImage";
 import GlowInputShell from "../components/GlowInputShell";
 
-const Source = ({ chatId, onChatCreated, files, setFiles }) => {
+const Source = ({
+  chatId,
+  onChatCreated,
+  files,
+  setFiles,
+  sourcePreview = true,
+  onCollapse,
+}) => {
   const fileInputRef = useRef(null);
 
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [indexingFileId, setIndexingFileId] = useState(null);
+
+  const handleManualIndex = async (fileId) => {
+    if (!chatId || !fileId || indexingFileId === fileId) return;
+    setIndexingFileId(fileId);
+    try {
+      await api.post(endpoints.indexFile(chatId, fileId));
+      setFiles((prev) =>
+        prev.map((f) =>
+          (f._id || f.id) === fileId
+            ? { ...f, processingStatus: "processing" }
+            : f,
+        ),
+      );
+      toast.success("Indexing started.");
+    } catch (error) {
+      toast.error(error.message || "Failed to start indexing.");
+    } finally {
+      setIndexingFileId(null);
+    }
+  };
 
   const handleFiles = async (selectedFiles) => {
     const newFilesArray = Array.from(selectedFiles);
@@ -127,8 +156,21 @@ const Source = ({ chatId, onChatCreated, files, setFiles }) => {
           )}
         </div>
 
-        <div className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)]">
-          <QrCode />
+        <div className="flex items-center gap-1">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)]">
+            <QrCode />
+          </div>
+          {onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              title="Collapse sources panel"
+              aria-label="Collapse sources panel"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--icon-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--icon-primary)]"
+            >
+              <PanelRightClose size={16} strokeWidth={1.85} />
+            </button>
+          )}
         </div>
       </header>
 
@@ -212,18 +254,52 @@ const Source = ({ chatId, onChatCreated, files, setFiles }) => {
                           {fileName}
                         </p>
 
-                        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
-                          {fileSize && (
-                            <span className="tabular-nums">{fileSize}</span>
-                          )}
-                          {fileSize && (
-                            <span className="h-1 w-1 rounded-full bg-[var(--text-muted)]/45" />
-                          )}
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[var(--google-green)]" />
-                            Ready
-                          </span>
-                        </div>
+                        {sourcePreview && (
+                          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                            {fileSize && (
+                              <span className="tabular-nums">{fileSize}</span>
+                            )}
+                            {fileSize && (
+                              <span className="h-1 w-1 rounded-full bg-[var(--text-muted)]/45" />
+                            )}
+                            {file.processingStatus === "pending" ? (
+                              <button
+                                type="button"
+                                onClick={() => handleManualIndex(fileId)}
+                                disabled={indexingFileId === fileId}
+                                className="inline-flex cursor-pointer items-center gap-1 font-medium text-[var(--google-yellow)] hover:underline disabled:opacity-60"
+                              >
+                                <RefreshCw
+                                  size={10}
+                                  className={
+                                    indexingFileId === fileId
+                                      ? "animate-spin"
+                                      : ""
+                                  }
+                                />
+                                Pending · Index
+                              </button>
+                            ) : file.processingStatus === "processing" ? (
+                              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--chat-accent)]">
+                                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--chat-accent)]" />
+                                Indexing...
+                              </span>
+                            ) : file.processingStatus === "failed" ? (
+                              <button
+                                type="button"
+                                onClick={() => handleManualIndex(fileId)}
+                                className="inline-flex cursor-pointer items-center gap-1 font-medium text-[var(--google-red)] hover:underline"
+                              >
+                                Failed · Retry
+                              </button>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[var(--google-green)]" />
+                                Ready
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <button

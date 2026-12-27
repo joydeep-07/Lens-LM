@@ -93,6 +93,16 @@ const ChatHistory = ({ onResumeChat }) => {
     };
 
     fetchChats();
+
+    const handleCleared = () => {
+      setChats([]);
+      setSelectedChat(null);
+      setActiveChatData(null);
+    };
+    window.addEventListener("lenslm:chats-cleared", handleCleared);
+    return () => {
+      window.removeEventListener("lenslm:chats-cleared", handleCleared);
+    };
   }, []);
 
   // Fetch full single chat data when selectedChat changes

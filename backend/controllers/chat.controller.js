@@ -1,9 +1,11 @@
 // controllers/chat.controller.js
-import { getGroqChatCompletion } from "../services/ai.service.js";
 import { getRagAnswer, deleteChatChunks } from "../services/rag.service.js";
 import { deleteFromCloudinary } from "../services/cloudinary.service.js";
+import { getEffectiveUserSettings } from "../services/settings.service.js";
+import { resolveProviderModel } from "../config/models.js";
 
 import Chat from "../models/chat.model.js";
+import DocumentChunk from "../models/document-chunk.model.js";
 
 const isValidObjectId = (id) => /^[a-f\d]{24}$/i.test(String(id || ""));
 
@@ -180,42 +182,207 @@ export const sendChatMessage = async (req, res) => {
         .json({ success: false, message: "Chat not found." });
     }
 
+    const userSettings = await getEffectiveUserSettings(req.user._id);
+    const shouldPersist = userSettings?.privacy?.saveChatHistory !== false;
+    const trimmedMessage = message.trim();
+
     chat.messages.push({
       role: "user",
-      content: message.trim(),
+      content: trimmedMessage,
     });
 
-   const modelMap = {
-     "Lens Mini": "openai/gpt-oss-20b",
-     "Lens Pro": "openai/gpt-oss-120b",
-     "Lens Ultra": "openai/gpt-oss-120b",
-   };
-   const selectedGroqModel = modelMap[model] || "openai/gpt-oss-120b";
+    const selectedGroqModel = resolveProviderModel(
+      model || userSettings?.ai?.defaultModel,
+    );
 
-    const aiResponseText = await getRagAnswer(
+    const ragResult = await getRagAnswer(
       chat,
-      message.trim(),
+      trimmedMessage,
       selectedGroqModel,
+      { settings: userSettings, includeMetadata: true },
+    );
+
+    const aiResponseText = ragResult.text;
+    const citations = ragResult.citations || [];
+    const referencedFiles = (ragResult.referencedFileIds || []).filter((id) =>
+      isValidObjectId(id),
     );
 
     chat.messages.push({
       role: "assistant",
       content: aiResponseText,
+      referencedFiles,
     });
 
-    chat.lastMessageAt = new Date();
-    await chat.save();
+    if (shouldPersist) {
+      chat.lastMessageAt = new Date();
+      await chat.save();
+    }
 
     return res.status(200).json({
       success: true,
       message: aiResponseText,
       messages: chat.messages,
+      citations,
+      persisted: shouldPersist,
     });
   } catch (error) {
     console.error("Chat message error:", error.message);
     return res.status(500).json({
       success: false,
       message: "Unable to process the AI response.",
+    });
+  }
+};
+
+export const sendEphemeralMessage = async (req, res) => {
+  try {
+    const { message, history = [], model } = req.body || {};
+
+    if (!message || typeof message !== "string" || !message.trim()) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Message content is required." });
+    }
+
+    const userSettings = await getEffectiveUserSettings(req.user._id);
+    const trimmedMessage = message.trim();
+
+    const sanitizedHistory = Array.isArray(history)
+      ? history
+          .filter(
+            (m) =>
+              m &&
+              (m.role === "user" || m.role === "assistant") &&
+              typeof m.content === "string" &&
+              m.content.trim(),
+          )
+          .slice(-40)
+          .map((m) => ({
+            role: m.role,
+            content: m.content.trim().slice(0, 50000),
+          }))
+      : [];
+
+    const pseudoChat = {
+      _id: null,
+      user: req.user._id,
+      files: [],
+      messages: [
+        ...sanitizedHistory,
+        { role: "user", content: trimmedMessage },
+      ],
+    };
+
+    const selectedGroqModel = resolveProviderModel(
+      model || userSettings?.ai?.defaultModel,
+    );
+
+    const ragResult = await getRagAnswer(
+      pseudoChat,
+      trimmedMessage,
+      selectedGroqModel,
+      { settings: userSettings, includeMetadata: true },
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: ragResult.text,
+      citations: [],
+      persisted: false,
+    });
+  } catch (error) {
+    console.error("Ephemeral chat message error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to process the AI response.",
+    });
+  }
+};
+
+export const clearAllChats = async (req, res) => {
+  try {
+    const userChats = await Chat.find({ user: req.user._id })
+      .select("files.storedName")
+      .lean();
+
+    const cloudDeletes = [];
+    for (const chat of userChats) {
+      for (const file of chat.files || []) {
+        if (file?.storedName) {
+          cloudDeletes.push(deleteFromCloudinary(file.storedName));
+        }
+      }
+    }
+
+    await Promise.allSettled(cloudDeletes);
+
+    await Promise.all([
+      DocumentChunk.deleteMany({ userId: req.user._id }),
+      Chat.deleteMany({ user: req.user._id }),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      deletedCount: userChats.length,
+      message: "All conversations have been deleted.",
+    });
+  } catch (error) {
+    console.error("Clear all chats error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete all conversations.",
+    });
+  }
+};
+
+export const exportUserChats = async (req, res) => {
+  try {
+    const chats = await Chat.find({ user: req.user._id })
+      .select("-files.storagePath -files.storedName")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const exportPayload = {
+      exportedAt: new Date().toISOString(),
+      application: "Lens LM",
+      totalChats: chats.length,
+      chats: chats.map((chat) => ({
+        id: String(chat._id),
+        title: chat.title,
+        pinned: Boolean(chat.pinned),
+        createdAt: chat.createdAt,
+        updatedAt: chat.updatedAt,
+        lastMessageAt: chat.lastMessageAt,
+        files: (chat.files || []).map((f) => ({
+          id: String(f._id),
+          originalName: f.originalName,
+          mimeType: f.mimeType,
+          size: f.size,
+          uploadedAt: f.uploadedAt,
+          processingStatus: f.processingStatus,
+        })),
+        messages: (chat.messages || []).map((m) => ({
+          id: String(m._id),
+          role: m.role,
+          content: m.content,
+          createdAt: m.createdAt,
+        })),
+      })),
+    };
+
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="lens-lm-chats-${new Date().toISOString().slice(0, 10)}.json"`,
+    );
+
+    return res.status(200).send(JSON.stringify(exportPayload, null, 2));
+  } catch (error) {
+    console.error("Export chats error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to export conversations.",
     });
   }
 };

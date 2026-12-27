@@ -35,7 +35,7 @@ const authMiddleware = async (req, res, next) => {
     }
 
     const user = await User.findById(decoded.sub)
-      .select("_id email name username isEmailVerified")
+      .select("_id email name username avatar isEmailVerified")
       .lean();
 
     if (!user || !user.isEmailVerified) {

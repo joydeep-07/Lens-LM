@@ -337,7 +337,12 @@ function renderInlineWithCursor(nodes, cursor, keyPrefix) {
   return out;
 }
 
-function renderBlocksWithCursor(blocks, cursor, keyPrefix = "blk") {
+function renderBlocksWithCursor(
+  blocks,
+  cursor,
+  keyPrefix = "blk",
+  syntaxHighlighting = true,
+) {
   const elements = [];
 
   for (let bIdx = 0; bIdx < blocks.length; bIdx++) {
@@ -388,7 +393,12 @@ function renderBlocksWithCursor(blocks, cursor, keyPrefix = "blk") {
           cursor.remaining -= codeSlice.length;
         }
         elements.push(
-          <CodeBlock key={key} language={block.language} code={codeSlice} />,
+          <CodeBlock
+            key={key}
+            language={block.language}
+            code={codeSlice}
+            syntaxHighlighting={syntaxHighlighting}
+          />,
         );
         break;
       }
@@ -398,6 +408,7 @@ function renderBlocksWithCursor(blocks, cursor, keyPrefix = "blk") {
           block.blocks,
           cursor,
           `${key}-q`,
+          syntaxHighlighting,
         );
         if (nested.length > 0) {
           elements.push(
@@ -574,7 +585,44 @@ function renderBlocksWithCursor(blocks, cursor, keyPrefix = "blk") {
   return elements;
 }
 
-const CodeBlock = ({ language, code }) => {
+// Lightweight zero-dependency syntax tokenizer for code blocks.
+const CODE_TOKEN_RE =
+  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|function|return|if|else|for|while|switch|case|break|continue|import|export|from|default|class|extends|new|async|await|try|catch|finally|throw|true|false|null|undefined|def|elif|pass|with|as|lambda|yield|select|where|insert|update|delete|public|private|static|void|int|float|string|boolean)\b|\b\d+(?:\.\d+)?\b)/g;
+
+const highlightCodeLine = (code) => {
+  const tokens = [];
+  let lastIdx = 0;
+  let match;
+  CODE_TOKEN_RE.lastIndex = 0;
+
+  while ((match = CODE_TOKEN_RE.exec(code)) !== null) {
+    if (match.index > lastIdx) {
+      tokens.push(code.slice(lastIdx, match.index));
+    }
+    const tok = match[0];
+    let cls = "text-[var(--chat-accent,var(--google-blue))] font-medium";
+    if (tok.startsWith("//") || tok.startsWith("/*") || tok.startsWith("#")) {
+      cls = "text-[var(--text-muted)] italic";
+    } else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith("`")) {
+      cls = "text-[#34d399]";
+    } else if (/^\d/.test(tok)) {
+      cls = "text-[#fbbf24]";
+    }
+    tokens.push(
+      <span key={`${match.index}-${tok.length}`} className={cls}>
+        {tok}
+      </span>,
+    );
+    lastIdx = match.index + tok.length;
+  }
+
+  if (lastIdx < code.length) {
+    tokens.push(code.slice(lastIdx));
+  }
+  return tokens;
+};
+
+const CodeBlock = ({ language, code, syntaxHighlighting = true }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -610,7 +658,7 @@ const CodeBlock = ({ language, code }) => {
         </button>
       </div>
       <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-[var(--text-primary,var(--text-main))] whitespace-pre">
-        <code>{code}</code>
+        <code>{syntaxHighlighting ? highlightCodeLine(code) : code}</code>
       </pre>
     </div>
   );
@@ -627,9 +675,14 @@ const RenderText = React.memo(
     animateTypewriter = false,
     onTypewriterProgress,
     onTypewriterComplete,
+    markdownRendering = true,
+    codeSyntaxHighlighting = true,
   }) => {
     const blocks = useMemo(() => parseMarkdownBlocks(text), [text]);
-    const totalChars = useMemo(() => countBlockChars(blocks), [blocks]);
+    const totalChars = useMemo(
+      () => (markdownRendering ? countBlockChars(blocks) : (text || "").length),
+      [blocks, markdownRendering, text],
+    );
 
     const [revealedState, setRevealedState] = useState(() => ({
       text,
@@ -713,9 +766,23 @@ const RenderText = React.memo(
     const effectiveBudget = animateTypewriter ? revealedChars : Infinity;
     const elements = useMemo(() => {
       if (!text) return null;
+      if (!markdownRendering) {
+        const plainSlice =
+          effectiveBudget === Infinity ? text : text.slice(0, effectiveBudget);
+        return (
+          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+            {plainSlice}
+          </p>
+        );
+      }
       const cursor = { remaining: effectiveBudget };
-      return renderBlocksWithCursor(blocks, cursor);
-    }, [text, blocks, effectiveBudget]);
+      return renderBlocksWithCursor(
+        blocks,
+        cursor,
+        "blk",
+        codeSyntaxHighlighting,
+      );
+    }, [text, blocks, effectiveBudget, markdownRendering, codeSyntaxHighlighting]);
 
     if (!text) return null;
 

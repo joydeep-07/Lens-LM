@@ -69,8 +69,11 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
     };
 
     fetchChats();
+    const handleCleared = () => setChats([]);
+    window.addEventListener("lenslm:chats-cleared", handleCleared);
     return () => {
       cancelled = true;
+      window.removeEventListener("lenslm:chats-cleared", handleCleared);
     };
   }, []);
 

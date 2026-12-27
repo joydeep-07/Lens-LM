@@ -13,6 +13,10 @@ import {
   getCompiledUserRules,
   appendUserRulesToPrompt,
 } from "./rules.service.js";
+import {
+  getEffectiveUserSettings,
+  buildResponseStyleInstructions,
+} from "./settings.service.js";
 
 let embedder = null;
 const getEmbedder = async () => {
@@ -134,21 +138,50 @@ export const indexChatFile = async (chat, file) => {
   }
 };
 
-export const getRagAnswer = async (chat, userMessage, modelName) => {
-  const history = chat.messages.map((m) => ({
-    role: m.role,
-    content: m.content,
-  }));
+export const getRagAnswer = async (
+  chat,
+  userMessage,
+  modelName,
+  options = {},
+) => {
+  const userSettings =
+    options.settings || (await getEffectiveUserSettings(chat.user));
+  const prefs = buildResponseStyleInstructions(userSettings);
 
-  const compiledRules = await getCompiledUserRules(chat.user);
+  const history = prefs.contextAwareness
+    ? chat.messages.map((m) => ({
+        role: m.role,
+        content: m.content,
+      }))
+    : [{ role: "user", content: userMessage }];
+
+  const compiledRules = prefs.followSavedRules
+    ? await getCompiledUserRules(chat.user)
+    : "";
+
+  const baseDefaultPrompt = `${DEFAULT_SYSTEM_PROMPT}\n\n${prefs.instruction}`;
   const defaultPromptWithRules = appendUserRulesToPrompt(
-    DEFAULT_SYSTEM_PROMPT,
+    baseDefaultPrompt,
     compiledRules,
     { isRag: false },
   );
 
-  if (chat.files.length === 0) {
-    return getGroqChatCompletion(history, modelName, defaultPromptWithRules);
+  const llmOptions = {
+    temperature: prefs.temperature,
+    maxTokens: prefs.maxTokens,
+  };
+
+  const formatResult = (text, citations = [], referencedFileIds = []) =>
+    options.includeMetadata ? { text, citations, referencedFileIds } : text;
+
+  if (!Array.isArray(chat.files) || chat.files.length === 0) {
+    const answer = await getGroqChatCompletion(
+      history,
+      modelName,
+      defaultPromptWithRules,
+      llmOptions,
+    );
+    return formatResult(answer);
   }
 
   const queryEmbedding = await generateEmbedding(userMessage);
@@ -158,7 +191,13 @@ export const getRagAnswer = async (chat, userMessage, modelName) => {
   }).lean();
 
   if (allChunks.length === 0) {
-    return getGroqChatCompletion(history, modelName, defaultPromptWithRules);
+    const answer = await getGroqChatCompletion(
+      history,
+      modelName,
+      defaultPromptWithRules,
+      llmOptions,
+    );
+    return formatResult(answer);
   }
 
   const scored = allChunks.map((c) => ({
@@ -170,7 +209,7 @@ export const getRagAnswer = async (chat, userMessage, modelName) => {
   const topChunks = scored.slice(0, 5);
 
   let systemPrompt = appendUserRulesToPrompt(
-    `You are Lens LM, an advanced AI model specialized in Retrieval-Augmented Generation (RAG). Use the provided document context to answer the user accurately.`,
+    `You are Lens LM, an advanced AI model specialized in Retrieval-Augmented Generation (RAG). Use the provided document context to answer the user accurately.\n\n${prefs.instruction}`,
     compiledRules,
     { isRag: true },
   );
@@ -182,7 +221,30 @@ export const getRagAnswer = async (chat, userMessage, modelName) => {
     systemPrompt += `\n\nRetrieved Document Context:\n${context}`;
   }
 
-  return getGroqChatCompletion(history, modelName, systemPrompt);
+  const answer = await getGroqChatCompletion(
+    history,
+    modelName,
+    systemPrompt,
+    llmOptions,
+  );
+
+  const citations = prefs.citationDisplay
+    ? topChunks.map((c) => ({
+        fileId: String(c.fileId),
+        fileName: c.fileName,
+        chunkIndex: c.chunkIndex,
+        snippet:
+          typeof c.text === "string"
+            ? c.text.slice(0, 260).trim()
+            : "",
+      }))
+    : [];
+
+  const referencedFileIds = Array.from(
+    new Set(topChunks.map((c) => String(c.fileId))),
+  );
+
+  return formatResult(answer, citations, referencedFileIds);
 };
 
 export const deleteChatChunks = async (chatId) => {

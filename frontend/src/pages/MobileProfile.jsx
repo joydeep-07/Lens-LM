@@ -1,31 +1,27 @@
-import React, { useState } from "react";
-import {
-  User,
-  Shield,
-  CreditCard,
-  Key,
-  Bell,
-  Globe,
-  ChevronRight,
-  ArrowLeft,
-  BadgeCheck,
-  LogOut,
-  Settings as SettingsIcon,
-  Cpu,
-  Database,
-  Clock,
-  Code,
-  Monitor,
-  Sliders,
-  Terminal,
-  Zap,
-  ChevronLeft,
-} from "lucide-react";
+import { useState } from "react";
+import { User, ChevronRight, BadgeCheck, ChevronLeft } from "lucide-react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import ProfileSettings from "../settings/ProfileSettings";
+
+import { SETTINGS_CATEGORIES } from "../settings/categories";
 import GeneralSettings from "../settings/General";
+import ChatSettings from "../settings/ChatSettings";
+import VoiceSettings from "../settings/VoiceSettings";
+import AiPreferences from "../settings/AiPreferences";
+import DocumentSettings from "../settings/DocumentSettings";
+import PrivacySettings from "../settings/PrivacySettings";
+import ProfileSettings from "../settings/ProfileSettings";
 import Logout from "../ui/Logout";
+
+const MOBILE_VIEWS = {
+  general: GeneralSettings,
+  chat: ChatSettings,
+  voice: VoiceSettings,
+  ai: AiPreferences,
+  documents: DocumentSettings,
+  privacy: PrivacySettings,
+  account: ProfileSettings,
+};
 
 const MobileProfile = () => {
   const storedUser = useSelector((state) => state.auth.user);
@@ -37,114 +33,70 @@ const MobileProfile = () => {
     storedUser?.fullName ||
     email.split("@")[0] ||
     "Your name";
+  const avatarUrl = storedUser?.avatar || "";
 
-  // Navigation Groups with all desktop tabs (excluding 'Account')
-  const navigationGroups = [
-    {
-      heading: "Settings",
-      items: [
-        { id: "public-profile", label: "Profile", icon: User },
-        { id: "general", label: "General", icon: SettingsIcon },
-        { id: "privacy", label: "Privacy", icon: Shield },
-        {
-          id: "billing-subscriptions",
-          label: "Billing & Plans",
-          icon: CreditCard,
-        },
-        { id: "capabilities", label: "Capabilities", icon: Cpu },
-        { id: "memory", label: "Memory", icon: Database },
-        { id: "time-focus", label: "Time and focus", icon: Clock },
-        { id: "claude-code", label: "Claude Code", icon: Code },
-      ],
-    },
-    {
-      heading: "This computer",
-      items: [
-        { id: "system", label: "System", icon: Monitor },
-        { id: "extensions", label: "Extensions", icon: Sliders },
-        { id: "developer", label: "Developer", icon: Terminal },
-      ],
-    },
-    {
-      heading: "Customize",
-      items: [
-        { id: "skills", label: "Skills", icon: Zap },
-        { id: "connectors", label: "Connectors", icon: Database },
-        { id: "plugins", label: "Plugins", icon: Sliders },
-      ],
-    },
-    {
-      heading: "Preferences & Platform",
-      items: [
-        { id: "notifications", label: "Notification feeds", icon: Bell },
-        { id: "connected-apps", label: "Connected services", icon: Globe },
-        { id: "api-credentials", label: "API Keys", icon: Key },
-      ],
-    },
-  ];
-
-  // Map active view keys directly to components
-  const VIEW_COMPONENTS = {
-    "public-profile": <ProfileSettings />,
-    general: <GeneralSettings />,
-  };
-
-  const getActiveLabel = () => {
-    return (
-      navigationGroups
-        .flatMap((group) => group.items)
-        .find((item) => item.id === activeView)?.label || "Settings"
-    );
-  };
+  const ActiveView = activeView !== "menu" ? MOBILE_VIEWS[activeView] : null;
+  const activeLabel =
+    SETTINGS_CATEGORIES.find((item) => item.id === activeView)?.label ||
+    "Settings";
 
   return (
-    <div className="flex h-full p-3 mb-10 flex-col w-full md:w-100 bg-[var(--bg-main)] overflow-hidden text-[var(--text-main)]">
+    <div className="flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-[var(--bg-main)] text-[var(--text-main)]">
       {/* Mobile Top Navigation Header */}
-      <header className="flex shrink-0 items-center justify-between border-b border-[var(--border-light)]/20 px-4 py-3">
+      <header className="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-main)]/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md">
         {activeView !== "menu" ? (
           <button
+            type="button"
             onClick={() => setActiveView("menu")}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-main)] transition-colors hover:text-[var(--text-secondary)]"
+            className="flex cursor-pointer items-center gap-1 rounded-lg py-1 pr-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--text-secondary)]"
           >
             <ChevronLeft size={18} />
             <span>Back</span>
           </button>
         ) : (
-          <>
-            <Link to={"/"} >
-              <div className="flex items-center gap-4">
-                <ChevronLeft size={18} />
-                <h1 className="text-md font-light font-heading tracking-wide">
-                  Settings
-                </h1>
-              </div>
-            </Link>
-          </>
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-[var(--text-primary)]"
+          >
+            <ChevronLeft size={18} />
+            <h1 className="font-heading text-base font-light tracking-wide">
+              Settings
+            </h1>
+          </Link>
         )}
 
-        <div className="text-xs font-medium text-[var(--text-secondary)]">
-          {activeView !== "menu" ? getActiveLabel() : ""}
+        <div className="truncate px-2 text-xs font-medium text-[var(--text-secondary)]">
+          {activeView !== "menu" ? activeLabel : ""}
         </div>
 
-        <div className="w-10" />
+        <div className="w-12 shrink-0" />
       </header>
 
-      {/* Main Container */}
-      <main className="flex-1 overflow-y-auto">
+      {/* Main Content */}
+      <main className="flex-1 overflow-x-hidden overflow-y-auto">
         {activeView === "menu" ? (
-          <div className="space-y-6">
+          <div className="mx-auto w-full max-w-lg space-y-5 p-4 pb-10">
             {/* Profile Card Summary Header */}
-            <div
-              onClick={() => setActiveView("public-profile")}
-              className="flex cursor-pointer items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)]/85 p-4 backdrop-blur-md transition-all hover:border-[var(--border-strong)] active:scale-[0.99]"
+            <button
+              type="button"
+              onClick={() => setActiveView("account")}
+              className="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)]/85 p-4 text-left backdrop-blur-md transition-colors hover:border-[var(--border-strong)] active:scale-[0.99]"
             >
               <div className="relative shrink-0">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-light)]/40 text-[var(--text-main)]/50 bg-[var(--bg-main)]">
-                  <User size={22} />
+                <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-secondary)]">
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={fullName}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <User size={22} />
+                  )}
                 </div>
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="flex items-center gap-1.5 text-xs font-bold">
+                <h2 className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
                   <span className="truncate">{fullName}</span>
                   <BadgeCheck
                     size={13}
@@ -152,69 +104,61 @@ const MobileProfile = () => {
                   />
                 </h2>
                 <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
-                  {email || "Loading email..."}
+                  {email || "Manage your account"}
                 </p>
               </div>
               <ChevronRight
                 size={16}
-                className="text-[var(--text-secondary)] shrink-0"
+                className="shrink-0 text-[var(--text-secondary)]"
               />
-            </div>
+            </button>
 
-            {/* Navigation Group Lists */}
-            <div className="space-y-5">
-              {navigationGroups.map((group, groupIdx) => (
-                <div key={groupIdx} className="space-y-2">
-                  {group.heading && (
-                    <h3 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                      {group.heading}
-                    </h3>
-                  )}
-                  <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)]/85 backdrop-blur-md">
-                    {group.items.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={() => setActiveView(item.id)}
-                          className="flex w-full cursor-pointer items-center justify-between p-3.5 text-left text-xs transition-colors hover:bg-[var(--bg-hover)] active:bg-[var(--chat-accent-soft)]"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
-                              <Icon size={15} />
-                            </div>
-                            <span className="font-medium text-[var(--text-primary)]">{item.label}</span>
+            {/* All 7 Settings Categories */}
+            <div className="space-y-2">
+              <h3 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                Settings
+              </h3>
+              <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)]/85 backdrop-blur-md">
+                {SETTINGS_CATEGORIES.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveView(item.id)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 p-3.5 text-left transition-colors hover:bg-[var(--bg-hover)] active:bg-[var(--chat-accent-soft)]"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
+                          <Icon size={16} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate text-xs font-medium text-[var(--text-primary)]">
+                            {item.label}
                           </div>
-                          <ChevronRight
-                            size={15}
-                            className="text-[var(--text-secondary)]"
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+                          <div className="truncate text-[11px] text-[var(--text-muted)]">
+                            {item.description}
+                          </div>
+                        </div>
+                      </div>
+                      <ChevronRight
+                        size={15}
+                        className="shrink-0 text-[var(--text-secondary)]"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Logout Option */}
-            <div className="w-full">
+            {/* Sign Out */}
+            <div className="pt-1">
               <Logout />
             </div>
           </div>
-        ) : VIEW_COMPONENTS[activeView] ? (
-          <div className="h-full">{VIEW_COMPONENTS[activeView]}</div>
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center text-center h-full min-h-[50vh]">
-            <div className="p-4 rounded-full bg-[var(--border-light)]/10 mb-3">
-              <Shield size={24} className="text-[var(--text-secondary)]" />
-            </div>
-            <h3 className="text-sm font-semibold text-[var(--text-main)]/80">
-              {getActiveLabel()}
-            </h3>
-            <p className="mt-1 max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
-              These settings are not configured yet.
-            </p>
+          <div className="mx-auto w-full max-w-2xl pb-10">
+            {ActiveView && <ActiveView />}
           </div>
         )}
       </main>

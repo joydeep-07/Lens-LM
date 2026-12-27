@@ -2,12 +2,19 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Logs, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
+import { selectSettings, selectSupportedModels } from "../redux/settingsSlice";
 import { getInitialVoiceId } from "../constants/voices";
 import { playVoiceAudio, stopActiveAudio } from "../utils/audioPlayer";
+import {
+  getSpeechSpeedRate,
+  speakWithBrowserSynthesis,
+  stopBrowserSpeech,
+} from "../utils/browserSpeech";
 import { useVoiceConversation } from "../hooks/useVoiceConversation";
 
 import Source from "./Source";
@@ -26,6 +33,18 @@ const LEVELS = ["High", "Medium", "Low"];
 const ChatBot = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const userSettings = useSelector(selectSettings);
+  const supportedModels = useSelector(selectSupportedModels);
+  const availableModelIds = supportedModels.length
+    ? supportedModels.map((m) => m.id)
+    : MODELS;
+
+  const chatPrefs = userSettings.chat;
+  const voicePrefs = userSettings.voice;
+  const aiPrefs = userSettings.ai;
+  const docPrefs = userSettings.documents;
+  const privacyPrefs = userSettings.privacy;
+
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -33,8 +52,17 @@ const ChatBot = () => {
   const [currentChatId, setCurrentChatId] = useState(null);
   const currentChatIdRef = useRef(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
-  const [selectedVoiceId, setSelectedVoiceId] = useState(getInitialVoiceId);
+  const [selectedVoiceIdOverride, setSelectedVoiceIdOverride] = useState(
+    getInitialVoiceId,
+  );
+  const selectedVoiceId =
+    voicePrefs.selectedVoiceId || selectedVoiceIdOverride;
+  const setSelectedVoiceId = (next) => setSelectedVoiceIdOverride(next);
   const [typingMessageId, setTypingMessageId] = useState(null);
+  const [sourcePanelOverride, setSourcePanelOverride] = useState(null);
+  const isSourcePanelOpen =
+    sourcePanelOverride ?? docPrefs.defaultSourcePanel !== "closed";
+  const setIsSourcePanelOpen = (next) => setSourcePanelOverride(next);
 
   useEffect(() => {
     currentChatIdRef.current = currentChatId;
@@ -57,10 +85,45 @@ const ChatBot = () => {
   const silenceTimerRef = useRef(null);
 
   // Model & Level state selectors
-  const [selectedModel, setSelectedModel] = useState("Lens Mini");
+  const [modelOverride, setModelOverride] = useState(null);
+  const selectedModel =
+    modelOverride && availableModelIds.includes(modelOverride)
+      ? modelOverride
+      : aiPrefs.defaultModel && availableModelIds.includes(aiPrefs.defaultModel)
+        ? aiPrefs.defaultModel
+        : "Lens Mini";
+  const setSelectedModel = (next) => setModelOverride(next);
   const [selectedLevel, setSelectedLevel] = useState("High");
   const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
   const [isLevelDropdownOpen, setIsLevelDropdownOpen] = useState(false);
+
+  // Listen to privacy events (Clear All Chats / Delete Document)
+  useEffect(() => {
+    const handleChatsCleared = () => {
+      stopActiveAudio();
+      stopBrowserSpeech();
+      setTypingMessageId(null);
+      currentChatIdRef.current = null;
+      setCurrentChatId(null);
+      setMessages([]);
+      setFiles([]);
+    };
+
+    const handleFileDeleted = (event) => {
+      const deletedFileId = event.detail?.fileId;
+      if (!deletedFileId) return;
+      setFiles((prev) =>
+        prev.filter((f) => String(f._id || f.id) !== String(deletedFileId)),
+      );
+    };
+
+    window.addEventListener("lenslm:chats-cleared", handleChatsCleared);
+    window.addEventListener("lenslm:file-deleted", handleFileDeleted);
+    return () => {
+      window.removeEventListener("lenslm:chats-cleared", handleChatsCleared);
+      window.removeEventListener("lenslm:file-deleted", handleFileDeleted);
+    };
+  }, []);
 
   // Mobile drawer states
   const [isMobileSourceOpen, setIsMobileSourceOpen] = useState(false);
@@ -89,8 +152,25 @@ const ChatBot = () => {
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
       recognitionRef.current?.stop();
       stopActiveAudio();
+      stopBrowserSpeech();
     };
   }, []);
+
+  // Stop active playback immediately if voice output is disabled in Settings
+  useEffect(() => {
+    if (voicePrefs.voiceOutput === false) {
+      stopActiveAudio();
+      stopBrowserSpeech();
+    }
+  }, [voicePrefs.voiceOutput]);
+
+  // Stop active recognition immediately if voice input is disabled in Settings
+  useEffect(() => {
+    if (voicePrefs.voiceInput === false) {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      recognitionRef.current?.stop();
+    }
+  }, [voicePrefs.voiceInput]);
 
   const resetSilenceTimer = useCallback(() => {
     if (silenceTimerRef.current) {
@@ -102,6 +182,11 @@ const ChatBot = () => {
   }, []);
 
   const handleToggleVoice = useCallback(() => {
+    if (voicePrefs.voiceInput === false) {
+      toast.info("Voice input is disabled in Voice Settings.");
+      return;
+    }
+
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -119,6 +204,7 @@ const ChatBot = () => {
 
     // Stop active TTS playback while listening
     stopActiveAudio();
+    stopBrowserSpeech();
     setSpeakingIndex(null);
     setAudioLoadingIndex(null);
 
@@ -158,7 +244,7 @@ const ChatBot = () => {
 
     recognitionRef.current = recognition;
     recognition.start();
-  }, [isListening, message, resetSilenceTimer]);
+  }, [isListening, message, resetSilenceTimer, voicePrefs.voiceInput]);
 
   const handleTypingComplete = useCallback((id) => {
     setTypingMessageId((curr) => (curr === id ? null : curr));
@@ -249,8 +335,10 @@ const ChatBot = () => {
       sender: "user",
       text: text,
       role: "user",
+      createdAt: new Date().toISOString(),
     };
 
+    const previousMessages = messages;
     setTypingMessageId(null);
     setMessages((prev) => [...prev, userMessage]);
     if (options.clearInput || text === message) setMessage("");
@@ -259,32 +347,65 @@ const ChatBot = () => {
 
     try {
       let chatId = currentChatIdRef.current;
+      const shouldSaveHistory = privacyPrefs.saveChatHistory !== false;
+      let response;
 
-      if (!chatId) {
-        const createRes = await api.post(endpoints.createChat, {
-          title: text.slice(0, 30),
+      if (!chatId && !shouldSaveHistory) {
+        // Ephemeral chat: never persisted to MongoDB while Save Chat History is off
+        response = await api.post(endpoints.sendEphemeralMessage, {
+          message: text,
+          model: selectedModel,
+          history: previousMessages.map((m) => ({
+            role: m.sender === "user" ? "user" : "assistant",
+            content: m.text,
+          })),
         });
-        chatId = createRes.data.chat.id;
-        currentChatIdRef.current = chatId;
-        setCurrentChatId(chatId);
-      }
+      } else {
+        if (!chatId) {
+          const createRes = await api.post(endpoints.createChat, {
+            title: text.slice(0, 30),
+          });
+          chatId = createRes.data.chat.id;
+          currentChatIdRef.current = chatId;
+          setCurrentChatId(chatId);
+        }
 
-      const response = await api.post(endpoints.sendMessage(chatId), {
-        message: text,
-        model: selectedModel,
-      });
+        response = await api.post(endpoints.sendMessage(chatId), {
+          message: text,
+          model: selectedModel,
+        });
+      }
 
       const replyId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const replyText = response.data.message;
+      const replyCitations = Array.isArray(response.data.citations)
+        ? response.data.citations
+        : [];
       const botReply = {
         id: replyId,
         sender: "bot",
         text: replyText,
         role: "assistant",
+        citations: replyCitations,
+        createdAt: new Date().toISOString(),
         startedAt: performance.now(),
       };
       setTypingMessageId(replyId);
       setMessages((prev) => [...prev, botReply]);
+
+      // Auto-read response with browser Speech Synthesis when enabled (and not in hands-free mode, which speaks itself)
+      if (
+        !options.fromVoiceConversation &&
+        voicePrefs.autoReadResponses &&
+        voicePrefs.voiceOutput !== false
+      ) {
+        speakWithBrowserSynthesis({
+          text: replyText,
+          voiceIdentifier: voicePrefs.selectedBrowserVoice,
+          speed: voicePrefs.speechSpeed,
+        });
+      }
+
       return { text: replyText, isError: false };
     } catch (error) {
       console.error("Failed to send message:", error);
@@ -299,6 +420,7 @@ const ChatBot = () => {
           sender: "bot",
           text: fallbackText,
           isError: true,
+          createdAt: new Date().toISOString(),
           startedAt: performance.now(),
         },
       ]);
@@ -316,13 +438,16 @@ const ChatBot = () => {
     stopConversation: stopVoiceConversation,
     toggleConversation: toggleVoiceConversation,
   } = useVoiceConversation({
+    voiceSettings: voicePrefs,
     onTranscriptChange: (transcript) => setMessage(transcript),
-    onSendMessage: (spokenText) => handleSend(spokenText, { clearInput: true }),
+    onSendMessage: (spokenText) =>
+      handleSend(spokenText, { clearInput: true, fromVoiceConversation: true }),
     onBeforeStart: () => {
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
       recognitionRef.current?.stop();
       setIsListening(false);
       stopActiveAudio();
+      stopBrowserSpeech();
       setSpeakingIndex(null);
       setAudioLoadingIndex(null);
     },
@@ -346,14 +471,21 @@ const ChatBot = () => {
 
   // ElevenLabs Text-to-Speech reader
   const handleListen = async (text, index) => {
+    if (voicePrefs.voiceOutput === false) {
+      toast.info("Voice output is disabled in Voice Settings.");
+      return;
+    }
+
     if (speakingIndex === index || audioLoadingIndex === index) {
       stopActiveAudio();
+      stopBrowserSpeech();
       setSpeakingIndex(null);
       setAudioLoadingIndex(null);
       return;
     }
 
     stopActiveAudio();
+    stopBrowserSpeech();
     setSpeakingIndex(null);
     setAudioLoadingIndex(index);
 
@@ -366,6 +498,7 @@ const ChatBot = () => {
       await playVoiceAudio({
         text,
         voiceId: selectedVoiceId,
+        playbackRate: getSpeechSpeedRate(voicePrefs.speechSpeed),
         onStart: () => {
           setAudioLoadingIndex(null);
           setSpeakingIndex(index);
@@ -385,6 +518,7 @@ const ChatBot = () => {
     recognitionRef.current?.stop();
     setIsListening(false);
     stopActiveAudio();
+    stopBrowserSpeech();
     setSpeakingIndex(null);
     setAudioLoadingIndex(null);
     setTypingMessageId(null);
@@ -394,6 +528,7 @@ const ChatBot = () => {
     setMessage("");
     setFiles([]);
     setIsMobileSidePanelOpen(false);
+    setIsSourcePanelOpen(docPrefs.defaultSourcePanel !== "closed");
   };
 
   // Fetch messages and files when choosing an existing chat from the Chat History
@@ -402,6 +537,7 @@ const ChatBot = () => {
 
     stopVoiceConversation();
     stopActiveAudio();
+    stopBrowserSpeech();
     setSpeakingIndex(null);
     setAudioLoadingIndex(null);
     setTypingMessageId(null);
@@ -410,6 +546,7 @@ const ChatBot = () => {
     window.dispatchEvent(new CustomEvent("close-popup-modal"));
     setIsMobileSidePanelOpen(false);
     setIsMobileSourceOpen(false);
+    setIsSourcePanelOpen(docPrefs.defaultSourcePanel !== "closed");
 
     try {
       setIsLoading(true);
@@ -422,6 +559,7 @@ const ChatBot = () => {
               sender: msg.role === "user" ? "user" : "bot",
               text: msg.content,
               role: msg.role,
+              createdAt: msg.createdAt,
             }))
           : [];
         setMessages(formattedMessages);
@@ -436,7 +574,7 @@ const ChatBot = () => {
       isLoadingRef.current = false;
       setIsLoading(false);
     }
-  }, [stopVoiceConversation]);
+  }, [stopVoiceConversation, docPrefs.defaultSourcePanel]);
 
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
@@ -535,8 +673,10 @@ const ChatBot = () => {
 
       {/* Main Chat Column (Shared across Desktop & Mobile) */}
       <div
-        style={{ "--desktop-chat-w": `${leftWidth}%` }}
-        className="relative z-10 flex h-full w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent md:flex-none md:w-[var(--desktop-chat-w)] "
+        style={{ "--desktop-chat-w": isSourcePanelOpen ? `${leftWidth}%` : "100%" }}
+        className={`relative z-10 flex h-full w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${
+          isSourcePanelOpen ? "md:flex-none md:w-[var(--desktop-chat-w)]" : ""
+        }`}
       >
         {/* Top Chat Header */}
         <Navbar
@@ -546,8 +686,10 @@ const ChatBot = () => {
           onOpenSource={() => setIsMobileSourceOpen(true)}
           selectedModel={selectedModel}
           setSelectedModel={setSelectedModel}
-          models={MODELS}
+          models={availableModelIds}
           filesCount={files.length}
+          isSourceCollapsed={!isSourcePanelOpen}
+          onExpandSource={() => setIsSourcePanelOpen(true)}
         />
 
         {/* Main Content: Empty Hero vs Active Conversation */}
@@ -568,6 +710,14 @@ const ChatBot = () => {
                 onRegenerate={handleRegenerate}
                 onListen={handleListen}
                 onTypingComplete={handleTypingComplete}
+                autoScroll={chatPrefs.autoScroll !== false}
+                showTimestamps={Boolean(chatPrefs.showTimestamps)}
+                markdownRendering={chatPrefs.markdownRendering !== false}
+                codeSyntaxHighlighting={
+                  chatPrefs.codeSyntaxHighlighting !== false
+                }
+                citationDisplay={docPrefs.citationDisplay !== false}
+                sourcePreview={docPrefs.sourcePreview !== false}
               />
             )}
           </AnimatePresence>
@@ -611,7 +761,7 @@ const ChatBot = () => {
             setIsModelDropdownOpen={setIsModelDropdownOpen}
             isLevelDropdownOpen={isLevelDropdownOpen}
             setIsLevelDropdownOpen={setIsLevelDropdownOpen}
-            models={MODELS}
+            models={availableModelIds}
             levels={LEVELS}
             completedQuestions={completedQuestions}
             filesCount={files.length}
@@ -620,11 +770,16 @@ const ChatBot = () => {
             voiceState={voiceState}
             isVoiceConversationActive={isVoiceConversationActive}
             onToggleVoiceConversation={toggleVoiceConversation}
+            enterToSend={chatPrefs.enterToSend !== false}
+            voiceInputEnabled={voicePrefs.voiceInput !== false}
             onOpenUpload={() => {
               if (window.innerWidth < 768) {
                 setIsMobileSourceOpen(true);
               } else {
-                document.getElementById("source-file-input")?.click();
+                setIsSourcePanelOpen(true);
+                setTimeout(() => {
+                  document.getElementById("source-file-input")?.click();
+                }, 0);
               }
             }}
             />
@@ -632,24 +787,30 @@ const ChatBot = () => {
         </div>
       </div>
 
-      {/* Desktop Draggable Divider with 4px gap between LHS and RHS */}
-      <div
-        onPointerDown={handleDividerPointerDown}
-        className="group relative z-20 hidden w-[6px] touch-none md:border md:border-[var(--border-subtle)]/50 shrink-0 cursor-col-resize items-center justify-center bg-transparent md:flex"
-        title="Drag to resize panels"
-      >
-        <div className="h-8 w-0.5 rounded-full bg-[var(--border-strong)]/40 transition-colors group-hover:bg-[var(--chat-accent)]" />
-      </div>
+      {isSourcePanelOpen && (
+        <>
+          {/* Desktop Draggable Divider with 4px gap between LHS and RHS */}
+          <div
+            onPointerDown={handleDividerPointerDown}
+            className="group relative z-20 hidden w-[6px] touch-none md:border md:border-[var(--border-subtle)]/50 shrink-0 cursor-col-resize items-center justify-center bg-transparent md:flex"
+            title="Drag to resize panels"
+          >
+            <div className="h-8 w-0.5 rounded-full bg-[var(--border-strong)]/40 transition-colors group-hover:bg-[var(--chat-accent)]" />
+          </div>
 
-      {/* Desktop Right Sources Panel */}
-      <div className="relative z-10 hidden h-full min-w-0 flex-1 overflow-hidden bg-transparent md:block">
-        <Source
-          chatId={currentChatId}
-          onChatCreated={(newId) => setCurrentChatId(newId)}
-          files={files}
-          setFiles={setFiles}
-        />
-      </div>
+          {/* Desktop Right Sources Panel */}
+          <div className="relative z-10 hidden h-full min-w-0 flex-1 overflow-hidden bg-transparent md:block">
+            <Source
+              chatId={currentChatId}
+              onChatCreated={(newId) => setCurrentChatId(newId)}
+              files={files}
+              setFiles={setFiles}
+              sourcePreview={docPrefs.sourcePreview !== false}
+              onCollapse={() => setIsSourcePanelOpen(false)}
+            />
+          </div>
+        </>
+      )}
 
       {/* ==================== MOBILE DRAWERS ==================== */}
       <AnimatePresence>
@@ -738,6 +899,7 @@ const ChatBot = () => {
                   onChatCreated={(newId) => setCurrentChatId(newId)}
                   files={files}
                   setFiles={setFiles}
+                  sourcePreview={docPrefs.sourcePreview !== false}
                 />
               </div>
             </motion.div>

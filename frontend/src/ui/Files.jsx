@@ -1,12 +1,10 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 import {
   Search,
   FileText,
   Trash2,
   Download,
-  Clock,
-  LayoutGrid,
-  Grid,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import SegmentedControl from "../components/SegmentedControl";
@@ -18,10 +16,18 @@ import { formatDate } from "../utils/dateFormatter";
 import LazyImage from "../components/LazyImage";
 
 const Files = () => {
+  const defaultDocumentView = useSelector(
+    (state) => state.settings?.data?.documents?.defaultDocumentView || "list",
+  );
+
   const [filesList, setFilesList] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState("Grid"); 
+  const [viewModeOverride, setViewModeOverride] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const viewMode =
+    viewModeOverride ?? (defaultDocumentView === "grid" ? "Tiles" : "Grid");
+  const setViewMode = (next) => setViewModeOverride(next);
 
   // Delete modal state
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);

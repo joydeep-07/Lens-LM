@@ -3,7 +3,14 @@ import { useReducedMotion } from "framer-motion";
 import RenderText from "./RenderText";
 
 const SmoothBotReply = React.memo(
-  ({ text, isActive, onComplete, onProgress }) => {
+  ({
+    text,
+    isActive,
+    onComplete,
+    onProgress,
+    markdownRendering = true,
+    codeSyntaxHighlighting = true,
+  }) => {
     const prefersReducedMotion = useReducedMotion();
     const shouldAnimate = isActive && !prefersReducedMotion && Boolean(text);
 
@@ -19,6 +26,8 @@ const SmoothBotReply = React.memo(
         animateTypewriter={shouldAnimate}
         onTypewriterProgress={onProgress}
         onTypewriterComplete={onComplete}
+        markdownRendering={markdownRendering}
+        codeSyntaxHighlighting={codeSyntaxHighlighting}
       />
     );
   },

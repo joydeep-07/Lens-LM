@@ -331,6 +331,109 @@ button {
   }
 }
 
+/* =========================
+   USER SETTINGS: FONT SIZE
+========================= */
+
+html[data-font-size="small"] {
+  font-size: 14.5px;
+}
+
+html[data-font-size="medium"],
+html:not([data-font-size]) {
+  font-size: 16px;
+}
+
+html[data-font-size="large"] {
+  font-size: 17.5px;
+}
+
+/* =========================
+   USER SETTINGS: ACCENT COLOR
+   ("default" preserves exact Lens LM tokens above)
+========================= */
+
+:root[data-accent="blue"],
+[data-theme="dark"][data-accent="blue"],
+[data-theme="dark"][data-accent="blue"] .lens-chat-surface {
+  --accent-primary: #60a5fa;
+  --chat-accent: #60a5fa;
+  --chat-accent-soft: rgba(59, 130, 246, 0.2);
+  --border-strong: rgba(96, 165, 250, 0.45);
+}
+
+[data-theme="light"][data-accent="blue"],
+[data-theme="light"][data-accent="blue"] .lens-chat-surface {
+  --accent-primary: #0284c7;
+  --chat-accent: #0284c7;
+  --chat-accent-soft: rgba(14, 165, 233, 0.14);
+  --border-strong: rgba(2, 132, 199, 0.42);
+}
+
+:root[data-accent="emerald"],
+[data-theme="dark"][data-accent="emerald"],
+[data-theme="dark"][data-accent="emerald"] .lens-chat-surface {
+  --accent-primary: #34d399;
+  --chat-accent: #34d399;
+  --chat-accent-soft: rgba(16, 185, 129, 0.2);
+  --border-strong: rgba(52, 211, 153, 0.45);
+}
+
+[data-theme="light"][data-accent="emerald"],
+[data-theme="light"][data-accent="emerald"] .lens-chat-surface {
+  --accent-primary: #059669;
+  --chat-accent: #059669;
+  --chat-accent-soft: rgba(5, 150, 105, 0.14);
+  --border-strong: rgba(5, 150, 105, 0.4);
+}
+
+:root[data-accent="violet"],
+[data-theme="dark"][data-accent="violet"],
+[data-theme="dark"][data-accent="violet"] .lens-chat-surface {
+  --accent-primary: #a78bfa;
+  --chat-accent: #a78bfa;
+  --chat-accent-soft: rgba(139, 92, 246, 0.22);
+  --border-strong: rgba(167, 139, 250, 0.45);
+}
+
+[data-theme="light"][data-accent="violet"],
+[data-theme="light"][data-accent="violet"] .lens-chat-surface {
+  --accent-primary: #7c3aed;
+  --chat-accent: #7c3aed;
+  --chat-accent-soft: rgba(124, 58, 237, 0.13);
+  --border-strong: rgba(124, 58, 237, 0.4);
+}
+
+:root[data-accent="amber"],
+[data-theme="dark"][data-accent="amber"],
+[data-theme="dark"][data-accent="amber"] .lens-chat-surface {
+  --accent-primary: #fbbf24;
+  --chat-accent: #fbbf24;
+  --chat-accent-soft: rgba(245, 158, 11, 0.2);
+  --border-strong: rgba(251, 191, 36, 0.45);
+}
+
+[data-theme="light"][data-accent="amber"],
+[data-theme="light"][data-accent="amber"] .lens-chat-surface {
+  --accent-primary: #d97706;
+  --chat-accent: #d97706;
+  --chat-accent-soft: rgba(217, 119, 6, 0.14);
+  --border-strong: rgba(217, 119, 6, 0.4);
+}
+
+/* =========================
+   USER SETTINGS: ANIMATIONS OFF
+========================= */
+
+html[data-animations="off"] *,
+html[data-animations="off"] *::before,
+html[data-animations="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
 button:focus:not(:focus-visible) {
   outline: none;
   box-shadow: none;

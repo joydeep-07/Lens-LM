@@ -70,4 +70,35 @@ export const deleteFromCloudinary = async (publicId) => {
   }
 };
 
+const avatarStorage = new CloudinaryStorage({
+  cloudinary,
+  params: {
+    folder: "lens_lm_avatars",
+    resource_type: "image",
+    allowed_formats: ["jpg", "jpeg", "png", "webp"],
+    transformation: [{ width: 320, height: 320, crop: "fill", gravity: "face" }],
+    public_id: (req) => `avatar_${req.user?._id || "user"}_${Date.now()}`,
+  },
+});
+
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+
+export const uploadAvatar = multer({
+  storage: avatarStorage,
+  limits: {
+    fileSize: 2 * 1024 * 1024, // 2 MB
+    files: 1,
+  },
+  fileFilter: (req, file, callback) => {
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
+      return callback(new Error("Only JPG, PNG, and WebP images are allowed."));
+    }
+    callback(null, true);
+  },
+});
+
 export default cloudinary;

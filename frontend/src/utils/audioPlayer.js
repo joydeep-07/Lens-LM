@@ -61,6 +61,7 @@ export const playVoiceAudio = async ({
   text,
   voiceId,
   previewUrl = null,
+  playbackRate = 1.0,
   onStart,
   onEnd,
   onStop,
@@ -102,29 +103,58 @@ export const playVoiceAudio = async ({
     }
 
     const audio = new Audio(audioSrc);
+    if (typeof playbackRate === "number" && Number.isFinite(playbackRate)) {
+      audio.playbackRate = Math.min(2.0, Math.max(0.5, playbackRate));
+    }
     activeAudio = audio;
 
-    audio.onended = () => {
-      if (activeAudio === audio) {
-        activeAudio = null;
-        if (activeObjectUrl) {
-          URL.revokeObjectURL(activeObjectUrl);
-          activeObjectUrl = null;
+    await new Promise((resolve, reject) => {
+      let settled = false;
+
+      const finish = (cb) => {
+        if (settled) return;
+        settled = true;
+        cb();
+      };
+
+      audio.onended = () => {
+        if (activeAudio === audio) {
+          activeAudio = null;
+          if (activeObjectUrl) {
+            URL.revokeObjectURL(activeObjectUrl);
+            activeObjectUrl = null;
+          }
+          activeAbortController = null;
+          activeStopCallback = null;
         }
-        activeAbortController = null;
-        activeStopCallback = null;
-      }
-      onEnd?.();
-    };
+        onEnd?.();
+      };
 
-    audio.onerror = () => {
-      if (activeAudio === audio) {
-        stopActiveAudio();
-      }
-    };
+      audio.onerror = () => {
+        if (activeAudio === audio) {
+          activeAudio = null;
+          if (activeObjectUrl) {
+            URL.revokeObjectURL(activeObjectUrl);
+            activeObjectUrl = null;
+          }
+          activeAbortController = null;
+          activeStopCallback = null;
+        }
+        finish(() => reject(new Error("Audio stream failed to load.")));
+      };
 
-    onStart?.();
-    await audio.play();
+      audio
+        .play()
+        .then(() => {
+          if (activeAudio === audio && !controller.signal.aborted) {
+            onStart?.();
+          }
+          finish(resolve);
+        })
+        .catch((playErr) => {
+          finish(() => reject(playErr));
+        });
+    });
   } catch (error) {
     if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") {
       return;

@@ -12,6 +12,7 @@ import authRoutes from "./routes/auth.route.js";
 import chatRoutes from "./routes/chat.route.js";
 import rulesRoutes from "./routes/rules.route.js";
 import ttsRoutes from "./routes/tts.route.js";
+import settingsRoutes from "./routes/settings.route.js";
 
 const app = express();
 
@@ -229,6 +230,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/auth", chatRoutes);
 app.use("/api/auth", rulesRoutes);
 app.use("/api/auth", ttsRoutes);
+app.use("/api/auth", settingsRoutes);
 
 // ----------------------------------------------------
 // Unknown routes & error handling.
@@ -281,7 +283,9 @@ app.use((error, req, res, next) => {
 
   if (
     error.message === "Only PDF, TXT, and DOCX files are allowed." ||
-    error.message === "Unsupported file type."
+    error.message === "Unsupported file type." ||
+    error.message === "Unsupported file extension." ||
+    error.message === "Only JPG, PNG, and WebP images are allowed."
   ) {
     return res.status(400).json({
       success: false,

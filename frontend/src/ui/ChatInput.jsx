@@ -149,6 +149,8 @@ const ChatInput = ({
   isVoiceConversationActive = false,
   onToggleVoiceConversation,
   onOpenUpload,
+  enterToSend = true,
+  voiceInputEnabled = true,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -219,10 +221,18 @@ const ChatInput = ({
   };
 
   const handleKeyDown = (event) => {
-    if (
+    if (event.nativeEvent.isComposing) return;
+
+    if (enterToSend) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        if (hasText && !isLoading) {
+          handleSend();
+        }
+      }
+    } else if (
       event.key === "Enter" &&
-      !event.shiftKey &&
-      !event.nativeEvent.isComposing
+      (event.ctrlKey || event.metaKey)
     ) {
       event.preventDefault();
       if (hasText && !isLoading) {
@@ -459,16 +469,35 @@ const ChatInput = ({
             {!isVoiceConversationActive && (
               <button
                 type="button"
+                disabled={!voiceInputEnabled}
                 onClick={onToggleVoice}
-                aria-label={isListening ? "Stop voice input" : "Voice input"}
-                title={isListening ? "Stop listening" : "Voice input"}
-                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 hover:bg-[var(--bg-hover)] hover:text-[var(--text-main)] active:scale-95 md:h-9 md:w-9 ${
-                  isListening
-                    ? "animate-pulse bg-[var(--google-red)]/15 text-[var(--google-red)]"
-                    : "text-[var(--text-secondary)]"
+                aria-label={
+                  !voiceInputEnabled
+                    ? "Voice input disabled in settings"
+                    : isListening
+                      ? "Stop voice input"
+                      : "Voice input"
+                }
+                title={
+                  !voiceInputEnabled
+                    ? "Voice input is disabled in Voice Settings"
+                    : isListening
+                      ? "Stop listening"
+                      : "Voice input"
+                }
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-200 md:h-9 md:w-9 ${
+                  !voiceInputEnabled
+                    ? "cursor-not-allowed text-[var(--text-muted)] opacity-40"
+                    : isListening
+                      ? "cursor-pointer animate-pulse bg-[var(--google-red)]/15 text-[var(--google-red)]"
+                      : "cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-main)] active:scale-95"
                 }`}
               >
-                {isListening ? <MicOff size={17} /> : <Mic size={17} />}
+                {isListening || !voiceInputEnabled ? (
+                  <MicOff size={17} />
+                ) : (
+                  <Mic size={17} />
+                )}
               </button>
             )}
 
@@ -490,27 +519,34 @@ const ChatInput = ({
               <motion.button
                 key="voice-conversation-btn"
                 type="button"
+                disabled={!voiceInputEnabled && !isVoiceConversationActive}
                 onClick={onToggleVoiceConversation || onToggleVoice}
                 aria-pressed={isVoiceConversationActive}
                 aria-label={
-                  isVoiceConversationActive
-                    ? "End voice conversation"
-                    : "Start voice conversation"
+                  !voiceInputEnabled && !isVoiceConversationActive
+                    ? "Voice input disabled in settings"
+                    : isVoiceConversationActive
+                      ? "End voice conversation"
+                      : "Start voice conversation"
                 }
                 title={
-                  isVoiceConversationActive
-                    ? `${activeVoiceMeta?.label || "Active"} — Click to end`
-                    : "Start hands-free voice conversation"
+                  !voiceInputEnabled && !isVoiceConversationActive
+                    ? "Voice input is disabled in Voice Settings"
+                    : isVoiceConversationActive
+                      ? `${activeVoiceMeta?.label || "Active"} — Click to end`
+                      : "Start hands-free voice conversation"
                 }
                 initial={{ scale: 0.85, opacity: 0.7 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.16 }}
-                className={`relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full shadow-md transition-all duration-200 hover:scale-105 active:scale-95 md:h-9 md:w-9 ${
-                  isVoiceConversationActive && activeVoiceMeta
-                    ? activeVoiceMeta.btnClass
-                    : isListening
-                      ? "bg-[var(--google-red)] text-white ring-2 ring-[var(--google-red)]/40"
-                      : "bg-[var(--accent-primary)] text-[var(--main)] hover:opacity-90"
+                className={`relative flex h-8 w-8 items-center justify-center rounded-full shadow-md transition-all duration-200 md:h-9 md:w-9 ${
+                  !voiceInputEnabled && !isVoiceConversationActive
+                    ? "cursor-not-allowed bg-[var(--bg-hover)] text-[var(--text-muted)] opacity-45"
+                    : isVoiceConversationActive && activeVoiceMeta
+                      ? `cursor-pointer hover:scale-105 active:scale-95 ${activeVoiceMeta.btnClass}`
+                      : isListening
+                        ? "cursor-pointer bg-[var(--google-red)] text-white ring-2 ring-[var(--google-red)]/40 hover:scale-105 active:scale-95"
+                        : "cursor-pointer bg-[var(--accent-primary)] text-[var(--main)] hover:scale-105 hover:opacity-90 active:scale-95"
                 }`}
               >
                 <VoiceWaveIcon

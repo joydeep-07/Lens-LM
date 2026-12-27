@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { cleanMarkdownForSpeech } from "../utils/speechText";
+import { findBrowserVoice, getSpeechSpeedRate } from "../utils/browserSpeech";
+import { playVoiceAudio, stopActiveAudio } from "../utils/audioPlayer";
+import { DEFAULT_VOICE_ID } from "../constants/voices";
 
 const SILENCE_SUBMIT_MS = 1600;
 const INCOMPLETE_SENTENCE_EXTEND_MS = 2400;
@@ -128,9 +131,15 @@ export function useVoiceConversation({
   onTranscriptChange,
   onSendMessage,
   onBeforeStart,
+  voiceSettings = {},
 }) {
   const [voiceState, setVoiceState] = useState("idle");
   const [isActive, setIsActive] = useState(false);
+
+  const voiceSettingsRef = useRef(voiceSettings);
+  useEffect(() => {
+    voiceSettingsRef.current = voiceSettings;
+  }, [voiceSettings]);
 
   const sessionActiveRef = useRef(false);
   const sessionEpochRef = useRef(0);
@@ -222,6 +231,7 @@ export function useVoiceConversation({
     clearTimer(speakDelayTimerRef);
     clearTimer(chunkWatchdogRef);
     activeUtteranceRef.current = null;
+    stopActiveAudio();
 
     const synth = getSpeechSynthesis();
     if (!synth) return;
@@ -268,12 +278,9 @@ export function useVoiceConversation({
     [setStateSafe],
   );
 
-  const speakResponse = useCallback(
-    (rawText, epoch) => {
-      if (!sessionActiveRef.current || epoch !== sessionEpochRef.current) return;
-
+  const speakWithBrowserFallback = useCallback(
+    (spokenText, currentVoiceSettings, epoch) => {
       const synth = getSpeechSynthesis();
-      const spokenText = cleanMarkdownForSpeech(rawText);
       const chunks = splitIntoSpeechChunks(spokenText);
 
       if (!synth || chunks.length === 0) {
@@ -281,15 +288,18 @@ export function useVoiceConversation({
         return;
       }
 
-      // Stop recognition completely before speaking to prevent acoustic echo
-      teardownRecognition(true);
-      cancelSpeech();
-      setStateSafe("speaking");
-
-      const preferredVoice = cachedVoiceRef.current || selectPreferredVoice();
+      const availableVoices = synth.getVoices ? synth.getVoices() : [];
+      const preferredVoice =
+        findBrowserVoice(
+          availableVoices,
+          currentVoiceSettings.selectedBrowserVoice,
+        ) ||
+        cachedVoiceRef.current ||
+        selectPreferredVoice();
       if (preferredVoice) {
         cachedVoiceRef.current = preferredVoice;
       }
+      const speechRate = getSpeechSpeedRate(currentVoiceSettings.speechSpeed);
 
       let chunkIndex = 0;
 
@@ -314,7 +324,7 @@ export function useVoiceConversation({
           utterance.voice = preferredVoice;
         }
         utterance.lang = preferredVoice?.lang || "en-US";
-        utterance.rate = 1.0;
+        utterance.rate = speechRate;
         utterance.pitch = 1.0;
 
         // Keep strong ref so Chromium GC never silently discards onend
@@ -356,7 +366,6 @@ export function useVoiceConversation({
 
         utterance.onstart = () => {
           if (settled) return;
-          // Generous upper bound for reading this chunk (~110ms per char + 6s buffer)
           armWatchdog(Math.max(8000, chunkText.length * 110 + 6000));
         };
 
@@ -368,7 +377,6 @@ export function useVoiceConversation({
             sessionActiveRef.current &&
             epoch === sessionEpochRef.current
           ) {
-            // Skip failed chunk cleanly and keep the voice conversation running
             finishChunk();
             return;
           }
@@ -396,7 +404,69 @@ export function useVoiceConversation({
         playNextChunk();
       }, SPEAK_AFTER_CANCEL_MS);
     },
-    [teardownRecognition, cancelSpeech, setStateSafe, scheduleResumeListening],
+    [scheduleResumeListening],
+  );
+
+  const speakResponse = useCallback(
+    async (rawText, epoch) => {
+      if (!sessionActiveRef.current || epoch !== sessionEpochRef.current) return;
+
+      const currentVoiceSettings = voiceSettingsRef.current || {};
+      if (currentVoiceSettings.voiceOutput === false) {
+        scheduleResumeListening(epoch, ECHO_GUARD_RESUME_MS);
+        return;
+      }
+
+      const spokenText = cleanMarkdownForSpeech(rawText);
+      if (!spokenText) {
+        scheduleResumeListening(epoch, ECHO_GUARD_RESUME_MS);
+        return;
+      }
+
+      // Stop recognition completely before speaking to prevent acoustic echo
+      teardownRecognition(true);
+      cancelSpeech();
+      setStateSafe("speaking");
+
+      const selectedVoiceId =
+        currentVoiceSettings.selectedVoiceId || DEFAULT_VOICE_ID;
+      const playbackRate = getSpeechSpeedRate(currentVoiceSettings.speechSpeed);
+
+      let audioFinished = false;
+      const resumeOnce = () => {
+        if (audioFinished) return;
+        audioFinished = true;
+        if (sessionActiveRef.current && epoch === sessionEpochRef.current) {
+          scheduleResumeListening(epoch, ECHO_GUARD_RESUME_MS);
+        }
+      };
+
+      // Speak using the user's selected ElevenLabs voice model first.
+      try {
+        await playVoiceAudio({
+          text: spokenText,
+          voiceId: selectedVoiceId,
+          playbackRate,
+          onEnd: resumeOnce,
+        });
+      } catch (err) {
+        if (!sessionActiveRef.current || epoch !== sessionEpochRef.current) {
+          return;
+        }
+        console.warn(
+          "[VoiceConversation] ElevenLabs playback failed, falling back to browser voice:",
+          err?.message,
+        );
+        speakWithBrowserFallback(spokenText, currentVoiceSettings, epoch);
+      }
+    },
+    [
+      teardownRecognition,
+      cancelSpeech,
+      setStateSafe,
+      scheduleResumeListening,
+      speakWithBrowserFallback,
+    ],
   );
 
   const submitRecognizedUtterance = useCallback(
@@ -642,6 +712,11 @@ export function useVoiceConversation({
   }, [startListeningTurn]);
 
   const startConversation = useCallback(() => {
+    if (voiceSettingsRef.current?.voiceInput === false) {
+      toast.info("Voice input is disabled in Voice Settings.");
+      return;
+    }
+
     const SpeechRecognition = getSpeechRecognitionCtor();
     if (!SpeechRecognition) {
       toast.error(

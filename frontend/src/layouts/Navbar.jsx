@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { Paperclip, SquarePen, User } from "lucide-react";
+import { Paperclip, PanelRightOpen, SquarePen, User } from "lucide-react";
 import StatusBadge from "../ui/StatusBadge";
 import PopupModal from "../components/PopupModal";
 import BottomDrawer from "../components/BottomDrawer";
@@ -24,6 +24,8 @@ const Navbar = ({
   models = ["Lens Mini", "Lens Pro", "Lens Ultra"],
   filesCount = 0,
   onOpenSource,
+  isSourceCollapsed = false,
+  onExpandSource,
 }) => {
   const { isAuthenticated } = useSelector((state) => state.auth);
   const location = useLocation();
@@ -228,6 +230,18 @@ const Navbar = ({
           <div className="hidden items-center md:flex">
             <Wifi />
           </div>
+
+          {isSourceCollapsed && onExpandSource && (
+            <button
+              type="button"
+              onClick={onExpandSource}
+              title="Open sources panel"
+              aria-label="Open sources panel"
+              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--icon-primary)] transition-colors hover:bg-[var(--bg-hover)] md:flex"
+            >
+              <PanelRightOpen size={17} strokeWidth={1.85} />
+            </button>
+          )}
 
           <StatusBadge />
 

@@ -11,6 +11,7 @@ export const getGroqChatCompletion = async (
   messages,
   modelName = "llama-3.3-70b-versatile",
   systemPrompt = DEFAULT_SYSTEM_PROMPT,
+  options = {},
 ) => {
   try {
     const formattedMessages = [
@@ -21,11 +22,23 @@ export const getGroqChatCompletion = async (
       })),
     ];
 
+    const temperature =
+      typeof options.temperature === "number" &&
+      Number.isFinite(options.temperature)
+        ? Math.min(1.2, Math.max(0, options.temperature))
+        : 0.7;
+
+    const maxTokens =
+      typeof options.maxTokens === "number" &&
+      Number.isFinite(options.maxTokens)
+        ? Math.min(4096, Math.max(128, Math.round(options.maxTokens)))
+        : 2048;
+
     const response = await groq.chat.completions.create({
       messages: formattedMessages,
       model: modelName,
-      temperature: 0.7,
-      max_tokens: 2048,
+      temperature,
+      max_tokens: maxTokens,
     });
 
     return response.choices[0]?.message?.content || "No response generated.";
