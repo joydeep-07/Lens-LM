@@ -236,9 +236,13 @@ const BottomDrawer = ({
       {/* Sliding Bottom Sheet Panel */}
       <div
         ref={sheetRef}
-        style={{ maxHeight: `${maxHeightVh}dvh` }}
-        className={`relative z-10 flex w-full max-w-4xl flex-col rounded-t-3xl border-t-2 border-[var(--google-blue)] bg-[var(--bg-secondary)] text-[var(--text-main)] shadow-2xl will-change-transform mb-0 ${className}`}
+        style={{ maxHeight: `${maxHeightVh}dvh`, boxShadow: "var(--shadow-popover)" }}
+        className={`relative z-10 flex w-full max-w-4xl flex-col rounded-t-3xl border-t border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-primary)] backdrop-blur-2xl will-change-transform mb-0 ${className}`}
       >
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-2.5 mb-1 h-1 w-10 shrink-0 rounded-full bg-[var(--border-strong)]/40"
+        />
         <div
           ref={scrollWrapperRef}
           className={`w-full overflow-y-auto ${bodyClassName}`}

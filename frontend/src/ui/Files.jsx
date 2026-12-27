@@ -139,31 +139,34 @@ const Files = () => {
 
   return (
     <>
-      <div className="border border-[var(--border-light)]/50 flex flex-col overflow-hidden rounded-3xl md:rounded-xl h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
+      <div
+        style={{ boxShadow: "var(--shadow-popover)" }}
+        className="flex h-[min(37.5rem,calc(100dvh-1.75rem))] w-full flex-col overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-primary)] sm:h-[min(37.5rem,calc(100dvh-3rem))] md:rounded-2xl"
+      >
         {/* Header & Controls */}
-        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[var(--border-light)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0 bg-[var(--bg-secondary)]/30">
-          <div className="flex items-center gap-3">
+        <div className="flex shrink-0 flex-col justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-6 sm:py-3.5">
+          <div className="flex items-center gap-2.5">
             <LazyImage
               src="./word.svg"
               alt=""
-              width={16}
-              height={21}
-              className="w-4 h-auto"
+              width={18}
+              height={22}
+              className="h-auto w-4.5"
             />
-            <h2 className="text-sm uppercase font-medium text-[var(--text-main)]/80 ">
+            <h2 className="font-heading text-[19px] font-light tracking-tight text-[var(--text-primary)]">
               Documents
             </h2>
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <div className="flex items-center gap-2 bg-[var(--bg-card)]/50 px-3 py-2 rounded-xs text-xs text-[var(--text-secondary)] border border-[var(--border-light)]/20 flex-1 sm:flex-initial sm:w-64 min-w-0">
-              <Search size={14} className="opacity-50 shrink-0" />
+          <div className="flex w-full items-center gap-2.5 sm:w-auto">
+            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--border-light)] bg-[var(--bg-main)] px-3 py-2 text-xs text-[var(--text-secondary)] transition-colors focus-within:border-[var(--border-strong)] sm:w-64 sm:flex-initial">
+              <Search size={14} className="shrink-0 text-[var(--icon-muted)]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search files or chats..."
-                className="bg-transparent border-none outline-none w-full text-[var(--text-main)] placeholder:text-[var(--text-secondary)]/50 text-xs"
+                className="w-full border-none bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
               />
             </div>
 
@@ -182,15 +185,17 @@ const Files = () => {
           {isLoading ? (
             <FileSkeleton viewMode={viewMode} />
           ) : filteredFiles.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-center space-y-2">
-              <FileText
-                size={32}
-                className="text-[var(--text-muted)] opacity-40"
-              />
-              <h3 className="text-sm font-semibold text-[var(--text-main)]">
+            <div className="flex h-full flex-col items-center justify-center text-center">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/60">
+                <FileText
+                  size={22}
+                  className="text-[var(--icon-muted)]"
+                />
+              </div>
+              <h3 className="font-heading text-lg font-light tracking-tight text-[var(--text-primary)]">
                 No documents found
               </h3>
-              <p className="text-xs text-[var(--text-muted)]">
+              <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[var(--text-muted)]">
                 Files you upload inside your chat sessions will appear here.
               </p>
             </div>
@@ -233,21 +238,23 @@ const Files = () => {
                     >
                       {viewMode === "Tiles" ? (
                         /* TILES VIEW (Card block layout) */
-                        <div className="h-full flex flex-col justify-between gap-3 rounded-sm border border-[var(--border-light)]/20 bg-[var(--bg-card)]/40 p-4 transition-colors hover:border-[var(--border-light)]/60 text-left">
+                        <div className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)]/85 p-4 text-left backdrop-blur-md transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]">
                           <div className="flex items-start justify-between">
-                            <LazyImage
-                              src={getFileIcon(fileName)}
-                              width={40}
-                              height={40}
-                              className="h-10 w-10 object-contain object-left"
-                              alt=""
-                            />
-                            <div className="flex items-center gap-1">
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+                              <LazyImage
+                                src={getFileIcon(fileName)}
+                                width={26}
+                                height={26}
+                                className="h-6 w-6 object-contain"
+                                alt=""
+                              />
+                            </div>
+                            <div className="flex items-center gap-0.5">
                               <button
                                 type="button"
                                 onClick={() => handleDownloadFile(file)}
                                 title="Download file"
-                                className="p-1 rounded text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] hover:text-[var(--google-blue)] transition-colors"
+                                className="cursor-pointer rounded-full p-1.5 text-[var(--icon-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--chat-accent)]"
                               >
                                 <Download size={13} />
                               </button>
@@ -255,41 +262,36 @@ const Files = () => {
                                 type="button"
                                 onClick={() => handleOpenDeleteModal(file)}
                                 title="Delete file"
-                                className="p-1 rounded text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] hover:text-[var(--google-red)] transition-colors"
+                                className="cursor-pointer rounded-full p-1.5 text-[var(--icon-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--google-red)]"
                               >
                                 <Trash2 size={13} />
                               </button>
                             </div>
                           </div>
 
-                          <div className="space-y-1 min-w-0">
+                          <div className="min-w-0 space-y-1">
                             <p
                               title={fileName}
-                              className="truncate text-xs font-medium text-[var(--text-main)]"
+                              className="truncate text-[13.5px] font-medium text-[var(--text-primary)]"
                             >
                               {fileName}
                             </p>
-                            <div className="flex justify-between">
-                              <span className="inline-block truncate max-w-full bg-[var(--bg-secondary)]/60 py-0.5 rounded text-[10px] text-[var(--text-secondary)]">
-                                <span>{uploadDate}</span>
-                              </span>
-
-                              <div className="flex items-center font-medium justify-between text-[10px] text-[var(--text-muted)] border-t border-[var(--border-light)]/10">
-                                <span>{fileSize}</span>
-                              </div>
+                            <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                              <span className="truncate">{uploadDate}</span>
+                              <span className="shrink-0 tabular-nums font-medium">{fileSize}</span>
                             </div>
                           </div>
                         </div>
                       ) : (
                         /* GRID VIEW (Row list layout) */
-                        <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-light)]/20 bg-[var(--bg-card)]/40 p-3.5 transition-colors hover:border-[var(--border-light)]/60 w-full">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex w-8 shrink-0 items-center justify-center">
+                        <div className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)]/85 p-3 backdrop-blur-md transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
                               <LazyImage
                                 src={getFileIcon(fileName)}
-                                width={32}
-                                height={32}
-                                className="h-8 w-8 object-contain"
+                                width={22}
+                                height={22}
+                                className="h-5 w-5 object-contain"
                                 alt=""
                               />
                             </div>
@@ -297,26 +299,26 @@ const Files = () => {
                             <div className="min-w-0">
                               <p
                                 title={fileName}
-                                className="truncate text-xs font-medium text-[var(--text-main)]"
+                                className="truncate text-[13.5px] font-medium text-[var(--text-primary)]"
                               >
                                 {fileName}
                               </p>
 
-                              <div className="mt-1 flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
-                                {fileSize && <span>{fileSize}</span>}
-                                <span>•</span>
+                              <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                                {fileSize && <span className="tabular-nums">{fileSize}</span>}
+                                <span className="h-1 w-1 rounded-full bg-[var(--text-muted)]/45" />
                                 <span>{uploadDate}</span>
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1 shrink-0">
+                          <div className="flex shrink-0 items-center gap-0.5">
                             <button
                               type="button"
                               onClick={() => handleDownloadFile(file)}
                               title="Download file"
                               aria-label={`Download ${fileName}`}
-                              className="p-1.5 rounded text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] hover:text-[var(--google-blue)] transition-colors"
+                              className="cursor-pointer rounded-full p-1.5 text-[var(--icon-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--chat-accent)]"
                             >
                               <Download size={14} />
                             </button>
@@ -325,7 +327,7 @@ const Files = () => {
                               onClick={() => handleOpenDeleteModal(file)}
                               title="Delete file"
                               aria-label={`Delete ${fileName}`}
-                              className="p-1.5 rounded text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] hover:text-[var(--google-red)] transition-colors"
+                              className="cursor-pointer rounded-full p-1.5 text-[var(--icon-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--google-red)]"
                             >
                               <Trash2 size={14} />
                             </button>

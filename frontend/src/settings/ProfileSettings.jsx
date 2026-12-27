@@ -314,7 +314,7 @@ const ProfileSettings = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full sm:w-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-xs bg-green-600 px-4 py-2.5 sm:py-2 text-xs font-semibold text-white transition-all hover:bg-green-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--main)] shadow-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
                   {saving ? (
                     <LoaderCircle size={15} className="animate-spin" />
@@ -367,7 +367,7 @@ const ProfileSettings = () => {
                       value={email}
                       readOnly
                       disabled
-                      className="w-full sm:w-2/3 cursor-not-allowed rounded-xs border border-[var(--border-light)]/20 bg-[var(--bg-input,rgba(255,255,255,0.04))] px-3 py-2.5 text-xs text-[var(--text-main)]/70 opacity-80 outline-none"
+                      className="w-full cursor-not-allowed rounded-lg border border-[var(--border-light)] bg-[var(--bg-main)] px-3.5 py-2.5 text-xs text-[var(--text-muted)] opacity-75 outline-none sm:w-2/3"
                     />
                   </div>
 
@@ -390,7 +390,7 @@ const ProfileSettings = () => {
                       maxLength={80}
                       placeholder="Enter your name"
                       autoComplete="name"
-                      className="w-full sm:w-2/3 rounded-xs border border-[var(--border-light)]/20 bg-[var(--bg-input,rgba(255,255,255,0.04))] px-3 py-2.5 text-xs transition-colors focus:border-green-500/50 focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--border-light)] bg-[var(--bg-main)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)] sm:w-2/3"
                     />
                   </div>
 
@@ -404,7 +404,7 @@ const ProfileSettings = () => {
                     </div>
 
                     <div className="w-full sm:w-2/3">
-                      <div className="flex items-center rounded-xs border border-[var(--border-light)]/20 bg-[var(--bg-input,rgba(255,255,255,0.04))] px-3 focus-within:border-green-500/50">
+                      <div className="flex items-center rounded-lg border border-[var(--border-light)] bg-[var(--bg-main)] px-3.5 transition-colors focus-within:border-[var(--border-strong)]">
                         <span className="text-sm text-[var(--text-main)]/70">
                           @
                         </span>

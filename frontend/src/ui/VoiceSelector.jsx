@@ -234,12 +234,15 @@ const VoiceSelector = ({ selectedVoiceId, setSelectedVoiceId }) => {
     : [];
 
   return (
-    <div className="border border-[var(--border-light)]/50 flex flex-col md:flex-row overflow-hidden rounded-3xl md:rounded-xl h-auto md:h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-auto md:sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
+    <div
+      style={{ boxShadow: "var(--shadow-popover)" }}
+      className="flex h-auto w-full flex-col overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-primary)] md:h-[min(37.5rem,calc(100dvh-1.75rem))] md:flex-row md:rounded-2xl md:sm:h-[min(37.5rem,calc(100dvh-3rem))]"
+    >
       {/* Left Sidebar: Voice List Navigation */}
-      <div className="w-full md:w-64 max-h-[65dvh] md:max-h-none border-b-0 md:border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none shrink-0 z-10 min-h-0">
-        <div className="px-4 pt-4 pb-2 border-b border-[var(--border-light)]/20">
-          <div className="text-[13px] uppercase tracking-wider text-[var(--text-main)]/80 font-semibold mb-0.5">
-            LENS's Voices 
+      <div className="z-10 flex max-h-[65dvh] min-h-0 w-full shrink-0 flex-col border-b-0 bg-[var(--bg-secondary)]/55 select-none md:max-h-none md:w-64 md:border-r md:border-[var(--border-subtle)]">
+        <div className="border-b border-[var(--border-subtle)] px-4 pt-3.5 pb-2.5">
+          <div className="font-heading text-[18px] font-light tracking-tight text-[var(--text-primary)]">
+            Lens Voices
           </div>
         </div>
 
@@ -273,16 +276,16 @@ const VoiceSelector = ({ selectedVoiceId, setSelectedVoiceId }) => {
                     <button
                       key={voice.id}
                       onClick={() => handleVoiceSelect(voice)}
-                      className={`w-full h-[100px] md:h-auto flex items-center justify-between px-3 py-2.5 rounded-lg md:rounded border md:border-0 transition-colors text-left relative cursor-pointer ${
+                      className={`relative flex h-[100px] w-full cursor-pointer items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-colors md:h-auto md:border-0 ${
                         isSelected
-                          ? "text-[var(--text-main)] font-semibold border-[var(--google-blue)]/50 bg-[var(--bg-card)]/60 md:bg-transparent md:border-0"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-main)] border-[var(--border-light)]/20 bg-[var(--bg-main)]/60 md:bg-transparent md:border-0"
+                          ? "border-[var(--border-strong)] bg-[var(--chat-accent-soft)] font-medium text-[var(--text-primary)] md:border-0 md:bg-transparent"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-main)]/60 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] md:border-0 md:bg-transparent"
                       }`}
                     >
                       {isSelected && (
                         <motion.div
                           layoutId="activeVoiceTab"
-                          className="hidden md:block absolute inset-0 bg-[var(--bg-card)]/50 rounded z-0"
+                          className="absolute inset-0 z-0 hidden rounded-xl bg-[var(--chat-accent-soft)] md:block"
                           transition={{
                             type: "spring",
                             stiffness: 400,
@@ -422,7 +425,7 @@ const VoiceSelector = ({ selectedVoiceId, setSelectedVoiceId }) => {
                 </span>
                 <button
                   onClick={() => speakDemo(selectedVoiceObj)}
-                  className="flex items-center gap-2 px-4 py-2 rounded bg-[var(--google-blue)] text-white text-xs font-medium hover:opacity-90 transition-opacity shadow-sm cursor-pointer"
+                  className="flex cursor-pointer items-center gap-2 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--main)] shadow-sm transition-all hover:opacity-90 active:scale-[0.98]"
                 >
                   {isSelectedActive && status === "loading" ? (
                     <>

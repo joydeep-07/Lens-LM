@@ -1,7 +1,3 @@
-/**
- * Shared input container matching Hero.jsx's card surface, border radius,
- * background, border, and hover/focus states without the animated glow border.
- */
 export default function GlowInputShell({
   as: Component = "div",
   children,
@@ -19,7 +15,7 @@ export default function GlowInputShell({
         className={`relative z-10 rounded-lg border bg-[var(--bg-input)] transition-colors duration-300 ${
           isHighlighted
             ? "border-[var(--border-strong,var(--border-light))]"
-            : "border-[var(--border-light)] group-focus-within:border-[var(--border-strong,var(--border-light))]"
+            : "border-[var(--border-light)]"
         } ${surfaceClassName}`}
         {...rest}
       >

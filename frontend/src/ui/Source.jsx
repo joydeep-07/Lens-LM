@@ -276,10 +276,10 @@ const Source = ({ chatId, onChatCreated, files, setFiles }) => {
           onClick={() => fileInputRef.current?.click()}
           disabled={isUploading}
           isHighlighted={isDragging || isUploading}
-          surfaceClassName="flex min-h-[112px] w-full cursor-pointer flex-col items-center justify-center gap-2 border-dashed px-4 py-3 text-center active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 md:min-h-[126px] md:gap-2.5 md:px-5"
+          surfaceClassName="flex min-h-[112px] w-full cursor-pointer flex-col items-center justify-center gap-2 border-dashed px-4 py-3 text-center disabled:cursor-not-allowed disabled:opacity-60 md:min-h-[126px] md:gap-2.5 md:px-5"
         >
           {/* Centered Upload Icon Button (Neutral) */}
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-light)] bg-[var(--bg-hover)] text-[var(--text-main)] transition-all duration-150 group-hover:scale-105 group-active:scale-95 md:h-9 md:w-9">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-main)] transition-all duration-150 md:h-9 md:w-9">
             {isUploading ? (
               <Loader2 size={16} className="animate-spin" />
             ) : (

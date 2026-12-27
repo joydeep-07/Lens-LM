@@ -10,7 +10,6 @@ import {
   VolumeX,
 } from "lucide-react";
 import SmoothBotReply from "../SmoothBotReply";
-import ThoughtLine from "../../ui/ThoughtLine";
 
 const BOTTOM_THRESHOLD_PX = 48;
 
@@ -339,68 +338,43 @@ export default function ChatThread({
             );
           })}
 
-          {/* Thinking Indicator (PaulHere bouncing dots + Lens LM ThoughtLine trace) */}
+          {/* Thinking Indicator (PaulHere bouncing dots) */}
           {isLoading && (
             <motion.div
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
-              className="flex items-start gap-3 py-1"
+              className="flex items-center gap-3 py-1"
             >
-              <div className="mt-0.5 shrink-0">
-                <img
-                  src="/logo.svg"
-                  alt=""
-                  aria-hidden="true"
-                  className="h-5 w-5 animate-pulse object-contain"
-                />
-              </div>
+              <img
+                src="/logo.svg"
+                alt=""
+                aria-hidden="true"
+                className="h-5 w-5 shrink-0 animate-pulse object-contain"
+              />
 
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-muted)]">
-                  <span>Thinking</span>
-                  <span className="inline-flex gap-1" aria-hidden="true">
-                    <span
-                      className="h-1.5 w-1.5 animate-bounce rounded-full"
-                      style={{ backgroundColor: "var(--google-blue)" }}
-                    />
-                    <span
-                      className="h-1.5 w-1.5 animate-bounce rounded-full"
-                      style={{
-                        backgroundColor: "var(--chat-accent)",
-                        animationDelay: "150ms",
-                      }}
-                    />
-                    <span
-                      className="h-1.5 w-1.5 animate-bounce rounded-full"
-                      style={{
-                        backgroundColor: "var(--google-red)",
-                        animationDelay: "300ms",
-                      }}
-                    />
-                  </span>
-                </div>
-
-                <ThoughtLine
-                  steps={[
-                    "Reading the question",
-                    "Searching your notes",
-                    "Drafting an answer",
-                  ]}
-                  label="Processing sources…"
-                  doneLabel="Thought for"
-                  glyph="dot"
-                  glyphColor="var(--chat-accent)"
-                  color="var(--text-muted)"
-                  fontSize={11}
-                  breathPeriod={1.6}
-                  breathDepth={0.5}
-                  settleDuration={350}
-                  settleBlur={2}
-                  collapsible
-                  collapseOnSettle
-                  showTimer
-                />
+              <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-muted)]">
+                <span>Thinking</span>
+                <span className="inline-flex gap-1" aria-hidden="true">
+                  <span
+                    className="h-1.5 w-1.5 animate-bounce rounded-full"
+                    style={{ backgroundColor: "var(--google-blue)" }}
+                  />
+                  <span
+                    className="h-1.5 w-1.5 animate-bounce rounded-full"
+                    style={{
+                      backgroundColor: "var(--chat-accent)",
+                      animationDelay: "150ms",
+                    }}
+                  />
+                  <span
+                    className="h-1.5 w-1.5 animate-bounce rounded-full"
+                    style={{
+                      backgroundColor: "var(--google-red)",
+                      animationDelay: "300ms",
+                    }}
+                  />
+                </span>
               </div>
             </motion.div>
           )}

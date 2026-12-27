@@ -93,7 +93,8 @@ export default function Wifi() {
       >
         <div
           aria-labelledby="wifi-modal-title"
-          className="relative flex w-full flex-col items-center rounded-sm border border-[var(--border-light)]/40 bg-[var(--bg-main)] px-5 py-6 shadow-md max-h-[calc(100dvh-2rem)] overflow-y-auto"
+          style={{ boxShadow: "var(--shadow-popover)" }}
+          className="relative flex w-full max-h-[calc(100dvh-2rem)] flex-col items-center overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-popover)] px-5 py-6 backdrop-blur-xl"
         >
           {/* Status icon */}
           <div
@@ -117,7 +118,7 @@ export default function Wifi() {
           {/* Status title */}
           <h2
             id="wifi-modal-title"
-            className="mt-4 text-center text-md font-semibold tracking-wide text-[var(--text-main)]"
+            className="font-heading mt-4 text-center text-lg font-light tracking-tight text-[var(--text-primary)]"
           >
             {isOffline
               ? "You are offline"
@@ -160,7 +161,7 @@ export default function Wifi() {
             <button
               type="button"
               onClick={handleClose}
-              className="h-9 rounded-sm bg-[var(--text-main)] px-5 text-sm font-medium text-[var(--bg-main)] transition-opacity hover:opacity-80"
+              className="h-9 cursor-pointer rounded-full bg-[var(--accent-primary)] px-5 text-xs font-medium text-[var(--main)] transition-all hover:opacity-90 active:scale-[0.98]"
             >
               Got it
             </button>

@@ -75,24 +75,27 @@ const Settings = () => {
   const tabLabel = activeTabItem?.label || activeTab;
 
   return (
-    <div className="border border-[var(--border-light)]/50 flex flex-col md:flex-row overflow-hidden rounded-xl h-[min(37.5rem,calc(100dvh-1.75rem))] sm:h-[min(37.5rem,calc(100dvh-3rem))] w-full bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl">
+    <div
+      style={{ boxShadow: "var(--shadow-popover)" }}
+      className="flex h-[min(37.5rem,calc(100dvh-1.75rem))] w-full flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-primary)] sm:h-[min(37.5rem,calc(100dvh-3rem))] md:flex-row"
+    >
       {/* Sidebar Navigation */}
-      <div className="w-full md:w-64 shrink-0 max-h-[38%] md:max-h-none border-b md:border-b-0 md:border-r border-[var(--border-light)]/30 flex flex-col bg-[var(--bg-secondary)]/50 select-none min-h-0">
-        <div className="px-4 pt-4 pb-2 text-sm uppercase tracking-wider text-[var(--text-main)]/80 font-medium">
-          {activeTab === "general" ? <>Settings</> : <> {activeTab} </>}
+      <div className="flex max-h-[38%] min-h-0 w-full shrink-0 flex-col border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 select-none md:max-h-none md:w-64 md:border-r md:border-b-0">
+        <div className="font-heading px-4 pt-3.5 pb-2.5 text-[18px] font-light capitalize tracking-tight text-[var(--text-primary)]">
+          {activeTab === "general" ? <>Settings</> : <>{tabLabel}</>}
         </div>
 
         {/* Scrollable Nav Links */}
-        <div className="flex-1 overflow-y-auto px-2 py-2 space-y-6 text-xs font-medium">
+        <div className="flex-1 overflow-y-auto px-2.5 py-2 space-y-5 text-xs font-medium">
           {/* Settings Section */}
           <div className="space-y-0.5">
-            <div className=" pb-3">
-              <div className="flex items-center gap-2 bg-[var(--bg-card)] px-2 py-2 rounded-xs text-xs text-[var(--text-secondary)] border border-[var(--border-light)]/20">
-                <Search size={14} className="opacity-50 shrink-0" />
+            <div className="pb-2.5">
+              <div className="flex items-center gap-2 rounded-lg border border-[var(--border-light)] bg-[var(--bg-main)] px-3 py-2 text-xs text-[var(--text-secondary)] transition-colors focus-within:border-[var(--border-strong)]">
+                <Search size={14} className="shrink-0 text-[var(--icon-muted)]" />
                 <input
                   type="text"
                   placeholder="Search settings..."
-                  className="bg-transparent border-none outline-none w-full text-[var(--text-main)] placeholder:text-[var(--text-secondary)]/50 text-xs"
+                  className="w-full border-none bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
                 />
               </div>
             </div>
@@ -104,16 +107,16 @@ const Settings = () => {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xs transition-colors text-left relative ${
+                  className={`relative flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-colors ${
                     isActive
-                      ? "text-[var(--text-main)] font-semibold"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--bg-hover,rgba(255,255,255,0.04))]"
+                      ? "font-medium text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="activeSidebarTab"
-                      className="absolute inset-0 bg-[var(--bg-card)]/50 rounded-xs z-0"
+                      className="absolute inset-0 z-0 rounded-xl bg-[var(--chat-accent-soft)]"
                       transition={{
                         type: "spring",
                         stiffness: 400,
@@ -143,16 +146,16 @@ const Settings = () => {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xs transition-colors text-left relative ${
+                  className={`relative flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-colors ${
                     isActive
-                      ? "text-[var(--text-main)] font-semibold"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--bg-hover,rgba(255,255,255,0.04))]"
+                      ? "font-medium text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="activeSidebarTab"
-                      className="absolute inset-0 bg-[var(--bg-card)]/50 rounded-xs z-0"
+                      className="absolute inset-0 z-0 rounded-xl bg-[var(--chat-accent-soft)]"
                       transition={{
                         type: "spring",
                         stiffness: 400,
@@ -182,16 +185,16 @@ const Settings = () => {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xs transition-colors text-left relative ${
+                  className={`relative flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-colors ${
                     isActive
-                      ? "text-[var(--text-main)] font-semibold"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--bg-hover,rgba(255,255,255,0.04))]"
+                      ? "font-medium text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="activeSidebarTab"
-                      className="absolute inset-0 bg-[var(--bg-card)]/50 rounded-xs z-0"
+                      className="absolute inset-0 z-0 rounded-xl bg-[var(--chat-accent-soft)]"
                       transition={{
                         type: "spring",
                         stiffness: 400,
@@ -216,16 +219,16 @@ const Settings = () => {
             </div>
             <button
               onClick={() => setActiveTab("api-keys")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-xs transition-colors text-left relative ${
+              className={`relative flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left transition-colors ${
                 activeTab === "api-keys"
-                  ? "text-[var(--text-main)] font-semibold"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--bg-hover,rgba(255,255,255,0.04))]"
+                  ? "font-medium text-[var(--text-primary)]"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               }`}
             >
               {activeTab === "api-keys" && (
                 <motion.div
                   layoutId="activeSidebarTab"
-                  className="absolute inset-0 bg-[var(--bg-card)]/50 rounded-xs z-0"
+                  className="absolute inset-0 z-0 rounded-xl bg-[var(--chat-accent-soft)]"
                   transition={{ type: "spring", stiffness: 400, damping: 35 }}
                 />
               )}

@@ -82,7 +82,8 @@ const StatusBadge = () => {
       >
         <div
           aria-labelledby="status-modal-title"
-          className="relative flex w-full flex-col items-center rounded-sm border border-[var(--border-light)]/40 bg-[var(--bg-main)] px-4 sm:px-5 py-5 sm:py-6 shadow-md max-h-[calc(100dvh-2rem)] overflow-y-auto"
+          style={{ boxShadow: "var(--shadow-popover)" }}
+          className="relative flex w-full max-h-[calc(100dvh-2rem)] flex-col items-center overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-popover)] px-5 py-6 backdrop-blur-xl"
         >
           {/* Status icon */}
           <div
@@ -149,7 +150,7 @@ const StatusBadge = () => {
             <button
               type="button"
               onClick={handleClose}
-              className="h-9 rounded-sm bg-[var(--text-main)] px-4 sm:px-5 text-xs sm:text-sm font-medium text-[var(--bg-main)] transition-opacity hover:opacity-80 cursor-pointer shrink-0"
+              className="h-9 shrink-0 cursor-pointer rounded-full bg-[var(--accent-primary)] px-5 text-xs font-medium text-[var(--main)] transition-all hover:opacity-90 active:scale-[0.98]"
             >
               Got it
             </button>

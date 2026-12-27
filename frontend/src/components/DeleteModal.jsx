@@ -1,4 +1,3 @@
-import React from "react";
 import { Trash2 } from "lucide-react";
 import PopupModal from "./PopupModal";
 
@@ -19,26 +18,28 @@ export default function DeleteModal({ isOpen, onCancel, onConfirm }) {
         }
       }}
     >
-      <div className="flex flex-col items-center bg-[var(--bg-main)] shadow-md rounded-sm py-6 px-5 w-full border border-[var(--border-light)]/40 max-h-[calc(100dvh-2rem)] overflow-y-auto">
-        <div className="flex items-center justify-center p-4 bg-[var(--bg-secondary)]/50 border border-[var(--border-light)]/40 rounded-full">
-          <Trash2 className="text-red-500" size={21} />
+      <div
+        style={{ boxShadow: "var(--shadow-popover)" }}
+        className="flex w-full max-h-[calc(100dvh-2rem)] flex-col items-center overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-popover)] px-5 py-6 backdrop-blur-xl"
+      >
+        <div className="flex items-center justify-center rounded-full border border-[var(--google-red)]/20 bg-[var(--google-red)]/10 p-3.5">
+          <Trash2 className="text-[var(--google-red)]" size={20} strokeWidth={1.9} />
         </div>
 
-        <h2 className="text-[var(--text-main)] font-semibold tracking-wide mt-4 text-md">
-          Do you want to delete ?
+        <h2 className="font-heading mt-4 text-center text-lg font-light tracking-tight text-[var(--text-primary)]">
+          Delete this item?
         </h2>
 
-        <p className="text-xs text-[var(--text-secondary)]/70 mt-2 text-center">
-          Are you sure you want to delete this item?
-          <br />
-          This action cannot be undone.
+        <p className="mt-2 max-w-xs text-center text-xs leading-relaxed text-[var(--text-muted)]">
+          Are you sure you want to delete this item? This action cannot be
+          undone.
         </p>
 
-        <div className="flex items-center justify-center gap-4 mt-5 w-full">
+        <div className="mt-6 flex w-full items-center justify-center gap-2.5">
           <button
             type="button"
             onClick={handleClose}
-            className="w-full cursor-pointer md:w-36 h-10 rounded-sm border border-[var(--border-light)] bg-[var(--text-main)] text-[var(--bg-main)] font-medium text-sm"
+            className="h-10 w-full cursor-pointer rounded-full border border-[var(--border-subtle)] bg-[var(--bg-main)] text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] active:scale-[0.98] md:w-36"
           >
             Cancel
           </button>
@@ -49,7 +50,7 @@ export default function DeleteModal({ isOpen, onCancel, onConfirm }) {
               onConfirm?.();
               handleClose();
             }}
-            className="w-full cursor-pointer md:w-36 h-10 rounded-sm text-white bg-red-500 font-medium text-sm hover:bg-red-600 transition-colors duration-200"
+            className="h-10 w-full cursor-pointer rounded-full bg-[var(--google-red)] text-xs font-medium text-white shadow-sm transition-opacity hover:opacity-90 active:scale-[0.98] md:w-36"
           >
             Delete
           </button>

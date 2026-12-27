@@ -178,10 +178,11 @@ const ChatBot = () => {
 
   const isDragging = useRef(false);
 
-  const handleMouseDown = () => {
+  const handleDividerPointerDown = (e) => {
     isDragging.current = true;
     document.body.style.cursor = "col-resize";
     document.body.style.userSelect = "none";
+    e.currentTarget?.setPointerCapture?.(e.pointerId);
   };
 
   const handleCopy = async (text, index) => {
@@ -197,16 +198,18 @@ const ChatBot = () => {
     }
   };
 
-  const handleMouseMove = useCallback((e) => {
+  const handlePointerMove = useCallback((e) => {
     if (!isDragging.current) return;
-    const newWidth = (e.clientX / window.innerWidth) * 100;
+    const clientX = e.clientX ?? e.touches?.[0]?.clientX;
+    if (typeof clientX !== "number") return;
+    const newWidth = (clientX / window.innerWidth) * 100;
 
     if (newWidth >= 40 && newWidth <= 75) {
       setLeftWidth(newWidth);
     }
   }, []);
 
-  const handleMouseUp = useCallback(() => {
+  const handlePointerUp = useCallback(() => {
     if (isDragging.current) {
       isDragging.current = false;
       document.body.style.cursor = "default";
@@ -220,13 +223,15 @@ const ChatBot = () => {
   }, []);
 
   useEffect(() => {
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
     };
-  }, [handleMouseMove, handleMouseUp]);
+  }, [handlePointerMove, handlePointerUp]);
 
   // Send message handler (returns reply payload for hands-free voice playback)
   const handleSend = async (textToSend = message, options = {}) => {
@@ -629,8 +634,8 @@ const ChatBot = () => {
 
       {/* Desktop Draggable Divider with 4px gap between LHS and RHS */}
       <div
-        onMouseDown={handleMouseDown}
-        className="group relative z-20 hidden w-[6px] md:border md:border-[var(--border-subtle)]/50 shrink-0 cursor-col-resize items-center justify-center bg-transparent md:flex"
+        onPointerDown={handleDividerPointerDown}
+        className="group relative z-20 hidden w-[6px] touch-none md:border md:border-[var(--border-subtle)]/50 shrink-0 cursor-col-resize items-center justify-center bg-transparent md:flex"
         title="Drag to resize panels"
       >
         <div className="h-8 w-0.5 rounded-full bg-[var(--border-strong)]/40 transition-colors group-hover:bg-[var(--chat-accent)]" />

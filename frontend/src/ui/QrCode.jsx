@@ -62,9 +62,9 @@ const QrCode = () => {
         onOpenChange={setIsOpen}
       >
         <div
-          className="relative mx-auto flex w-full min-h-[min(37.5rem,calc(100dvh-2rem))] sm:min-h-[min(37.5rem,calc(100dvh-3rem))] max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] flex-col items-center overflow-y-auto rounded-xl border border-[var(--border-light)] px-5 sm:px-8 pb-6 text-[var(--text-main)] shadow-2xl transition-colors duration-500"
           style={{
-            backgroundColor: "var(--bg-card)",
+            boxShadow: "var(--shadow-popover)",
+            backgroundColor: "var(--bg-popover)",
             backgroundImage: `
               radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--google-red) 10%, transparent) 0%, transparent 50%),
               radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--google-green) 10%, transparent) 0%, transparent 50%),
@@ -73,6 +73,7 @@ const QrCode = () => {
               linear-gradient(145deg, var(--bg-card) 0%, var(--bg-secondary) 100%)
             `,
           }}
+          className="relative mx-auto flex max-h-[calc(100dvh-2rem)] min-h-[min(37.5rem,calc(100dvh-2rem))] w-full flex-col items-center overflow-y-auto rounded-2xl border border-[var(--border-subtle)] px-5 pb-6 text-[var(--text-primary)] backdrop-blur-xl transition-colors duration-500 sm:max-h-[calc(100dvh-3rem)] sm:min-h-[min(37.5rem,calc(100dvh-3rem))] sm:px-8"
         >
           {/* Heading */}
           <div className="mt-8 sm:mt-10 w-full max-w-lg text-center">

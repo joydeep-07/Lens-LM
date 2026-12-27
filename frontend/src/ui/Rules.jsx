@@ -411,15 +411,18 @@ const Rules = () => {
   const charCount = content.length;
 
   return (
-    <div className="flex h-[min(37.5rem,calc(100dvh-1.75rem))] w-full flex-col overflow-hidden rounded-t-3xl md:rounded-xl border border-[var(--border-light)]/50 bg-[var(--bg-main)] text-[var(--text-main)] shadow-2xl sm:h-[min(37.5rem,calc(100dvh-3rem))]">
-      {/* VS Code Title Bar (compact 32px height) */}
-      <div className="flex h-8 shrink-0 items-center justify-between border-b border-[var(--border-light)]/40 bg-[var(--bg-secondary)]/70 px-3">
+    <div
+      style={{ boxShadow: "var(--shadow-popover)" }}
+      className="flex h-[min(37.5rem,calc(100dvh-1.75rem))] w-full flex-col overflow-hidden rounded-t-3xl border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-primary)] sm:h-[min(37.5rem,calc(100dvh-3rem))] md:rounded-2xl"
+    >
+      {/* Title Bar */}
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 px-3.5">
         <div className="flex items-center gap-2">
-          <CircleCheckBig size={14} className="text-[var(--text-secondary)]" />
-          <span className="text-[11px] font-medium tracking-wide text-[var(--text-main)]">
+          <CircleCheckBig size={14} className="text-[var(--chat-accent)]" />
+          <span className="font-heading text-[16px] font-light tracking-tight text-[var(--text-primary)]">
             Rules Editor
           </span>
-          <span className="rounded border border-[var(--border-light)]/30 bg-[var(--bg-main)]/70 px-1.5 py-[1px] font-mono text-[10px] leading-tight text-[var(--text-secondary)]">
+          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-main)] px-2 py-0.5 text-[10px] font-medium leading-tight text-[var(--text-muted)]">
             {savedStatus}
           </span>
         </div>
@@ -656,7 +659,7 @@ const Rules = () => {
       </div>
 
       {/* VS Code Bottom Status Bar (slim 22px height) */}
-      <div className="flex h-[22px] shrink-0 items-center justify-between border-t border-[var(--border-light)]/40 bg-[var(--bg-secondary)]/70 px-2.5 font-mono text-[11px] leading-none text-[var(--text-secondary)]">
+      <div className="flex h-[24px] shrink-0 items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 px-3 font-mono text-[11px] leading-none text-[var(--text-muted)]">
         <div className="flex items-center gap-2">
           <span className="px-1 py-0.5 text-[var(--text-main)]/85">
             Ln {cursor.line}, Col {cursor.col}

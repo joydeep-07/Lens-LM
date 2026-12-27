@@ -136,7 +136,7 @@ const MobileProfile = () => {
             {/* Profile Card Summary Header */}
             <div
               onClick={() => setActiveView("public-profile")}
-              className="flex items-center gap-3.5 rounded-sm border border-[var(--border-light)]/20 bg-[var(--bg-input,rgba(255,255,255,0.02))] p-4 active:scale-[0.99] transition-all cursor-pointer shadow-sm"
+              className="flex cursor-pointer items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)]/85 p-4 backdrop-blur-md transition-all hover:border-[var(--border-strong)] active:scale-[0.99]"
             >
               <div className="relative shrink-0">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-light)]/40 text-[var(--text-main)]/50 bg-[var(--bg-main)]">
@@ -170,20 +170,20 @@ const MobileProfile = () => {
                       {group.heading}
                     </h3>
                   )}
-                  <div className="overflow-hidden rounded-sm border border-[var(--border-light)]/20 bg-[var(--bg-input,rgba(255,255,255,0.01))] divide-y divide-[var(--border-light)]/10">
+                  <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)]/85 backdrop-blur-md">
                     {group.items.map((item) => {
                       const Icon = item.icon;
                       return (
                         <button
                           key={item.id}
                           onClick={() => setActiveView(item.id)}
-                          className="flex w-full items-center justify-between p-3.5 text-left text-xs transition-colors hover:bg-[var(--border-light)]/5 active:bg-[var(--border-light)]/10"
+                          className="flex w-full cursor-pointer items-center justify-between p-3.5 text-left text-xs transition-colors hover:bg-[var(--bg-hover)] active:bg-[var(--chat-accent-soft)]"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--border-light)]/10 text-[var(--text-main)]/80">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                               <Icon size={15} />
                             </div>
-                            <span className="font-medium">{item.label}</span>
+                            <span className="font-medium text-[var(--text-primary)]">{item.label}</span>
                           </div>
                           <ChevronRight
                             size={15}
