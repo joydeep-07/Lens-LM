@@ -1,37 +1,26 @@
 // src/ui/ChatBot.jsx
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import {
-  CircleFadingPlus,
-  Copy,
-  Check,
-  RotateCw,
-  Volume2,
-  VolumeX,
-  Loader2,
-  Menu,
-  X,
-  Logs,
-  User,
-} from "lucide-react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Logs, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, easeInOut } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
-import RenderText from "../components/RenderText";
-import SmoothBotReply from "../components/SmoothBotReply";
 import { getInitialVoiceId } from "../constants/voices";
 import { playVoiceAudio, stopActiveAudio } from "../utils/audioPlayer";
+import { useVoiceConversation } from "../hooks/useVoiceConversation";
 
 import Source from "./Source";
 import EmptyChat from "./EmptyChat";
 import SidePanel from "./SidePanel";
 import ChatInput from "./ChatInput";
-import NewChatButton from "./NewChatButton";
-import Wifi from "./Wifi";
-import ThoughtLine from "./ThoughtLine";
-import StatusBadge from "./StatusBadge";
 import Navbar from "../layouts/Navbar";
+import ChatThread from "../components/chat/ChatThread";
+import StarterPrompts from "../components/chat/StarterPrompts";
+import LevelTogglePills from "../components/chat/LevelTogglePills";
+
+const MODELS = ["Lens Mini", "Lens Pro", "Lens Ultra"];
+const LEVELS = ["High", "Medium", "Low"];
 
 const ChatBot = () => {
   const location = useLocation();
@@ -40,9 +29,14 @@ const ChatBot = () => {
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [currentChatId, setCurrentChatId] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const currentChatIdRef = useRef(null);
+  const [copiedIndex, setCopiedIndex] = useState(null);
   const [selectedVoiceId, setSelectedVoiceId] = useState(getInitialVoiceId);
   const [typingMessageId, setTypingMessageId] = useState(null);
+
+  useEffect(() => {
+    currentChatIdRef.current = currentChatId;
+  }, [currentChatId]);
 
   // Shared files state between ChatBot and Source panel
   const [files, setFiles] = useState([]);
@@ -50,6 +44,11 @@ const ChatBot = () => {
   // ElevenLabs audio playback state
   const [speakingIndex, setSpeakingIndex] = useState(null);
   const [audioLoadingIndex, setAudioLoadingIndex] = useState(null);
+
+  // Browser Web Speech API voice input state
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef(null);
+  const silenceTimerRef = useRef(null);
 
   // Model & Level state selectors
   const [selectedModel, setSelectedModel] = useState("Lens Mini");
@@ -78,34 +77,86 @@ const ChatBot = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMobileSidePanelOpen, isMobileSourceOpen]);
 
-  const models = ["Lens Mini", "Lens Pro", "Lens Ultra"];
-  const levels = ["High", "Medium", "Low"];
+  // Clean up speech recognition & audio on unmount
+  useEffect(() => {
+    return () => {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      recognitionRef.current?.stop();
+      stopActiveAudio();
+    };
+  }, []);
 
-  const messagesEndRef = useRef(null);
-  const messagesEndMobileRef = useRef(null);
-  const desktopScrollRef = useRef(null);
-  const mobileScrollRef = useRef(null);
+  const resetSilenceTimer = useCallback(() => {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+    }
+    silenceTimerRef.current = setTimeout(() => {
+      recognitionRef.current?.stop();
+    }, 3500);
+  }, []);
+
+  const handleToggleVoice = useCallback(() => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      toast.info("Voice input is not supported in this browser.");
+      return;
+    }
+
+    if (isListening) {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    // Stop active TTS playback while listening
+    stopActiveAudio();
+    setSpeakingIndex(null);
+    setAudioLoadingIndex(null);
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+
+    const baseText = message.trim();
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      resetSilenceTimer();
+    };
+
+    recognition.onresult = (event) => {
+      let transcript = "";
+      for (let i = 0; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      const nextValue = baseText
+        ? `${baseText} ${transcript}`.trim()
+        : transcript;
+      setMessage(nextValue);
+      resetSilenceTimer();
+    };
+
+    recognition.onerror = () => {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      setIsListening(false);
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+  }, [isListening, message, resetSilenceTimer]);
 
   const handleTypingComplete = useCallback((id) => {
     setTypingMessageId((curr) => (curr === id ? null : curr));
   }, []);
-
-  const handleTypingProgress = useCallback(() => {
-    [desktopScrollRef.current, mobileScrollRef.current].forEach((el) => {
-      if (!el || el.offsetParent === null) return;
-      const distanceFromBottom =
-        el.scrollHeight - el.scrollTop - el.clientHeight;
-      if (distanceFromBottom < 140) {
-        el.scrollTop = el.scrollHeight;
-      }
-    });
-  }, []);
-
-  // Auto-scroll to bottom smoothly when messages update or loading state changes
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    messagesEndMobileRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading]);
 
   // Track completed questions based on user message count (capped at 10)
   const completedQuestions = Math.min(
@@ -127,14 +178,14 @@ const ChatBot = () => {
     document.body.style.userSelect = "none";
   };
 
-  const handleCopy = async (text) => {
+  const handleCopy = async (text, index) => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
+      setCopiedIndex(index);
 
       setTimeout(() => {
-        setCopied(false);
-      }, 2000);
+        setCopiedIndex((curr) => (curr === index ? null : curr));
+      }, 1800);
     } catch (error) {
       console.error("Failed to copy:", error);
     }
@@ -171,26 +222,38 @@ const ChatBot = () => {
     };
   }, [handleMouseMove, handleMouseUp]);
 
-  // Send message handler
-  const handleSend = async (textToSend = message) => {
+  // Send message handler (returns reply payload for hands-free voice playback)
+  const handleSend = async (textToSend = message, options = {}) => {
     const text = typeof textToSend === "string" ? textToSend : message;
-    if (!text.trim() || isLoading) return;
+    if (!text.trim() || isLoading) return null;
 
-    const userMessage = { sender: "user", text: text, role: "user" };
+    if (isListening) {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      recognitionRef.current?.stop();
+      setIsListening(false);
+    }
+
+    const userMessage = {
+      id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      sender: "user",
+      text: text,
+      role: "user",
+    };
 
     setTypingMessageId(null);
     setMessages((prev) => [...prev, userMessage]);
-    if (text === message) setMessage("");
+    if (options.clearInput || text === message) setMessage("");
     setIsLoading(true);
 
     try {
-      let chatId = currentChatId;
+      let chatId = currentChatIdRef.current;
 
       if (!chatId) {
         const createRes = await api.post(endpoints.createChat, {
           title: text.slice(0, 30),
         });
         chatId = createRes.data.chat.id;
+        currentChatIdRef.current = chatId;
         setCurrentChatId(chatId);
       }
 
@@ -200,32 +263,57 @@ const ChatBot = () => {
       });
 
       const replyId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const replyText = response.data.message;
       const botReply = {
         id: replyId,
         sender: "bot",
-        text: response.data.message,
+        text: replyText,
         role: "assistant",
         startedAt: performance.now(),
       };
       setTypingMessageId(replyId);
       setMessages((prev) => [...prev, botReply]);
+      return { text: replyText, isError: false };
     } catch (error) {
       console.error("Failed to send message:", error);
       const replyId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const fallbackText =
+        "We're unable to connect to the backend server or process your request right now. Please try again.";
       setTypingMessageId(replyId);
       setMessages((prev) => [
         ...prev,
         {
           id: replyId,
           sender: "bot",
-          text: "We're unable to connect to the backend server or process your request right now. Please try again.",
+          text: fallbackText,
+          isError: true,
           startedAt: performance.now(),
         },
       ]);
+      return { text: fallbackText, isError: true };
     } finally {
       setIsLoading(false);
     }
   };
+
+  // Continuous hands-free two-way voice conversation
+  const {
+    voiceState,
+    isVoiceConversationActive,
+    stopConversation: stopVoiceConversation,
+    toggleConversation: toggleVoiceConversation,
+  } = useVoiceConversation({
+    onTranscriptChange: (transcript) => setMessage(transcript),
+    onSendMessage: (spokenText) => handleSend(spokenText, { clearInput: true }),
+    onBeforeStart: () => {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      stopActiveAudio();
+      setSpeakingIndex(null);
+      setAudioLoadingIndex(null);
+    },
+  });
 
   // Regenerate last bot response
   const handleRegenerate = async () => {
@@ -242,12 +330,6 @@ const ChatBot = () => {
     setMessages((prev) => prev.slice(0, actualIndex));
     await handleSend(lastUserText);
   };
-
-  useEffect(() => {
-    return () => {
-      stopActiveAudio();
-    };
-  }, []);
 
   // ElevenLabs Text-to-Speech reader
   const handleListen = async (text, index) => {
@@ -285,24 +367,32 @@ const ChatBot = () => {
   };
 
   const handleNewChat = () => {
+    stopVoiceConversation();
+    if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+    recognitionRef.current?.stop();
+    setIsListening(false);
     stopActiveAudio();
     setSpeakingIndex(null);
     setAudioLoadingIndex(null);
     setTypingMessageId(null);
+    currentChatIdRef.current = null;
     setCurrentChatId(null);
     setMessages([]);
     setMessage("");
     setFiles([]);
+    setIsMobileSidePanelOpen(false);
   };
 
   // Fetch messages and files when choosing an existing chat from the Chat History
   const handleResumeChat = useCallback(async (chatId) => {
     if (!chatId) return;
 
+    stopVoiceConversation();
     stopActiveAudio();
     setSpeakingIndex(null);
     setAudioLoadingIndex(null);
     setTypingMessageId(null);
+    currentChatIdRef.current = chatId;
     setCurrentChatId(chatId);
     window.dispatchEvent(new CustomEvent("close-popup-modal"));
     setIsMobileSidePanelOpen(false);
@@ -314,7 +404,8 @@ const ChatBot = () => {
       const chat = response.data.chat;
       if (chat) {
         const formattedMessages = Array.isArray(chat.messages)
-          ? chat.messages.map((msg) => ({
+          ? chat.messages.map((msg, idx) => ({
+              id: msg._id || msg.id || `${chatId}-${idx}`,
               sender: msg.role === "user" ? "user" : "bot",
               text: msg.content,
               role: msg.role,
@@ -331,7 +422,7 @@ const ChatBot = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [stopVoiceConversation]);
 
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
@@ -379,344 +470,114 @@ const ChatBot = () => {
     handleResumeChat,
   ]);
 
+  const isEmpty = messages.length === 0;
+
   return (
-    <div className="flex md:h-screen h-dvh overflow-hidden bg-[var(--main)] text-[var(--text-main)]">
-      {/* ==================== DESKTOP LAYOUT (UNTOUCHED) ==================== */}
-      <div className="hidden md:flex w-full h-full overflow-hidden">
+    <div className="lens-chat-surface relative flex h-[100dvh] w-full overflow-hidden bg-[var(--bg-main)] text-[var(--text-primary)] antialiased selection:bg-[var(--chat-accent-soft)] selection:text-[var(--text-primary)]">
+      {/* Single Seamless Theme-Aware Ambient Bottom Glow across LHS & RHS */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-500 ${
+          isEmpty ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        {/* Primary broad radial wash spanning the full viewport bottom */}
         <div
-          style={{ width: `${leftWidth}%` }}
-          className="flex flex-col justify-between bg-[var(--bg-main)] rounded-xl border-r border-[var(--border-light)]/50 gap-2 p-2 shrink-0"
-        >
-          {/* Navbar */}
-          <Navbar variant="chat" />
-
-          <div className="flex h-full gap-2 w-full overflow-hidden">
-            <SidePanel
-              onNewChat={handleNewChat}
-              selectedVoiceId={selectedVoiceId}
-              setSelectedVoiceId={setSelectedVoiceId}
-              onResumeChat={handleResumeChat}
-              onSelectChat={handleResumeChat}
-              selectedChatId={currentChatId}
-            />
-
-            <div className="relative flex flex-1 flex-col h-full overflow-hidden">
-              <div
-                ref={desktopScrollRef}
-                className="flex-1 overflow-y-auto pb-4 px-0 z-10 space-y-4"
-              >
-                {messages.length === 0 ? (
-                  <EmptyChat />
-                ) : (
-                  <div className="flex flex-col gap-4 py-2">
-                    <AnimatePresence>
-                      {messages.map((msg, index) => {
-                        const isTypingReply =
-                          msg.sender === "bot" &&
-                          Boolean(msg.id) &&
-                          msg.id === typingMessageId;
-                        return (
-                          <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, ease: "easeOut" }}
-                            className={`flex flex-col ${
-                              msg.sender === "user"
-                                ? "items-end"
-                                : "items-start"
-                            }`}
-                          >
-                            <div
-                              className={`max-w-[85%] px-4 py-2 text-xs ${
-                                msg.sender === "user"
-                                  ? "bg-[var(--bg-secondary)] text-justify rounded-tl-xl rounded-tr-none rounded-bl-xl rounded-br-xl text-[var(--text-main)]/90 leading-relaxed border border-[var(--border-light)]"
-                                  : "text-[var(--text-main)] w-full text-[var(--text-main)]/90 leading-relaxed"
-                              }`}
-                            >
-                              {msg.sender === "bot" ? (
-                                <SmoothBotReply
-                                  text={msg.text}
-                                  isActive={isTypingReply}
-                                  startedAt={msg.startedAt}
-                                  onComplete={() =>
-                                    handleTypingComplete(msg.id)
-                                  }
-                                  onProgress={handleTypingProgress}
-                                />
-                              ) : (
-                                <RenderText text={msg.text} />
-                              )}
-
-                              {msg.sender === "bot" && (
-                                <motion.div
-                                  initial={false}
-                                  animate={{ opacity: isTypingReply ? 0 : 1 }}
-                                  transition={{
-                                    duration: 0.25,
-                                    ease: "easeOut",
-                                  }}
-                                  className={`mt-3 flex items-center gap-3 text-[var(--text-muted)] ${
-                                    isTypingReply ? "pointer-events-none" : ""
-                                  }`}
-                                >
-                                  <button
-                                    onClick={() => handleCopy(msg.text)}
-                                    className="transition-colors hover:text-[var(--text-main)]"
-                                    title={copied ? "Copied!" : "Copy"}
-                                  >
-                                    {copied ? (
-                                      <Check
-                                        size={15}
-                                        strokeWidth={1.8}
-                                        className="text-green-500"
-                                      />
-                                    ) : (
-                                      <Copy size={15} strokeWidth={1.8} />
-                                    )}
-                                  </button>
-                                  <button
-                                    onClick={handleRegenerate}
-                                    className="transition-colors hover:text-[var(--text-main)]"
-                                    title="Regenerate"
-                                  >
-                                    <RotateCw size={15} strokeWidth={1.8} />
-                                  </button>
-                                  <button
-                                    onClick={() =>
-                                      handleListen(msg.text, index)
-                                    }
-                                    className={`transition-colors hover:text-[var(--text-main)] ${
-                                      speakingIndex === index ||
-                                      audioLoadingIndex === index
-                                        ? "text-[var(--google-blue)]"
-                                        : ""
-                                    }`}
-                                    title={
-                                      audioLoadingIndex === index
-                                        ? "Generating audio..."
-                                        : speakingIndex === index
-                                          ? "Stop reading"
-                                          : "Listen"
-                                    }
-                                  >
-                                    {audioLoadingIndex === index ? (
-                                      <Loader2
-                                        size={15}
-                                        strokeWidth={1.8}
-                                        className="animate-spin"
-                                      />
-                                    ) : speakingIndex === index ? (
-                                      <VolumeX size={15} strokeWidth={1.8} />
-                                    ) : (
-                                      <Volume2 size={15} strokeWidth={1.8} />
-                                    )}
-                                  </button>
-                                </motion.div>
-                              )}
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </AnimatePresence>
-
-                    {isLoading && (
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="flex flex-col items-start"
-                      >
-                        <ThoughtLine
-                          steps={[
-                            "Reading the question",
-                            "Searching your notes",
-                            "Drafting an answer",
-                          ]}
-                          label="Thinking…"
-                          doneLabel="Thought for"
-                          fontSize={8}
-                          breathPeriod={1.6}
-                          breathDepth={0.5}
-                          settleDuration={350}
-                          settleBlur={2}
-                          collapsible
-                          collapseOnSettle
-                          showTimer
-                        />
-                      </motion.div>
-                    )}
-                    <div ref={messagesEndRef} />
-                  </div>
-                )}
-              </div>
-
-              <ChatInput
-                message={message}
-                setMessage={setMessage}
-                handleSend={() => handleSend(message)}
-                isLoading={isLoading}
-                selectedModel={selectedModel}
-                setSelectedModel={setSelectedModel}
-                selectedLevel={selectedLevel}
-                setSelectedLevel={setSelectedLevel}
-                isModelDropdownOpen={isModelDropdownOpen}
-                setIsModelDropdownOpen={setIsModelDropdownOpen}
-                isLevelDropdownOpen={isLevelDropdownOpen}
-                setIsLevelDropdownOpen={setIsLevelDropdownOpen}
-                models={models}
-                levels={levels}
-                completedQuestions={completedQuestions}
-                onOpenUpload={() => {
-                  document.getElementById("source-file-input")?.click();
-                }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Draggable Divider */}
+          className="absolute inset-x-0 bottom-0 h-[62%] transition-all duration-500"
+          style={{
+            background:
+              "radial-gradient(95% 88% at 54% 108%, var(--mesh-glow-primary) 0%, var(--mesh-glow-secondary) 40%, transparent 78%)",
+          }}
+        />
+        {/* Soft left-side atmospheric bloom */}
         <div
-          onMouseDown={handleMouseDown}
-          className="w-1.5 cursor-col-resize transition-colors bg-transparent flex items-center justify-center shrink-0"
-          title="Drag to resize panels"
-        >
-          <div className="h-8 w-0.5 rounded-full bg-[var(--border-light)]" />
-        </div>
-
-        {/* Right Panel */}
-        <div className="flex-1 h-full overflow-hidden">
-          <Source
-            chatId={currentChatId}
-            onChatCreated={(newId) => setCurrentChatId(newId)}
-            files={files}
-            setFiles={setFiles}
-          />
-        </div>
+          className="absolute -bottom-28 left-[-8%] h-[380px] w-[58%] rounded-full blur-3xl transition-all duration-500"
+          style={{
+            background:
+              "radial-gradient(circle, var(--mesh-glow-secondary) 0%, transparent 74%)",
+          }}
+        />
+        {/* Soft right-side focal bloom tying LHS and RHS together */}
+        <div
+          className="absolute -bottom-24 right-[-6%] h-[400px] w-[62%] rounded-full blur-3xl transition-all duration-500"
+          style={{
+            background:
+              "radial-gradient(circle, var(--mesh-glow-tertiary) 0%, transparent 76%)",
+          }}
+        />
       </div>
 
-      {/* ==================== MOBILE LAYOUT ==================== */}
-      <div className="flex md:hidden flex-col w-full h-full overflow-hidden relative bg-[var(--bg-main)]">
-        {/* Mobile Navbar */}
+      {/* Desktop Left Navigation Rail */}
+      <aside className="relative z-10 hidden h-full shrink-0 px-2 bg-transparent md:flex">
+        <SidePanel
+          onNewChat={handleNewChat}
+          selectedVoiceId={selectedVoiceId}
+          setSelectedVoiceId={setSelectedVoiceId}
+          onResumeChat={handleResumeChat}
+          onSelectChat={handleResumeChat}
+          selectedChatId={currentChatId}
+        />
+      </aside>
+
+      {/* Main Chat Column (Shared across Desktop & Mobile) */}
+      <div
+        style={{ "--desktop-chat-w": `${leftWidth}%` }}
+        className="relative z-10 flex h-full w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent md:flex-none md:w-[var(--desktop-chat-w)] "
+      >
+        {/* Top Chat Header */}
         <Navbar
           variant="chat"
           onNewChat={handleNewChat}
           onOpenSidePanel={() => setIsMobileSidePanelOpen(true)}
+          onOpenSource={() => setIsMobileSourceOpen(true)}
+          selectedModel={selectedModel}
+          setSelectedModel={setSelectedModel}
+          models={MODELS}
+          filesCount={files.length}
         />
 
-        {/* Mobile Chat Area */}
-        <div
-          ref={mobileScrollRef}
-          className="flex-1 overflow-y-auto px-2 py-2 space-y-4"
-        >
-          {messages.length === 0 ? (
-            <EmptyChat />
-          ) : (
-            <div className="flex flex-col gap-4 py-2">
-              <AnimatePresence>
-                {messages.map((msg, index) => {
-                  const isTypingReply =
-                    msg.sender === "bot" &&
-                    Boolean(msg.id) &&
-                    msg.id === typingMessageId;
-                  return (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, ease: "easeOut" }}
-                      className={`flex flex-col ${
-                        msg.sender === "user" ? "items-end" : "items-start"
-                      }`}
-                    >
-                      <div
-                        className={`max-w-[87%] px-2 py-2 text-xs ${
-                          msg.sender === "user"
-                            ? "bg-[var(--bg-secondary)] text-justify rounded-tl-xl rounded-tr-none rounded-bl-xl rounded-br-xl text-[var(--text-main)]/90 leading-relaxed border border-[var(--border-light)]"
-                            : "text-[var(--text-main)] w-full text-[var(--text-main)]/90 leading-relaxed"
-                        }`}
-                      >
-                        {msg.sender === "bot" ? (
-                          <SmoothBotReply
-                            text={msg.text}
-                            isActive={isTypingReply}
-                            startedAt={msg.startedAt}
-                            onComplete={() => handleTypingComplete(msg.id)}
-                            onProgress={handleTypingProgress}
-                          />
-                        ) : (
-                          <RenderText text={msg.text} />
-                        )}
-                        {msg.sender === "bot" && (
-                          <motion.div
-                            initial={false}
-                            animate={{ opacity: isTypingReply ? 0 : 1 }}
-                            transition={{ duration: 0.25, ease: "easeOut" }}
-                            className={`mt-3 flex items-center gap-3 text-[var(--text-muted)] ${
-                              isTypingReply ? "pointer-events-none" : ""
-                            }`}
-                          >
-                            <button
-                              onClick={() => handleCopy(msg.text)}
-                              className="transition-colors hover:text-[var(--text-main)]"
-                            >
-                              {copied ? (
-                                <Check size={15} className="text-green-500" />
-                              ) : (
-                                <Copy size={15} />
-                              )}
-                            </button>
-                            <button
-                              onClick={handleRegenerate}
-                              className="transition-colors hover:text-[var(--text-main)]"
-                            >
-                              <RotateCw size={15} />
-                            </button>
-                            <button
-                              onClick={() => handleListen(msg.text, index)}
-                              className={`transition-colors hover:text-[var(--text-main)] ${
-                                speakingIndex === index ||
-                                audioLoadingIndex === index
-                                  ? "text-[var(--google-blue)]"
-                                  : ""
-                              }`}
-                            >
-                              {audioLoadingIndex === index ? (
-                                <Loader2 size={15} className="animate-spin" />
-                              ) : speakingIndex === index ? (
-                                <VolumeX size={15} />
-                              ) : (
-                                <Volume2 size={15} />
-                              )}
-                            </button>
-                          </motion.div>
-                        )}
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
-
-              {isLoading && (
-                <ThoughtLine
-                  steps={[
-                    "Reading the question",
-                    "Searching your notes",
-                    "Drafting an answer",
-                  ]}
-                  label="Thinking…"
-                  doneLabel="Thought for"
-                  fontSize={10}
-                  collapsible
-                  showTimer
-                />
-              )}
-              <div ref={messagesEndMobileRef} />
-            </div>
-          )}
+        {/* Main Content: Empty Hero vs Active Conversation */}
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+          <AnimatePresence mode="wait" initial={false}>
+            {isEmpty ? (
+              <EmptyChat key="empty-hero" />
+            ) : (
+              <ChatThread
+                key="active-thread"
+                messages={messages}
+                isLoading={isLoading}
+                typingMessageId={typingMessageId}
+                copiedIndex={copiedIndex}
+                speakingIndex={speakingIndex}
+                audioLoadingIndex={audioLoadingIndex}
+                onCopy={handleCopy}
+                onRegenerate={handleRegenerate}
+                onListen={handleListen}
+                onTypingComplete={handleTypingComplete}
+              />
+            )}
+          </AnimatePresence>
         </div>
 
-        {/* Mobile Chat Input */}
-        <div className="p-2 shrink-0">
+        {/* Bottom Dock: Starter Prompts + Level Toggle Pills (empty) + Floating Capsule */}
+        <div className="relative z-20 shrink-0 pt-1">
+          <AnimatePresence>
+            {isEmpty && (
+              <div key="empty-dock">
+                <StarterPrompts
+                  disabled={isLoading}
+                  onSelectSuggestion={(prompt) => handleSend(prompt)}
+                />
+                <LevelTogglePills
+                  options={LEVELS}
+                  value={selectedLevel}
+                  onChange={setSelectedLevel}
+                  completedQuestions={completedQuestions}
+                />
+              </div>
+            )}
+          </AnimatePresence>
+
           <ChatInput
             message={message}
             setMessage={setMessage}
@@ -730,93 +591,139 @@ const ChatBot = () => {
             setIsModelDropdownOpen={setIsModelDropdownOpen}
             isLevelDropdownOpen={isLevelDropdownOpen}
             setIsLevelDropdownOpen={setIsLevelDropdownOpen}
-            models={models}
-            levels={levels}
+            models={MODELS}
+            levels={LEVELS}
             completedQuestions={completedQuestions}
-            onOpenUpload={() => setIsMobileSourceOpen(true)}
+            filesCount={files.length}
+            isListening={isListening}
+            onToggleVoice={handleToggleVoice}
+            voiceState={voiceState}
+            isVoiceConversationActive={isVoiceConversationActive}
+            onToggleVoiceConversation={toggleVoiceConversation}
+            onStopVoiceConversation={stopVoiceConversation}
+            onOpenUpload={() => {
+              if (window.innerWidth < 768) {
+                setIsMobileSourceOpen(true);
+              } else {
+                document.getElementById("source-file-input")?.click();
+              }
+            }}
           />
         </div>
-
-        {/* ==================== MOBILE FRAMER MOTION DRAWERS ==================== */}
-        <AnimatePresence>
-          {/* Left Side Sliding Panel */}
-          {isMobileSidePanelOpen && (
-            <>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.5 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setIsMobileSidePanelOpen(false)}
-                className="absolute inset-0 bg-black z-40 md:hidden"
-              />
-              <motion.div
-                initial={{ x: "-100%" }}
-                animate={{ x: 0 }}
-                exit={{ x: "-100%" }}
-                transition={{ type: "spring", damping: 25, stiffness: 250 }}
-                className="absolute top-0 left-0 bottom-0 w-74 bg-[var(--bg-main)] border-r border-[var(--border-light)]/20 z-50 flex flex-col md:hidden shadow-2xl"
-              >
-                <div className="flex-1 overflow-y-auto">
-                  <SidePanel
-                    onNewChat={handleNewChat}
-                    selectedVoiceId={selectedVoiceId}
-                    setSelectedVoiceId={setSelectedVoiceId}
-                    onResumeChat={handleResumeChat}
-                    onSelectChat={handleResumeChat}
-                    selectedChatId={currentChatId}
-                  />
-                </div>
-              </motion.div>
-            </>
-          )}
-
-          {/* Bottom Source Panel Drawer (70% Height) */}
-          {isMobileSourceOpen && (
-            <>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.5 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setIsMobileSourceOpen(false)}
-                className="absolute inset-0 bg-black z-40 md:hidden"
-              />
-              <motion.div
-                initial={{ y: "100%" }}
-                animate={{ y: "0%" }}
-                exit={{ y: "100%" }}
-                transition={{
-                  duration: 0.45,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="absolute inset-x-0 bottom-0 top-[30%] bg-[var(--bg-main)] rounded-t-2xl border-t-2 border-[var(--accent-primary)]/50 z-50 flex flex-col md:hidden shadow-2xl overflow-hidden"
-              >
-                <div className="flex items-center justify-between px-5 py-3 shrink-0">
-                  <h2 className="text-xl flex items-center gap-3 tracking-wide font-light text-[var(--text-main)]/80 font-heading">
-                    <span>
-                      <Logs size={18} />
-                    </span>
-                    Sources
-                  </h2>
-                  <button
-                    onClick={() => setIsMobileSourceOpen(false)}
-                    className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)]"
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-                <div className="flex-1 overflow-hidden">
-                  <Source
-                    chatId={currentChatId}
-                    onChatCreated={(newId) => setCurrentChatId(newId)}
-                    files={files}
-                    setFiles={setFiles}
-                  />
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
       </div>
+
+      {/* Desktop Draggable Divider with 4px gap between LHS and RHS */}
+      <div
+        onMouseDown={handleMouseDown}
+        className="group relative z-20 hidden w-[6px] md:border md:border-[var(--border-subtle)]/50 shrink-0 cursor-col-resize items-center justify-center bg-transparent md:flex"
+        title="Drag to resize panels"
+      >
+        <div className="h-8 w-0.5 rounded-full bg-[var(--border-strong)]/40 transition-colors group-hover:bg-[var(--chat-accent)]" />
+      </div>
+
+      {/* Desktop Right Sources Panel */}
+      <div className="relative z-10 hidden h-full min-w-0 flex-1 overflow-hidden bg-transparent md:block">
+        <Source
+          chatId={currentChatId}
+          onChatCreated={(newId) => setCurrentChatId(newId)}
+          files={files}
+          setFiles={setFiles}
+        />
+      </div>
+
+      {/* ==================== MOBILE DRAWERS ==================== */}
+      <AnimatePresence>
+        {/* Left Slide-Over Navigation & History Drawer */}
+        {isMobileSidePanelOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsMobileSidePanelOpen(false)}
+              aria-hidden="true"
+              className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[3px] md:hidden"
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 36 }}
+              aria-label="Chat history and navigation"
+              style={{ boxShadow: "var(--shadow-popover)" }}
+              className="fixed inset-y-0 left-0 z-50 flex w-[84%] max-w-[312px] flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-primary)] backdrop-blur-2xl md:hidden"
+            >
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <SidePanel
+                  onNewChat={handleNewChat}
+                  onCloseDrawer={() => setIsMobileSidePanelOpen(false)}
+                  selectedVoiceId={selectedVoiceId}
+                  setSelectedVoiceId={setSelectedVoiceId}
+                  onResumeChat={handleResumeChat}
+                  onSelectChat={handleResumeChat}
+                  selectedChatId={currentChatId}
+                />
+              </div>
+            </motion.aside>
+          </>
+        )}
+
+        {/* Bottom Source Panel Drawer (Mobile) */}
+        {isMobileSourceOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsMobileSourceOpen(false)}
+              aria-hidden="true"
+              className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[3px] md:hidden"
+            />
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: "0%" }}
+              exit={{ y: "100%" }}
+              transition={{
+                duration: 0.36,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              style={{ boxShadow: "var(--shadow-popover)" }}
+              className="fixed inset-x-0 top-[26%] bottom-0 z-50 flex flex-col overflow-hidden rounded-t-3xl border-t border-[var(--border-subtle)] bg-[var(--bg-main)] md:hidden"
+            >
+              <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-[var(--border-strong)]/40" />
+              <div className="flex shrink-0 items-center justify-between px-5 py-3">
+                <h2 className="flex items-center gap-2.5 text-[18px] font-light tracking-tight text-[var(--text-primary)] font-heading">
+                  <Logs size={17} className="text-[var(--chat-accent)]" />
+                  <span>Sources</span>
+                  {files.length > 0 && (
+                    <span className="rounded-full bg-[var(--chat-accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--chat-accent)]">
+                      {files.length}
+                    </span>
+                  )}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileSourceOpen(false)}
+                  aria-label="Close sources drawer"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--icon-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--icon-primary)]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-hidden">
+                <Source
+                  chatId={currentChatId}
+                  onChatCreated={(newId) => setCurrentChatId(newId)}
+                  files={files}
+                  setFiles={setFiles}
+                />
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

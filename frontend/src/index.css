@@ -112,6 +112,118 @@ button {
   font-family: "Marcellus", sans-serif;
 }
 
+/* =========================
+   CHATBOT SURFACE TOKENS
+   (Scoped to .lens-chat-surface so unrelated pages stay untouched)
+========================= */
+
+:root .lens-chat-surface,
+[data-theme="dark"] .lens-chat-surface {
+  --bg-main: #0b0b0b;
+  --bg-secondary: #11141c;
+  --bg-card: #0c0e14;
+  --bg-input: rgba(20, 22, 28, 0.95);
+  --bg-pill-active: rgba(22, 25, 35, 0.96);
+  --bg-popover: rgba(17, 20, 28, 0.96);
+  --bg-bubble-user: rgba(24, 27, 37, 0.95);
+  --bg-code: #0b0d14;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-voice-btn: #1e3a8a;
+  --text-voice-btn: #dbeafe;
+  --bg-send-btn: #1d4ed8;
+  --text-send-btn: #ffffff;
+
+  --mesh-glow-primary: rgba(28, 56, 168, 0.54);
+  --mesh-glow-secondary: rgba(30, 64, 175, 0.32);
+  --mesh-glow-tertiary: rgba(37, 99, 235, 0.3);
+
+  --text-main: #f4f4f5;
+  --text-primary: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #9ca3af;
+  --icon-primary: #e4e4e7;
+  --icon-muted: #9ca3af;
+
+  --chat-accent: #60a5fa;
+  --chat-accent-soft: rgba(37, 99, 235, 0.2);
+
+  --border-light: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(59, 130, 246, 0.45);
+
+  --shadow-input: 0 14px 40px -10px rgba(0, 0, 0, 0.85);
+  --shadow-popover: 0 20px 50px rgba(0, 0, 0, 0.82);
+  --radius-pill: 29px;
+}
+
+[data-theme="light"] .lens-chat-surface {
+  --bg-main: #ffffff;
+  --bg-secondary: #edf6ff;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-pill-active: #ffffff;
+  --bg-popover: rgba(255, 255, 255, 0.96);
+  --bg-bubble-user: #eaf5ff;
+  --bg-code: #f2f8ff;
+  --bg-hover: rgba(14, 165, 233, 0.08);
+  --bg-voice-btn: #e0f2fe;
+  --text-voice-btn: #0369a1;
+  --bg-send-btn: #0284c7;
+  --text-send-btn: #ffffff;
+
+  --mesh-glow-primary: rgba(56, 189, 248, 0.34);
+  --mesh-glow-secondary: rgba(125, 211, 252, 0.3);
+  --mesh-glow-tertiary: rgba(186, 230, 253, 0.38);
+
+  --text-main: #0f172a;
+  --text-primary: #0f172a;
+  --text-secondary: #1e293b;
+  --text-muted: #5b677a;
+  --icon-primary: #1e293b;
+  --icon-muted: #64748b;
+
+  --chat-accent: #0284c7;
+  --chat-accent-soft: rgba(14, 165, 233, 0.13);
+
+  --border-light: rgba(2, 132, 199, 0.14);
+  --border-subtle: rgba(2, 132, 199, 0.14);
+  --border-strong: rgba(2, 132, 199, 0.4);
+
+  --shadow-input:
+    0 12px 36px -8px rgba(2, 132, 199, 0.16),
+    0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-popover:
+    0 20px 50px -12px rgba(2, 132, 199, 0.14),
+    0 8px 20px -8px rgba(15, 23, 42, 0.1);
+  --radius-pill: 29px;
+}
+
+.lens-chat-surface {
+  font-family:
+    "Plus Jakarta Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.lens-chat-surface * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.lens-chat-surface :is(button, a):focus-visible {
+  outline: 2px solid var(--chat-accent);
+  outline-offset: 2px;
+}
+
+.lens-chat-surface .typing-cursor {
+  background-color: var(--chat-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--chat-accent) 55%, transparent);
+}
+
 
 ::-webkit-scrollbar{
   display: none;

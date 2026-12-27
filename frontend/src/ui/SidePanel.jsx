@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Volume2,
   CircleCheckBig,
+  ChevronLeft,
 } from "lucide-react";
 import ThemeToggle from "../components/ThemeToggle";
 import PopupModal from "../components/PopupModal";
@@ -93,6 +94,7 @@ const MobileDrawerModalItem = ({
 
 const SidePanel = ({
   onNewChat,
+  onCloseDrawer,
   selectedVoiceId,
   setSelectedVoiceId,
   onResumeChat,
@@ -111,28 +113,37 @@ const SidePanel = ({
   };
 
   return (
-    <div className="w-full md:w-12 h-full overflow-hidden flex flex-col justify-between items-start md:items-center py-4 bg-[var(--bg-main)]">
+    <div className="w-full md:w-12 h-full overflow-hidden flex flex-col justify-between items-start md:items-center py-4 bg-transparent">
       {/* Top Section: Brand, New Chat & Scrollable Navigation/History */}
       <div className="flex flex-col items-start md:items-center w-full md:w-auto flex-1 min-h-0 min-w-0">
-        <button
-          type="button"
-          className="shrink-0 flex md:hidden items-center gap-2 px-3 py-2 pb-6 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
-        >
-          <LazyImage
-            src="/logo.svg"
-            alt="Lens LM Logo"
-            width={24}
-            height={24}
-            className="h-6 w-6 object-contain shrink-0"
-          />
-          <span className="font-heading text-lg font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
-            Lens L<span className="text-xs">M</span>
-          </span>
-        </button>
+        <div className="flex w-full shrink-0 items-center justify-between px-4 pb-3 md:hidden">
+          <div className="flex items-center gap-2.5">
+            <LazyImage
+              src="/logo.svg"
+              alt="Lens LM Logo"
+              width={24}
+              height={24}
+              className="h-6 w-6 object-contain shrink-0"
+            />
+            <span className="font-heading text-lg font-light tracking-tight text-[var(--text-primary,var(--text-main))] leading-none whitespace-nowrap">
+              Lens L<span className="text-xs">M</span>
+            </span>
+          </div>
+          {onCloseDrawer && (
+            <button
+              type="button"
+              onClick={onCloseDrawer}
+              aria-label="Close menu"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--icon-muted,var(--text-muted))] transition-colors hover:bg-[var(--bg-hover,var(--bg-secondary))] hover:text-[var(--icon-primary,var(--text-main))]"
+            >
+              <ChevronLeft size={17} />
+            </button>
+          )}
+        </div>
 
-        <div className="flex flex-col items-start md:items-center gap-0 w-full flex-1 min-h-0 px-3 md:px-2">
+        <div className="flex flex-col items-start md:items-center gap-0 w-full flex-1 min-h-0 px-3.5 md:px-2">
           {/* New Chat Button (Fixed) */}
-          <div className="shrink-0 w-full flex pb-2 items-center md:justify-center">
+          <div className="shrink-0 w-full flex pb-3 items-center md:justify-center md:pb-2">
             <NewChatButton
               onClick={onNewChat}
               showName={true}
@@ -140,10 +151,8 @@ const SidePanel = ({
             />
           </div>
 
-          {/* <div className="shrink-0 w-full md:w-8 h-[1px] bg-[var(--border-light)]" /> */}
-
           {/* Scrollable Middle Box */}
-          <div className="w-full h-[70vh] border-y py-2 border-[var(--border-light)]/70 overflow-y-auto overscroll-contain pr-0.5">
+          <div className="w-full flex-1 min-h-0 border-y py-2.5 border-[var(--border-subtle,var(--border-light))] overflow-y-auto overscroll-contain pr-0.5">
             <div className="flex flex-col gap-2 w-full items-start md:items-center">
               <div className="hidden md:flex md:w-auto items-center justify-center">
                 <PopupModal
@@ -203,7 +212,7 @@ const SidePanel = ({
       </div>
 
       {/* Bottom Section: Theme, Settings, Profile (Fixed) */}
-      <div className="shrink-0 flex flex-col items-start md:items-center gap-2 w-full pt-2 px-3 md:px-2 bg-[var(--bg-main)]">
+      <div className="shrink-0 flex flex-col items-start md:items-center gap-1.5 w-full pt-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] px-3.5 md:px-2 bg-transparent">
         <ThemeToggle showName={true} hideNameOnLaptop={true} />
 
         <div

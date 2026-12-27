@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
   MoreVertical,
+  MessageSquare,
   Pencil,
   Trash2,
   ChevronDown,
@@ -184,7 +185,7 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
           No chat history yet
         </div>
       ) : (
-        <ul className="space-y-0.5">
+        <ul className="space-y-1">
           {visibleChats.map((chat) => {
             const isSelected = selectedChatId === chat.id;
             const isMenuOpen = openMenuChatId === chat.id;
@@ -194,18 +195,28 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
               <li
                 key={chat.id}
                 onClick={() => onSelectChat?.(chat.id)}
-                className={`relative flex items-center justify-between gap-2 px-2.5 py-2 rounded-sm transition-colors duration-150 ease-out cursor-pointer ${
+                className={`relative flex h-9 items-center justify-between gap-2 rounded-lg px-2.5 transition-colors duration-150 ease-out cursor-pointer ${
                   isSelected
-                    ? "text-[var(--text-main)] font-medium bg-[var(--bg-secondary)]/70"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--bg-secondary)]/35"
+                    ? "bg-[var(--chat-accent-soft,var(--bg-secondary))] text-[var(--text-primary,var(--text-main))] font-medium"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover,var(--bg-secondary))] hover:text-[var(--text-primary,var(--text-main))]"
                 }`}
               >
-                <span
-                  title={displayTitle}
-                  className="block text-[13px] truncate overflow-hidden flex-1 min-w-0 text-ellipsis leading-snug"
-                >
-                  {displayTitle}
-                </span>
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <MessageSquare
+                    size={14}
+                    className={`shrink-0 ${
+                      isSelected
+                        ? "text-[var(--chat-accent,var(--google-blue))]"
+                        : "text-[var(--icon-muted,var(--text-muted))]"
+                    }`}
+                  />
+                  <span
+                    title={displayTitle}
+                    className="block flex-1 min-w-0 truncate text-[13px] leading-snug"
+                  >
+                    {displayTitle}
+                  </span>
+                </div>
 
                 {isSelected && (
                   <div
@@ -218,10 +229,10 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
                       onClick={(e) => toggleMenu(chat.id, e)}
                       aria-label="Chat options"
                       aria-expanded={isMenuOpen}
-                      className={`p-1.5 rounded-md transition-colors ${
+                      className={`p-1 rounded-md transition-colors ${
                         isMenuOpen
-                          ? "bg-[var(--bg-card)] text-[var(--text-main)]"
-                          : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card)]/60"
+                          ? "bg-[var(--bg-hover,var(--bg-card))] text-[var(--text-primary,var(--text-main))]"
+                          : "text-[var(--icon-muted,var(--text-muted))] hover:bg-[var(--bg-hover,var(--bg-card))] hover:text-[var(--text-primary,var(--text-main))]"
                       }`}
                     >
                       <MoreVertical size={14} />
@@ -230,25 +241,26 @@ const MobileChatHistory = ({ onSelectChat, selectedChatId = null }) => {
                     {isMenuOpen && (
                       <div
                         role="menu"
-                        className="absolute right-0 top-full mt-1 w-32 rounded-lg border border-[var(--border-light)]/70 bg-[var(--bg-main)]/95 backdrop-blur-md shadow-xl py-1 z-30 flex flex-col"
+                        style={{ boxShadow: "var(--shadow-popover)" }}
+                        className="absolute right-0 top-full mt-1 w-32 rounded-xl border border-[var(--border-subtle,var(--border-light))] bg-[var(--bg-popover,var(--bg-main))] backdrop-blur-xl py-1 z-30 flex flex-col"
                       >
                         <button
                           type="button"
                           role="menuitem"
                           onClick={(e) => openRenameFromMenu(chat, e)}
-                          className="w-full px-3 py-2 text-xs text-left text-[var(--text-main)] hover:bg-[var(--bg-secondary)] transition-colors flex items-center gap-2"
+                          className="w-full px-3 py-2 text-xs text-left text-[var(--text-primary,var(--text-main))] hover:bg-[var(--bg-hover,var(--bg-secondary))] transition-colors flex items-center gap-2"
                         >
                           <Pencil size={13} className="shrink-0 opacity-80" />
                           <span>Rename</span>
                         </button>
 
-                        <div className="my-0.5 border-t border-[var(--border-light)]/30" />
+                        <div className="my-0.5 border-t border-[var(--border-subtle,var(--border-light))]" />
 
                         <button
                           type="button"
                           role="menuitem"
                           onClick={(e) => promptDeleteChat(chat.id, e)}
-                          className="w-full px-3 py-2 text-xs text-left hover:bg-[var(--bg-secondary)] transition-colors flex items-center gap-2"
+                          className="w-full px-3 py-2 text-xs text-left hover:bg-[var(--bg-hover,var(--bg-secondary))] transition-colors flex items-center gap-2"
                           style={{ color: "var(--google-red)" }}
                         >
                           <Trash2 size={13} className="shrink-0" />

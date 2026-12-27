@@ -1,54 +1,46 @@
-
-import React from "react";
-import { BadgeCheck, FileText, Plus, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
 import Logo from "../components/Logo";
 
+const SUPPORTED_TYPES = ["PDF", "DOCX", "TXT", "MD", "Code", "Images"];
+
+/**
+ * Centered empty state for the RHS Sources panel featuring Lens LM's animated
+ * floating Logo component and paired Marcellus / Plus Jakarta Sans typography.
+ */
 const EmptySource = () => {
   return (
-    <div className="flex h-full flex-col items-center justify-center px-6 py-8 text-center">
-      {/* Skeleton Preview */}
-      <div className="relative mb-8 w-full max-w-74">
-       
-
-        {/* Document Skeleton */}
-        <div className="rounded-2xl">
-          
-          <div className="space-y-3">
-            {" "}
-            <div className="flex items-center justify-center">
-              {" "}
-              {/* <img
-                src="/logo.png"
-                className="h-24 w-24 object-contain"
-                alt="Logo"
-              />{" "} */}
-              <Logo />
-            </div>{" "}
-          </div>
-          {/* Bottom Skeleton */}
-          <div className="mt-6 gap-2 pt-4">
-            <h2 className="text-xl font-light text-[var(--text-main)]/80 font-heading">
-              Add your sources
-            </h2>
-          </div>
-        </div>
-
-        {/* Floating Plus Icon */}
-       
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.28, ease: "easeOut" }}
+      className="flex h-full flex-col items-center justify-center px-6 py-8 text-center select-none"
+    >
+      <div className="mb-6 flex items-center justify-center">
+        <Logo />
       </div>
 
-      {/* Empty State Message */}
-      <div className="max-w-sm">
-        <p className="text-xs font-medium leading-5 text-[var(--text-muted)]">
-          Upload documents, PDFs, or text files to give your AI the context it
-          needs to answer your questions.
-        </p>
+      <h2 className="font-heading max-w-xs text-[24px] font-light tracking-tight text-[var(--text-primary)] sm:text-[26px]">
+        Add your sources
+      </h2>
 
-        
+      <p className="mt-2 max-w-[270px] text-[13.5px] leading-relaxed text-[var(--text-muted)]">
+        Upload documents, notes, or code files to ground answers in your own
+        context.
+      </p>
+
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
+        {SUPPORTED_TYPES.map((type) => (
+          <span
+            key={type}
+            className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)]/60 px-2.5 py-1 text-[10.5px] font-medium tracking-wide text-[var(--text-muted)] backdrop-blur-sm"
+          >
+            {type}
+          </span>
+        ))}
       </div>
-    </div>
+    </motion.div>
   );
 };
 
 export default EmptySource;
-

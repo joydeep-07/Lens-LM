@@ -1,10 +1,9 @@
 import React, { useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
-import useSmoothTyping from "../hooks/useSmoothTyping";
 import RenderText from "./RenderText";
 
 const SmoothBotReply = React.memo(
-  ({ text, isActive, startedAt, onComplete, onProgress }) => {
+  ({ text, isActive, onComplete, onProgress }) => {
     const prefersReducedMotion = useReducedMotion();
     const shouldAnimate = isActive && !prefersReducedMotion && Boolean(text);
 
@@ -14,15 +13,14 @@ const SmoothBotReply = React.memo(
       }
     }, [isActive, text, prefersReducedMotion, onComplete]);
 
-    const { displayText, isTyping } = useSmoothTyping({
-      text,
-      active: shouldAnimate,
-      startedAt,
-      onComplete,
-      onProgress,
-    });
-
-    return <RenderText text={displayText} isTyping={isTyping} />;
+    return (
+      <RenderText
+        text={text}
+        animateTypewriter={shouldAnimate}
+        onTypewriterProgress={onProgress}
+        onTypewriterComplete={onComplete}
+      />
+    );
   },
 );
 

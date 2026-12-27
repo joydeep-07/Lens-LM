@@ -1,18 +1,9 @@
 // src/ui/Source.jsx
-import React, { useRef, useState } from "react";
-import {
-  FileText,
-  Plus,
-  File,
-  X,
-  Upload,
-  Coffee,
-  Logs,
-  Loader2,
-} from "lucide-react";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Loader2, Logs, Plus, Upload, X } from "lucide-react";
 import EmptySource from "./EmptySource";
 import QrCode from "./QrCode";
-import PopupModal from "../components/PopupModal";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
 import LazyImage from "../components/LazyImage";
@@ -103,29 +94,42 @@ const Source = ({ chatId, onChatCreated, files, setFiles }) => {
     return "./icons.svg";
   };
 
+  const isEmpty = files.length === 0 && !isUploading;
+
   return (
-    <div className="flex w-full flex-col gap-3 rounded-xl border-l border-[var(--border-light)]/50 p-2 h-full overflow-hidden bg-[var(--bg-main)]">
-      {/* Sources Navbar - hidden on mobile drawer since header handles it */}
-      <nav className="hidden md:flex items-center justify-between rounded-xl px-3 py-2 shrink-0">
-        <div className="flex items-center justify-between gap-4">
-          <button>
-            <Logs size={20} strokeWidth={1.8} />
-          </button>
-          <h2 className="text-xl font-light text-[var(--text-main)]/80 font-heading">
+    <div
+      onDragOver={(event) => {
+        event.preventDefault();
+        setIsDragging(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsDragging(false);
+        }
+      }}
+      onDrop={handleDrop}
+      className="relative flex h-full w-full flex-col overflow-hidden bg-transparent text-[var(--text-primary)]"
+    >
+      {/* Sources Header - aligned vertically with Chat Header */}
+      <header className="relative z-20 hidden shrink-0 items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 sm:px-5 sm:pt-3.5 md:flex">
+        <div className="flex min-h-[38px] items-center gap-2">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--chat-accent-soft)] text-[var(--chat-accent)]">
+            <Logs size={15} strokeWidth={1.9} />
+          </span>
+          <h2 className="font-heading text-[19px] font-light tracking-tight text-[var(--text-primary)] sm:text-[20px]">
             Sources
           </h2>
-
           {files.length > 0 && (
-            <span className="rounded-md bg-[var(--bg-secondary)] px-2 py-0.5 text-xs text-[var(--text-secondary)]">
+            <span className="rounded-full bg-[var(--chat-accent-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--chat-accent)]">
               {files.length}
             </span>
           )}
         </div>
-        
-       
+
+        <div className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)]">
           <QrCode />
-        
-      </nav>
+        </div>
+      </header>
 
       {/* Hidden File Input */}
       <input
@@ -141,154 +145,169 @@ const Source = ({ chatId, onChatCreated, files, setFiles }) => {
         }}
       />
 
-      {/* Sources Content Area */}
-      <div className="flex flex-1 flex-col justify-between gap-3 overflow-hidden">
-        {/* Top Section: Empty State or Added Files */}
-        <div className="flex-1 overflow-y-auto pr-1 space-y-3">
-          {files.length === 0 && !isUploading ? (
-            <div className="py-6 flex flex-col items-center justify-center h-full">
-              <EmptySource />
-            </div>
+      {/* Middle Scrollable Area: Empty Hero vs Added Files */}
+      <div className="relative z-10 min-h-0 flex-1 overflow-y-auto px-3.5 pt-2 pb-4 sm:px-4">
+        <AnimatePresence mode="wait" initial={false}>
+          {isEmpty ? (
+            <EmptySource key="empty-source" />
           ) : (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <h3 className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider">
+            <motion.div
+              key="source-list"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="space-y-2.5"
+            >
+              <div className="flex items-center justify-between px-1.5 pt-1">
+                <h3 className="text-[11px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
                   Added files
                 </h3>
-                <button
-                  type="button"
-                  onClick={() => setFiles([])}
-                  className="text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)]"
-                >
-                  Clear list
-                </button>
+                {files.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setFiles([])}
+                    className="cursor-pointer rounded-full px-2.5 py-0.5 text-[11.5px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                  >
+                    Clear list
+                  </button>
+                )}
               </div>
 
-              {files.map((file, index) => {
-                const fileName =
-                  file.originalName || file.name || "Untitled File";
-                const fileSize = file.size
-                  ? (file.size / 1024).toFixed(1) + " KB"
-                  : "";
-                const fileId = file._id || file.id;
+              <AnimatePresence initial={false}>
+                {files.map((file, index) => {
+                  const fileName =
+                    file.originalName || file.name || "Untitled File";
+                  const fileSize = file.size
+                    ? `${(file.size / 1024).toFixed(1)} KB`
+                    : "";
+                  const fileId = file._id || file.id;
 
-                return (
-                  <div
-                    key={`${fileName}-${index}`}
-                    className="flex items-center gap-3 rounded-lg border border-[var(--border-light)]/20 bg-[var(--bg-card)]/40 p-2.5 transition-all hover:border-[var(--border-light)]/60"
-                  >
-                    <div className="flex w-7 shrink-0 items-center justify-center">
-                      <LazyImage
-                        src={getFileIcon(fileName)}
-                        width={28}
-                        height={28}
-                        className="h-7 w-7 object-contain"
-                        alt=""
-                      />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <p
-                        title={fileName}
-                        className="truncate text-xs font-medium tracking-tight text-[var(--text-primary)]"
-                      >
-                        {fileName}
-                      </p>
-
-                      <div className="mt-0.5 flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
-                        {fileSize && <span>{fileSize}</span>}
-                        {fileSize && (
-                          <span className="h-1 w-1 rounded-full bg-[var(--text-muted)]/50" />
-                        )}
-                        <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]/80">
-                          Ready
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      title={`Remove ${fileName}`}
-                      aria-label={`Remove ${fileName}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        removeFile(fileId, index);
-                      }}
-                      className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-main)]"
+                  return (
+                    <motion.div
+                      key={fileId || `${fileName}-${index}`}
+                      layout
+                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
+                      className="group flex items-center gap-3 rounded-sm border border-[var(--border-subtle)]/50 bg-[var(--bg-input)]/85 p-2.5 backdrop-blur-md transition-colors"
                     >
-                      <X size={15} strokeWidth={1.8} />
-                    </button>
-                  </div>
-                );
-              })}
+                      <div className="flex shrink-0 items-center justify-center">
+                        <LazyImage
+                          src={getFileIcon(fileName)}
+                          width={22}
+                          height={22}
+                          className="h- w- object-contain"
+                          alt=""
+                        />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p
+                          title={fileName}
+                          className="truncate text-[13.5px] font-medium tracking-[-0.005em] text-[var(--text-primary)]"
+                        >
+                          {fileName}
+                        </p>
+
+                        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                          {fileSize && (
+                            <span className="tabular-nums">{fileSize}</span>
+                          )}
+                          {fileSize && (
+                            <span className="h-1 w-1 rounded-full bg-[var(--text-muted)]/45" />
+                          )}
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[var(--google-green)]" />
+                            Ready
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        title={`Remove ${fileName}`}
+                        aria-label={`Remove ${fileName}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          removeFile(fileId, index);
+                        }}
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--icon-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--google-red)] active:scale-95"
+                      >
+                        <X size={15} strokeWidth={1.85} />
+                      </button>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
 
               {/* Upload Loader State */}
               {isUploading && (
-                <div className="flex items-center gap-3 rounded-lg border border-[var(--border-light)]/20 bg-[var(--bg-card)]/40 p-2.5 ">
-                  <div className="flex w-7 shrink-0 items-center justify-center text-[var(--accent-primary)]">
-                    <Loader2 size={22} className="animate-spin" />
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-center gap-3 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-input)]/85 p-2.5 backdrop-blur-md"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--chat-accent-soft)] text-[var(--chat-accent)]">
+                    <Loader2 size={17} className="animate-spin" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium tracking-tight text-[var(--text-primary)]">
+                    <p className="truncate text-[13.5px] font-medium text-[var(--text-primary)]">
                       Uploading files...
                     </p>
-                    <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
-                      Please wait while your files are processed
+                    <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                      Indexing content for answers
                     </p>
                   </div>
-                </div>
+                </motion.div>
               )}
-            </div>
+            </motion.div>
           )}
-        </div>
+        </AnimatePresence>
+      </div>
 
-        {/* Bottom Section: Drag and Drop Area */}
-        <div
-          onDragOver={(event) => {
-            event.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) {
-              setIsDragging(false);
-            }
-          }}
-          onDrop={handleDrop}
+      {/* Bottom Floating Upload Capsule (aligned symmetrically with LHS ChatInput) */}
+      <div className="relative z-20 shrink-0 px-3 pt-1 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-5">
+        <button
+          type="button"
           onClick={() => fileInputRef.current?.click()}
-          className={`group shrink-0 mt-auto flex h-24 md:h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-3 text-center transition-all duration-200 ${
+          disabled={isUploading}
+          style={{
+            borderRadius: "var(--radius-pill)",
+            boxShadow: "var(--shadow-input)",
+          }}
+          className={`group flex min-h-[58px] w-full cursor-pointer items-center gap-2.5 border px-2.5 py-2 text-left backdrop-blur-xl transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[60px] sm:px-3 ${
             isDragging
-              ? "border-[var(--accent-primary)] bg-[var(--bg-secondary)] scale-[0.99]"
-              : "border-[var(--border-light)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-secondary)]/50"
+              ? "border-dashed border-[var(--chat-accent)] bg-[var(--chat-accent-soft)]"
+              : "border-[var(--border-subtle)]/50 bg-[var(--bg-input)]"
           }`}
         >
-          <div className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)] transition-colors">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bg-hover)] text-[var(--icon-primary)] transition-transform duration-200">
             {isUploading ? (
-              <Loader2 size={15} className="animate-spin" />
+              <Loader2 size={18} className="animate-spin" />
             ) : (
-              <Upload size={15} strokeWidth={1.8} />
+              <Plus size={20} strokeWidth={1.85} />
             )}
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[14.5px] font-normal text-[var(--text-primary)]">
+              {isUploading
+                ? "Uploading files..."
+                : isDragging
+                  ? "Drop files to upload"
+                  : "Upload files or drag here"}
+            </p>
+            <p className="truncate text-[9px] text-[var(--text-muted)]/80">
+              PDF, DOCX, TXT, MD, CSV, Code & Images
+            </p>
           </div>
 
-          <h3 className="text-xs md:text-sm font-light tracking-tight text-[var(--text-main)]">
-            {isUploading
-              ? "Uploading files..."
-              : isDragging
-                ? "Drop to upload"
-                : "Drag files here or browse"}
-          </h3>
-
-          {/* Supported File Types */}
-          <div className="mt-2 flex flex-wrap justify-center items-center gap-1">
-            {["PDF", "TXT", "DOCX", "MD", "JPG", "PNG"].map((type) => (
-              <span
-                key={type}
-                className="rounded border border-[var(--border-light)] px-1.5 py-0.5 text-[8px] md:text-[9px] font-medium tracking-wide text-[var(--text-muted)] bg-[var(--bg-secondary)]/30"
-              >
-                {type}
-              </span>
-            ))}
-          </div>
-        </div>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bg-send-btn)] text-[var(--text-send-btn)] shadow-xs transition-opacity duration-150 group-hover:opacity-90">
+            <Upload size={17} strokeWidth={2} />
+          </span>
+        </button>
       </div>
     </div>
   );

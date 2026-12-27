@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { Equal, User } from "lucide-react";
+import { Paperclip, SquarePen, User } from "lucide-react";
 import StatusBadge from "../ui/StatusBadge";
 import PopupModal from "../components/PopupModal";
 import BottomDrawer from "../components/BottomDrawer";
@@ -9,9 +9,9 @@ import AuthCard from "../ui/AuthCard";
 import ThemeToggle from "../components/ThemeToggle";
 import QrCode from "../ui/QrCode";
 import Wifi from "../ui/Wifi";
-import NewChatButton from "../ui/NewChatButton";
 import MobileDocsDrawer from "../components/docs/MobileDocsDrawer";
 import LazyImage from "../components/LazyImage";
+import ModelSelector from "../components/chat/ModelSelector";
 
 const Navbar = ({
   variant = "default", // "default" | "chat"
@@ -19,8 +19,13 @@ const Navbar = ({
   onOpenSidePanel,
   onOpenDocsSidebar,
   showThemeToggleOnAuth = false,
+  selectedModel,
+  setSelectedModel,
+  models = ["Lens Mini", "Lens Pro", "Lens Ultra"],
+  filesCount = 0,
+  onOpenSource,
 }) => {
-  const { user, isAuthenticated } = useSelector((state) => state.auth);
+  const { isAuthenticated } = useSelector((state) => state.auth);
   const location = useLocation();
 
   const [authMode, setAuthMode] = useState("login");
@@ -134,72 +139,101 @@ const Navbar = ({
 
   if (isChat) {
     return (
-      <nav className="flex items-center justify-between w-full bg-transparent rounded-full shrink-0 px-4 sm:px-3 py-4 sm:py-2.5">
-        {/* Left: Brand / SidePanel Trigger */}
-        <div className="flex items-center gap-2 shrink-0">
+      <header className="relative z-30 flex w-full shrink-0 items-center justify-between px-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 sm:px-5 sm:pt-3.5">
+        {/* LEFT: Hamburger (mobile) + Brand / Model Selector */}
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           {onOpenSidePanel ? (
             <button
               type="button"
               onClick={onOpenSidePanel}
               aria-label="Toggle chat history drawer"
-              className="flex md:hidden items-center gap-2 px-1.5 py-1 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+              title="Menu & chat history"
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--icon-primary)] transition-colors duration-150 hover:bg-[var(--bg-hover)] active:scale-95 md:hidden"
             >
-              <div className="div flex flex-col gap-[7px] ">
-                <div className="border h-[2px] bg-[var(--text-main)] w-[20px] border-[var(--text-main)] "></div>
-                <div className="border h-[2px] bg-[var(--text-main)] w-[20px] border-[var(--text-main)] "></div>
-              </div>
-              <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center shrink-0">
-                <LazyImage
-                  src="/logo.svg"
-                  alt="Lens LM Logo"
-                  width={36}
-                  height={36}
-                  priority
-                  className="h-6 w-6 sm:h-7 sm:w-7 md:h-9 md:w-9 object-contain"
+              <svg
+                width="18"
+                height="14"
+                viewBox="0 0 18 14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1.5 3.5H16.5M1.5 10.5H16.5"
+                  stroke="currentColor"
+                  strokeWidth="1.65"
+                  strokeLinecap="round"
                 />
-              </div>
+              </svg>
             </button>
           ) : null}
 
-          <Link
-            to="/"
-            className={`${onOpenSidePanel ? "hidden md:flex" : "flex"} items-center justify-start gap-2 md:gap-2.5 shrink-0 w-fit`}
-          >
-            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center shrink-0">
+          {selectedModel && setSelectedModel ? (
+            <ModelSelector
+              selectedModel={selectedModel}
+              onSelectModel={setSelectedModel}
+              models={models}
+            />
+          ) : (
+            <Link
+              to="/"
+              className={`${onOpenSidePanel ? "hidden md:flex" : "flex"} w-fit shrink-0 items-center justify-start gap-2 md:gap-2.5`}
+            >
               <LazyImage
                 src="/logo.svg"
                 alt="Lens LM Logo"
                 width={28}
                 height={28}
                 priority
-                className="h-6 w-6 sm:h-7 sm:w-7 object-contain"
+                className="h-6 w-6 shrink-0 object-contain sm:h-7 sm:w-7"
               />
-            </div>
-            <span className="font-heading text-base sm:text-xl font-light tracking-tight text-[var(--text-main)] leading-none whitespace-nowrap">
-              Lens L<span className="text-xs sm:text-sm">M</span>
-            </span>
-          </Link>
+              <span className="font-heading whitespace-nowrap text-base font-light leading-none tracking-tight text-[var(--text-main)] sm:text-xl">
+                Lens L<span className="text-xs sm:text-sm">M</span>
+              </span>
+            </Link>
+          )}
         </div>
 
-        {/* Right: Chat Controls + Status + Mobile Profile/Auth */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {onNewChat && (
-            <div className="md:hidden">
-              <NewChatButton onClick={onNewChat} />
-            </div>
+        {/* RIGHT: Mobile New Chat / Sources + Wifi + Status + Theme (if unauth) */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          {onOpenSource && (
+            <button
+              type="button"
+              onClick={onOpenSource}
+              aria-label="Open sources"
+              title="Sources"
+              className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[var(--icon-primary)] transition-colors duration-150 hover:bg-[var(--bg-hover)] active:scale-95 md:hidden"
+            >
+              <Paperclip size={18} strokeWidth={1.85} />
+              {filesCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--chat-accent)] px-1 text-[9px] font-semibold text-white">
+                  {filesCount}
+                </span>
+              )}
+            </button>
           )}
 
-          <div className="hidden md:flex items-center">
+          {onNewChat && (
+            <button
+              type="button"
+              onClick={onNewChat}
+              aria-label="New Chat"
+              title="New Chat"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[var(--icon-primary)] transition-colors duration-150 hover:bg-[var(--bg-hover)] active:scale-95 md:hidden"
+            >
+              <SquarePen size={18} strokeWidth={1.85} />
+            </button>
+          )}
+
+          <div className="hidden items-center md:flex">
             <Wifi />
           </div>
 
           <StatusBadge />
 
           {!isAuthenticated && <ThemeToggle showName={false} />}
-
-          {/* {renderAuthControls()} */}
         </div>
-      </nav>
+      </header>
     );
   }
 

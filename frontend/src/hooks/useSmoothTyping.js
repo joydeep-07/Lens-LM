@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { animate } from "motion/react";
 import {
   buildTypingTimeline,
   getCharOffsetAtTime,
   sanitizeStreamingMarkdown,
 } from "../utils/streamingMarkdown";
 
+// Brief settle window so the last revealed word finishes its fade/blur cleanly
+const FINAL_SETTLE_MS = 220;
+
 /**
  * Smoothly reveals `text` along a natural word-boundary timeline driven by
- * `requestAnimationFrame` and a shared `startedAt` timestamp so multiple
- * mounted layouts (desktop & mobile) stay in exact sync.
+ * Motion's `animate()` engine.
  */
 const useSmoothTyping = ({
   text,
@@ -22,15 +25,20 @@ const useSmoothTyping = ({
     [active, text],
   );
 
-  const [charCount, setCharCount] = useState(() => {
-    if (!active || !timeline || !text) return text?.length ?? 0;
+  const [state, setState] = useState(() => {
+    if (!active || !timeline || !text) {
+      return { charCount: text?.length ?? 0, settling: false };
+    }
     const origin = startedAt ?? performance.now();
     const elapsed = Math.max(0, performance.now() - origin);
-    return getCharOffsetAtTime(timeline, elapsed);
+    return {
+      charCount: getCharOffsetAtTime(timeline, elapsed),
+      settling: false,
+    };
   });
 
   const completedRef = useRef(false);
-  const lastCountRef = useRef(charCount);
+  const lastCountRef = useRef(state.charCount);
   const onCompleteRef = useRef(onComplete);
   const onProgressRef = useRef(onProgress);
 
@@ -47,37 +55,55 @@ const useSmoothTyping = ({
 
     completedRef.current = false;
     const origin = startedAt ?? performance.now();
-    let frameId = null;
+    const elapsedAlready = Math.max(0, performance.now() - origin);
+    const totalDuration = timeline.totalDuration;
+    let settleTimer = null;
 
-    const tick = () => {
-      const elapsed = Math.max(0, performance.now() - origin);
-      const nextCount = getCharOffsetAtTime(timeline, elapsed);
-
-      if (nextCount !== lastCountRef.current) {
-        lastCountRef.current = nextCount;
-        setCharCount(nextCount);
+    if (elapsedAlready >= totalDuration) {
+      lastCountRef.current = text.length;
+      completedRef.current = true;
+      settleTimer = window.setTimeout(() => {
+        setState({ charCount: text.length, settling: false });
         onProgressRef.current?.();
-      }
-
-      if (elapsed >= timeline.totalDuration || nextCount >= text.length) {
-        if (!completedRef.current) {
-          completedRef.current = true;
-          lastCountRef.current = text.length;
-          setCharCount(text.length);
-          onProgressRef.current?.();
-          onCompleteRef.current?.();
+        onCompleteRef.current?.();
+      }, 0);
+      return () => {
+        if (settleTimer !== null) {
+          window.clearTimeout(settleTimer);
         }
-        return;
-      }
+      };
+    }
 
-      frameId = window.requestAnimationFrame(tick);
-    };
+    const controls = animate(elapsedAlready, totalDuration, {
+      duration: Math.max(0.05, (totalDuration - elapsedAlready) / 1000),
+      ease: "linear",
+      onUpdate: (latestElapsed) => {
+        const nextCount = getCharOffsetAtTime(timeline, latestElapsed);
+        if (nextCount !== lastCountRef.current) {
+          lastCountRef.current = nextCount;
+          setState({ charCount: nextCount, settling: false });
+          onProgressRef.current?.();
+        }
+      },
+      onComplete: () => {
+        lastCountRef.current = text.length;
+        setState({ charCount: text.length, settling: true });
+        onProgressRef.current?.();
 
-    frameId = window.requestAnimationFrame(tick);
+        settleTimer = window.setTimeout(() => {
+          if (!completedRef.current) {
+            completedRef.current = true;
+            setState({ charCount: text.length, settling: false });
+            onCompleteRef.current?.();
+          }
+        }, FINAL_SETTLE_MS);
+      },
+    });
 
     return () => {
-      if (frameId !== null) {
-        window.cancelAnimationFrame(frameId);
+      controls.stop();
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer);
       }
     };
   }, [active, timeline, text, startedAt]);
@@ -86,12 +112,12 @@ const useSmoothTyping = ({
     return { displayText: text || "", isTyping: false };
   }
 
-  if (charCount >= text.length) {
-    return { displayText: text, isTyping: false };
+  if (state.charCount >= text.length) {
+    return { displayText: text, isTyping: state.settling };
   }
 
   return {
-    displayText: sanitizeStreamingMarkdown(text.slice(0, charCount)),
+    displayText: sanitizeStreamingMarkdown(text.slice(0, state.charCount)),
     isTyping: true,
   };
 };

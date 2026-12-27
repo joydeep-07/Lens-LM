@@ -4,9 +4,10 @@
 
 const getTargetDurationMs = (length) => {
   if (length <= 0) return 0;
-  // Sub-linear scaling: crisp for short replies, brisk and smooth for long ones.
-  const raw = 650 + Math.sqrt(length) * 85;
-  return Math.min(Math.max(raw, 700), 5500);
+  // Balanced sub-linear curve: graceful & readable for short replies,
+  // silky and unhurried for medium/long answers.
+  const raw = 580 + Math.sqrt(length) * 95;
+  return Math.min(Math.max(raw, 680), 6800);
 };
 
 /**
