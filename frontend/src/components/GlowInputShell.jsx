@@ -12,7 +12,7 @@ export default function GlowInputShell({
     >
       {/* Card Surface */}
       <Component
-        className={`relative z-10 rounded-lg border bg-[var(--bg-input)] transition-colors duration-300 ${
+        className={`relative z-10 rounded-xl border bg-[var(--bg-input)] transition-colors duration-300 ${
           isHighlighted
             ? "border-[var(--border-strong,var(--border-light))]"
             : "border-[var(--border-light)]"
