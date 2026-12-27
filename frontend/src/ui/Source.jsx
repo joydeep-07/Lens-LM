@@ -7,6 +7,7 @@ import QrCode from "./QrCode";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
 import LazyImage from "../components/LazyImage";
+import GlowInputShell from "../components/GlowInputShell";
 
 const Source = ({ chatId, onChatCreated, files, setFiles }) => {
   const fileInputRef = useRef(null);
@@ -267,47 +268,39 @@ const Source = ({ chatId, onChatCreated, files, setFiles }) => {
         </AnimatePresence>
       </div>
 
-      {/* Bottom Floating Upload Capsule (aligned symmetrically with LHS ChatInput) */}
+      {/* Bottom Hero-styled Upload Input (aligned symmetrically with LHS ChatInput) */}
       <div className="relative z-20 shrink-0 px-3 pt-1 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-5">
-        <button
+        <GlowInputShell
+          as="button"
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={isUploading}
-          style={{
-            borderRadius: "var(--radius-pill)",
-            boxShadow: "var(--shadow-input)",
-          }}
-          className={`group flex min-h-[58px] w-full cursor-pointer items-center gap-2.5 border px-2.5 py-2 text-left backdrop-blur-xl transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[60px] sm:px-3 ${
-            isDragging
-              ? "border-dashed border-[var(--chat-accent)] bg-[var(--chat-accent-soft)]"
-              : "border-[var(--border-subtle)]/50 bg-[var(--bg-input)]"
-          }`}
+          isHighlighted={isDragging || isUploading}
+          surfaceClassName="flex min-h-[112px] w-full cursor-pointer flex-col items-center justify-center gap-2 border-dashed px-4 py-3 text-center active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 md:min-h-[126px] md:gap-2.5 md:px-5"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bg-hover)] text-[var(--icon-primary)] transition-transform duration-200">
+          {/* Centered Upload Icon Button (Neutral) */}
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-light)] bg-[var(--bg-hover)] text-[var(--text-main)] transition-all duration-150 group-hover:scale-105 group-active:scale-95 md:h-9 md:w-9">
             {isUploading ? (
-              <Loader2 size={18} className="animate-spin" />
+              <Loader2 size={16} className="animate-spin" />
             ) : (
-              <Plus size={20} strokeWidth={1.85} />
+              <Upload size={16} strokeWidth={2.1} />
             )}
           </span>
 
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[14.5px] font-normal text-[var(--text-primary)]">
+          {/* Centered Text */}
+          <div className="flex max-w-full flex-col items-center">
+            <p className="truncate text-sm font-normal leading-snug text-[var(--text-main)] md:text-[15px]">
               {isUploading
                 ? "Uploading files..."
                 : isDragging
                   ? "Drop files to upload"
                   : "Upload files or drag here"}
             </p>
-            <p className="truncate text-[9px] text-[var(--text-muted)]/80">
-              PDF, DOCX, TXT, MD, CSV, Code & Images
+            <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
+              PDF, DOCX, TXT, MD, CSV, Code &amp; Images
             </p>
           </div>
-
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bg-send-btn)] text-[var(--text-send-btn)] shadow-xs transition-opacity duration-150 group-hover:opacity-90">
-            <Upload size={17} strokeWidth={2} />
-          </span>
-        </button>
+        </GlowInputShell>
       </div>
     </div>
   );

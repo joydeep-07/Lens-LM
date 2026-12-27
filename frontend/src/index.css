@@ -122,7 +122,7 @@ button {
   --bg-main: #0b0b0b;
   --bg-secondary: #11141c;
   --bg-card: #0c0e14;
-  --bg-input: rgba(20, 22, 28, 0.95);
+--bg-input: rgba(12, 13, 16, 0.98);
   --bg-pill-active: rgba(22, 25, 35, 0.96);
   --bg-popover: rgba(17, 20, 28, 0.96);
   --bg-bubble-user: rgba(24, 27, 37, 0.95);

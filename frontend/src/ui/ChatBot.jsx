@@ -18,6 +18,7 @@ import Navbar from "../layouts/Navbar";
 import ChatThread from "../components/chat/ChatThread";
 import StarterPrompts from "../components/chat/StarterPrompts";
 import LevelTogglePills from "../components/chat/LevelTogglePills";
+import VoiceStatusPopup from "../components/chat/VoiceStatusPopup";
 
 const MODELS = ["Lens Mini", "Lens Pro", "Lens Ultra"];
 const LEVELS = ["High", "Medium", "Low"];
@@ -28,6 +29,7 @@ const ChatBot = () => {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const isLoadingRef = useRef(false);
   const [currentChatId, setCurrentChatId] = useState(null);
   const currentChatIdRef = useRef(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
@@ -37,6 +39,10 @@ const ChatBot = () => {
   useEffect(() => {
     currentChatIdRef.current = currentChatId;
   }, [currentChatId]);
+
+  useEffect(() => {
+    isLoadingRef.current = isLoading;
+  }, [isLoading]);
 
   // Shared files state between ChatBot and Source panel
   const [files, setFiles] = useState([]);
@@ -225,7 +231,7 @@ const ChatBot = () => {
   // Send message handler (returns reply payload for hands-free voice playback)
   const handleSend = async (textToSend = message, options = {}) => {
     const text = typeof textToSend === "string" ? textToSend : message;
-    if (!text.trim() || isLoading) return null;
+    if (!text.trim() || isLoadingRef.current) return null;
 
     if (isListening) {
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
@@ -243,6 +249,7 @@ const ChatBot = () => {
     setTypingMessageId(null);
     setMessages((prev) => [...prev, userMessage]);
     if (options.clearInput || text === message) setMessage("");
+    isLoadingRef.current = true;
     setIsLoading(true);
 
     try {
@@ -292,6 +299,7 @@ const ChatBot = () => {
       ]);
       return { text: fallbackText, isError: true };
     } finally {
+      isLoadingRef.current = false;
       setIsLoading(false);
     }
   };
@@ -420,6 +428,7 @@ const ChatBot = () => {
     } catch (error) {
       console.error("Failed to load chat data:", error);
     } finally {
+      isLoadingRef.current = false;
       setIsLoading(false);
     }
   }, [stopVoiceConversation]);
@@ -578,7 +587,13 @@ const ChatBot = () => {
             )}
           </AnimatePresence>
 
-          <ChatInput
+          <div className="relative">
+            <VoiceStatusPopup
+              isActive={isVoiceConversationActive}
+              voiceState={voiceState}
+              onEnd={stopVoiceConversation}
+            />
+            <ChatInput
             message={message}
             setMessage={setMessage}
             handleSend={() => handleSend(message)}
@@ -600,7 +615,6 @@ const ChatBot = () => {
             voiceState={voiceState}
             isVoiceConversationActive={isVoiceConversationActive}
             onToggleVoiceConversation={toggleVoiceConversation}
-            onStopVoiceConversation={stopVoiceConversation}
             onOpenUpload={() => {
               if (window.innerWidth < 768) {
                 setIsMobileSourceOpen(true);
@@ -608,7 +622,8 @@ const ChatBot = () => {
                 document.getElementById("source-file-input")?.click();
               }
             }}
-          />
+            />
+          </div>
         </div>
       </div>
 

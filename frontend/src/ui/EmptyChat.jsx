@@ -3,11 +3,6 @@ import { motion } from "framer-motion";
 import { useSelector } from "react-redux";
 import { getHeroContent } from "../utils/greeting";
 
-/**
- * Centered hero greeting shown when no messages exist in the active chat,
- * mirroring PaulHere's EmptyHeroState while preserving Lens LM's identity
- * and personalized greetings.
- */
 const EmptyChat = () => {
   const user = useSelector((state) => state.auth.user);
 
@@ -37,7 +32,7 @@ const EmptyChat = () => {
       <h1 className="font-heading max-w-lg text-[32px] font-light tracking-tight text-[var(--text-primary)] sm:text-[40px] md:text-[44px]">
         {heading}
       </h1>
-      <p className="mt-2.5 max-w-md text-[14px] leading-relaxed text-[var(--text-muted)] sm:text-[14.5px]">
+      <p className="mt-2.5 max-w-md text-[12px] font-medium leading-relaxed text-[var(--text-muted)]/70">
         {subtext}
       </p>
     </motion.div>

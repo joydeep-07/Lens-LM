@@ -9,43 +9,33 @@ import {
   Plus,
   SlidersHorizontal,
   Sparkles,
-  X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import GlowInputShell from "../components/GlowInputShell";
 
 const VOICE_STATE_META = {
   listening: {
     label: "Listening…",
-    dotClass: "bg-[var(--google-red)]",
-    barClass: "bg-[var(--google-red)]",
     btnClass:
       "bg-[var(--google-red)] text-white ring-2 ring-[var(--google-red)]/35",
   },
   processing: {
     label: "Processing speech…",
-    dotClass: "bg-[var(--google-yellow)]",
-    barClass: "bg-[var(--google-yellow)]",
     btnClass:
       "bg-[var(--chat-accent)] text-white ring-2 ring-[var(--chat-accent)]/35",
   },
   generating: {
     label: "Generating response…",
-    dotClass: "bg-[var(--chat-accent)]",
-    barClass: "bg-[var(--chat-accent)]",
     btnClass:
       "bg-[var(--chat-accent)] text-white ring-2 ring-[var(--chat-accent)]/35",
   },
   speaking: {
     label: "Speaking…",
-    dotClass: "bg-[var(--google-green)]",
-    barClass: "bg-[var(--google-green)]",
     btnClass:
       "bg-[var(--google-green)] text-white ring-2 ring-[var(--google-green)]/35",
   },
   resuming: {
     label: "Resuming listening…",
-    dotClass: "bg-[var(--chat-accent)]",
-    barClass: "bg-[var(--chat-accent)]",
     btnClass:
       "bg-[var(--chat-accent)] text-white ring-2 ring-[var(--chat-accent)]/35",
   },
@@ -158,7 +148,6 @@ const ChatInput = ({
   voiceState = "idle",
   isVoiceConversationActive = false,
   onToggleVoiceConversation,
-  onStopVoiceConversation,
   onOpenUpload,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -173,12 +162,16 @@ const ChatInput = ({
   const progressPercent = Math.min(Math.max(completedQuestions, 0), 10) / 10;
   const strokeDashoffset = circumference - progressPercent * circumference;
 
-  // Auto-expand textarea matching PaulHere's ChatInputCapsule
+  // Auto-expand textarea cleanly while keeping resting height matched with Source input
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
+    if (!message) {
+      el.style.height = "";
+      return;
+    }
     el.style.height = "auto";
-    const nextHeight = Math.min(132, Math.max(24, el.scrollHeight));
+    const nextHeight = Math.min(132, el.scrollHeight);
     el.style.height = `${nextHeight}px`;
   }, [message]);
 
@@ -256,51 +249,8 @@ const ChatInput = ({
   return (
     <div
       ref={containerRef}
-      className="relative mx-auto w-full max-w-2xl px-3 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-5"
+      className="relative w-full px-3 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-5"
     >
-      {/* Hands-Free Voice Conversation Status Pill */}
-      <AnimatePresence>
-        {isVoiceConversationActive && activeVoiceMeta && (
-          <motion.div
-            key="voice-status-pill"
-            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.96 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-2.5 flex justify-center"
-          >
-            <div
-              role="status"
-              aria-live="polite"
-              style={{ boxShadow: "var(--shadow-popover)" }}
-              className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-popover)] py-1.5 pr-1.5 pl-3.5 text-xs font-medium text-[var(--text-primary)] backdrop-blur-xl"
-            >
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span
-                  className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-70 ${activeVoiceMeta.dotClass}`}
-                />
-                <span
-                  className={`relative inline-flex h-2 w-2 rounded-full ${activeVoiceMeta.dotClass}`}
-                />
-              </span>
-              <span className="whitespace-nowrap">{activeVoiceMeta.label}</span>
-              <button
-                type="button"
-                onClick={() =>
-                  (onStopVoiceConversation || onToggleVoiceConversation)?.()
-                }
-                aria-label="End voice conversation"
-                title="End voice conversation"
-                className="flex h-6 cursor-pointer items-center gap-1 rounded-full bg-[var(--bg-hover)] px-2 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--google-red)]/15 hover:text-[var(--google-red)]"
-              >
-                <X size={12} strokeWidth={2.2} />
-                <span>End</span>
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* `+` Quick Actions Popover (Upload, Model, Response Depth & Progress) */}
       <AnimatePresence>
         {menuOpen && (
@@ -451,39 +401,17 @@ const ChatInput = ({
         )}
       </AnimatePresence>
 
-      {/* Main Floating Pill Input Capsule */}
-      <form
+      {/* Main Hero-styled Input Box */}
+      <GlowInputShell
+        as="form"
         onSubmit={handleSubmit}
-        style={{
-          borderRadius: "var(--radius-pill)",
-          boxShadow: "var(--shadow-input)",
-        }}
-        className="flex min-h-[58px] items-end gap-2 border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2.5 py-2 backdrop-blur-xl transition-colors duration-200 focus-within:border-[var(--border-strong)] sm:min-h-[60px] sm:px-3"
+        isHighlighted={isVoiceConversationActive || isListening}
+        surfaceClassName="flex min-h-[112px] flex-col justify-between md:min-h-[126px]"
       >
-        {/* Left `+` Action Button */}
-        <button
-          type="button"
-          onClick={toggleMenu}
-          aria-expanded={menuOpen}
-          aria-label="Attach files and chat options"
-          title="Add files, model & depth options"
-          className={`relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--icon-primary)] transition-all duration-200 hover:bg-[var(--bg-hover)] active:scale-95 ${
-            menuOpen ? "rotate-45 bg-[var(--bg-hover)]" : ""
-          }`}
-        >
-          <Plus size={20} strokeWidth={1.85} />
-          {filesCount > 0 && !menuOpen && (
-            <span
-              aria-hidden="true"
-              className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--chat-accent)] ring-2 ring-[var(--bg-input)]"
-            />
-          )}
-        </button>
-
         {/* Auto-expanding Textarea */}
         <textarea
           ref={textareaRef}
-          rows={1}
+          rows={2}
           value={message}
           onChange={(event) => {
             const next = event.target.value;
@@ -498,86 +426,109 @@ const ChatInput = ({
                 ? "Listening..."
                 : isLoading
                   ? "Thinking..."
-                  : "Ask anything about your files..."
+                  : "Ask anything about your documents..."
           }
           aria-label="Message Lens LM"
-          className="my-auto max-h-[132px] min-h-[24px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-6 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] disabled:opacity-50"
+          className="block w-full max-h-[132px] min-h-[64px] resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-sm leading-relaxed text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)] disabled:opacity-50 md:min-h-[76px] md:px-5 md:pt-4 md:pb-2 md:text-[15px]"
         />
 
-        {/* Right: Mic + Voice Conversation / Send Action Circle */}
-        <div className="flex shrink-0 items-center gap-1">
-          {!isVoiceConversationActive && (
-            <button
-              type="button"
-              onClick={onToggleVoice}
-              aria-label={isListening ? "Stop voice input" : "Voice input"}
-              title={isListening ? "Stop listening" : "Voice input"}
-              className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 hover:bg-[var(--bg-hover)] active:scale-95 ${
-                isListening
-                  ? "animate-pulse bg-[var(--google-red)]/15 text-[var(--google-red)]"
-                  : "text-[var(--icon-primary)] opacity-85 hover:opacity-100"
-              }`}
-            >
-              {isListening ? <MicOff size={18} /> : <Mic size={18} />}
-            </button>
-          )}
-
-          {hasText && !isVoiceConversationActive ? (
-            <motion.button
-              key="send-btn"
-              type="submit"
-              disabled={isLoading}
-              initial={{ scale: 0.85, opacity: 0.7 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.15 }}
-              aria-label="Send message"
-              title="Send message"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-send-btn)] text-[var(--text-send-btn)] shadow-sm transition-all duration-150 hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              <ArrowUp size={18} strokeWidth={2.3} />
-            </motion.button>
-          ) : (
-            <motion.button
-              key="voice-conversation-btn"
-              type="button"
-              onClick={onToggleVoiceConversation || onToggleVoice}
-              aria-pressed={isVoiceConversationActive}
-              aria-label={
-                isVoiceConversationActive
-                  ? "End voice conversation"
-                  : "Start voice conversation"
-              }
-              title={
-                isVoiceConversationActive
-                  ? `${activeVoiceMeta?.label || "Active"} — Click to end`
-                  : "Start hands-free voice conversation"
-              }
-              initial={{ scale: 0.85, opacity: 0.7 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.16 }}
-              className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-all duration-200 active:scale-95 ${
-                isVoiceConversationActive && activeVoiceMeta
-                  ? activeVoiceMeta.btnClass
-                  : isListening
-                    ? "bg-[var(--google-red)] text-white ring-2 ring-[var(--google-red)]/40"
-                    : "bg-[var(--bg-voice-btn)] text-[var(--text-voice-btn)] ring-1 ring-[var(--border-subtle)] hover:opacity-90"
-              }`}
-            >
-              <VoiceWaveIcon
-                animate={
-                  isVoiceConversationActive &&
-                  (voiceState === "listening" ||
-                    voiceState === "speaking" ||
-                    voiceState === "resuming" ||
-                    voiceState === "processing" ||
-                    voiceState === "generating")
-                }
-                speaking={voiceState === "speaking"}
+        {/* Bottom Actions Row (matching Hero.jsx) */}
+        <div className="flex h-[46px] shrink-0 items-center justify-between px-3 pb-3 md:h-[50px] md:px-4 md:pb-3.5">
+          {/* Left `+` Action Button */}
+          <button
+            type="button"
+            onClick={toggleMenu}
+            aria-expanded={menuOpen}
+            aria-label="Attach files and chat options"
+            title="Add files, model & depth options"
+            className={`relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-light)] text-[var(--text-main)] transition-all duration-200 hover:bg-[var(--bg-hover)] active:scale-95 md:h-9 md:w-9 ${
+              menuOpen ? "rotate-45 bg-[var(--bg-hover)]" : ""
+            }`}
+          >
+            <Plus size={17} strokeWidth={1.9} />
+            {filesCount > 0 && !menuOpen && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[var(--chat-accent)] ring-2 ring-[var(--bg-main)]"
               />
-            </motion.button>
-          )}
+            )}
+          </button>
+
+          {/* Right: Mic + Voice Conversation / Send Action Circle */}
+          <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+            {!isVoiceConversationActive && (
+              <button
+                type="button"
+                onClick={onToggleVoice}
+                aria-label={isListening ? "Stop voice input" : "Voice input"}
+                title={isListening ? "Stop listening" : "Voice input"}
+                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 hover:bg-[var(--bg-hover)] hover:text-[var(--text-main)] active:scale-95 md:h-9 md:w-9 ${
+                  isListening
+                    ? "animate-pulse bg-[var(--google-red)]/15 text-[var(--google-red)]"
+                    : "text-[var(--text-secondary)]"
+                }`}
+              >
+                {isListening ? <MicOff size={17} /> : <Mic size={17} />}
+              </button>
+            )}
+
+            {hasText && !isVoiceConversationActive ? (
+              <motion.button
+                key="send-btn"
+                type="submit"
+                disabled={isLoading}
+                initial={{ scale: 0.85, opacity: 0.7 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.15 }}
+                aria-label="Send message"
+                title="Send message"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--main)] shadow-md transition-all duration-150 hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:scale-100 md:h-9 md:w-9"
+              >
+                <ArrowUp size={18} strokeWidth={2.2} />
+              </motion.button>
+            ) : (
+              <motion.button
+                key="voice-conversation-btn"
+                type="button"
+                onClick={onToggleVoiceConversation || onToggleVoice}
+                aria-pressed={isVoiceConversationActive}
+                aria-label={
+                  isVoiceConversationActive
+                    ? "End voice conversation"
+                    : "Start voice conversation"
+                }
+                title={
+                  isVoiceConversationActive
+                    ? `${activeVoiceMeta?.label || "Active"} — Click to end`
+                    : "Start hands-free voice conversation"
+                }
+                initial={{ scale: 0.85, opacity: 0.7 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.16 }}
+                className={`relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full shadow-md transition-all duration-200 hover:scale-105 active:scale-95 md:h-9 md:w-9 ${
+                  isVoiceConversationActive && activeVoiceMeta
+                    ? activeVoiceMeta.btnClass
+                    : isListening
+                      ? "bg-[var(--google-red)] text-white ring-2 ring-[var(--google-red)]/40"
+                      : "bg-[var(--accent-primary)] text-[var(--main)] hover:opacity-90"
+                }`}
+              >
+                <VoiceWaveIcon
+                  animate={
+                    isVoiceConversationActive &&
+                    (voiceState === "listening" ||
+                      voiceState === "speaking" ||
+                      voiceState === "resuming" ||
+                      voiceState === "processing" ||
+                      voiceState === "generating")
+                  }
+                  speaking={voiceState === "speaking"}
+                />
+              </motion.button>
+            )}
+          </div>
         </div>
-      </form>
+      </GlowInputShell>
     </div>
   );
 };

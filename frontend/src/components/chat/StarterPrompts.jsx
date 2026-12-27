@@ -71,7 +71,7 @@ export default function StarterPrompts({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8 }}
       transition={{ duration: 0.24, ease: "easeOut" }}
-      className="mx-auto mb-3 w-full max-w-2xl px-2 sm:mb-3.5 sm:px-3"
+      className="mb-3 w-full px-3 sm:mb-3.5 sm:px-4"
     >
       <div
         className="relative flex flex-col gap-1"
