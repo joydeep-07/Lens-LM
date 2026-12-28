@@ -94,27 +94,27 @@ export default function ModelSelector({
         }}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-left transition-colors duration-150 hover:bg-[var(--bg-hover)]"
+        className="flex h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-left transition-colors duration-150 hover:bg-[var(--bg-hover)]"
       >
         <LazyImage
           src="/logo.svg"
           alt="Lens LM Logo"
-          width={24}
-          height={24}
+          width={22}
+          height={22}
           priority
-          className="mr-0.5 h-6 w-6 shrink-0 object-contain"
+          className="h-[22px] w-[22px] shrink-0 object-contain md:hidden"
         />
         <span className="font-heading whitespace-nowrap text-[18px] font-light leading-none tracking-tight text-[var(--text-primary)] sm:text-[20px]">
           Lens L<span className="text-[13px] sm:text-[14px]">M</span>
         </span>
-        <div className="">
-          <span className="whitespace-nowrap text-[14px] font-normal text-[var(--text-muted)]">
+        <div className="flex items-center gap-1 leading-none">
+          <span className="whitespace-nowrap text-[14px] font-normal leading-none text-[var(--text-muted)]">
             {activeShortModel}
           </span>
           <motion.span
             animate={{ rotate: open ? 180 : 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 30 }}
-            className="inline-flex shrink-0 text-[var(--icon-muted)]"
+            className="inline-flex shrink-0 items-center text-[var(--icon-muted)]"
           >
             <ChevronDown size={14} />
           </motion.span>

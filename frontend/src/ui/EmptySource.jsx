@@ -1,44 +1,40 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
-import Logo from "../components/Logo";
+import { useSelector } from "react-redux";
+import { getSourceHeroContent } from "../utils/greeting";
 
-const SUPPORTED_TYPES = ["PDF", "DOCX", "TXT", "MD", "Code", "Images"];
-
-/**
- * Centered empty state for the RHS Sources panel featuring Lens LM's animated
- * floating Logo component and paired Marcellus / Plus Jakarta Sans typography.
- */
 const EmptySource = () => {
+  const user = useSelector((state) => state.auth.user);
+
+  const firstName = useMemo(() => {
+    const fullName = user?.name || user?.fullName || "";
+    return fullName.trim().split(/\s+/)[0] || "";
+  }, [user?.name, user?.fullName]);
+
+  const { heading, subtext } = useMemo(
+    () => getSourceHeroContent(firstName),
+    [firstName],
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
+      exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28, ease: "easeOut" }}
-      className="flex h-full flex-col items-center justify-center px-6 py-8 text-center select-none"
+      className="flex flex-1 flex-col items-center justify-center px-5 py-8 text-center select-none"
     >
-      <div className="mb-6 flex items-center justify-center">
-        <Logo />
-      </div>
-
-      <h2 className="font-heading max-w-xs text-[24px] font-light tracking-tight text-[var(--text-primary)] sm:text-[26px]">
-        Add your sources
+      <img
+        src="/logo.svg"
+        alt="Lens LM"
+        className="mb-6 h-14 w-14 object-contain"
+      />
+      <h2 className="font-heading max-w-lg text-[32px] font-light tracking-tight text-[var(--text-primary)] sm:text-[40px] md:text-[44px]">
+        {heading}
       </h2>
-
-      <p className="mt-2 max-w-[270px] text-[13.5px] leading-relaxed text-[var(--text-muted)]">
-        Upload documents, notes, or code files to ground answers in your own
-        context.
+      <p className="mt-2.5 max-w-md text-[12px] font-medium leading-relaxed text-[var(--text-muted)]/70">
+        {subtext}
       </p>
-
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
-        {SUPPORTED_TYPES.map((type) => (
-          <span
-            key={type}
-            className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)]/60 px-2.5 py-1 text-[10.5px] font-medium tracking-wide text-[var(--text-muted)] backdrop-blur-sm"
-          >
-            {type}
-          </span>
-        ))}
-      </div>
     </motion.div>
   );
 };

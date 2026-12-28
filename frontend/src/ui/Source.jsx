@@ -9,6 +9,59 @@ import api from "../api/axios";
 import endpoints from "../api/endpoints";
 import LazyImage from "../components/LazyImage";
 import GlowInputShell from "../components/GlowInputShell";
+import StarterPrompts from "../components/chat/StarterPrompts";
+
+const DEFAULT_ACCEPT =
+  ".pdf,.txt,.doc,.docx,.md,.csv,.xls,.xlsx,.js,.py,.jsx,.html,.css";
+
+const IMAGE_EXTENSIONS = new Set([
+  "jpg",
+  "jpeg",
+  "png",
+  "gif",
+  "webp",
+  "bmp",
+  "svg",
+  "heic",
+  "heif",
+  "avif",
+  "tiff",
+  "tif",
+  "ico",
+]);
+
+const isImageFile = (file) => {
+  if (file?.type?.startsWith("image/")) return true;
+  const ext = file?.name?.split(".").pop()?.toLowerCase() || "";
+  return IMAGE_EXTENSIONS.has(ext);
+};
+
+const SOURCE_SUGGESTIONS = [
+  {
+    id: "upload-docs",
+    title: "Upload Resume",
+    mobileTitle: "Upload Resume",
+    description: "PDF, Word documents & text files",
+    icon: "docs",
+    accept: ".pdf,.doc,.docx,.txt,.md",
+  },
+  {
+    id: "upload-code",
+    title: "Import code files",
+    mobileTitle: "Import code files",
+    description: "JS, Python, HTML & CSS",
+    icon: "code",
+    accept: ".js,.jsx,.py,.html,.css",
+  },
+  {
+    id: "upload-data",
+    title: "Add spreadsheets",
+    mobileTitle: "Upload CSV or Excel files",
+    description: "CSV, XLS & XLSX tables",
+    icon: "data",
+    accept: ".csv,.xls,.xlsx,.txt",
+  },
+];
 
 const Source = ({
   chatId,
@@ -23,6 +76,12 @@ const Source = ({
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [indexingFileId, setIndexingFileId] = useState(null);
+
+  const openFilePicker = (accept = DEFAULT_ACCEPT) => {
+    if (!fileInputRef.current || isUploading) return;
+    fileInputRef.current.accept = accept || DEFAULT_ACCEPT;
+    fileInputRef.current.click();
+  };
 
   const handleManualIndex = async (fileId) => {
     if (!chatId || !fileId || indexingFileId === fileId) return;
@@ -45,7 +104,20 @@ const Source = ({
   };
 
   const handleFiles = async (selectedFiles) => {
-    const newFilesArray = Array.from(selectedFiles);
+    const incomingFiles = Array.from(selectedFiles);
+    if (incomingFiles.length === 0) return;
+
+    const newFilesArray = incomingFiles.filter((file) => !isImageFile(file));
+    const rejectedCount = incomingFiles.length - newFilesArray.length;
+
+    if (rejectedCount > 0) {
+      toast.error(
+        rejectedCount === incomingFiles.length
+          ? "Image uploads are not supported."
+          : `${rejectedCount} image${rejectedCount > 1 ? "s were" : " was"} skipped. Only documents, spreadsheets, and code files are supported.`,
+      );
+    }
+
     if (newFilesArray.length === 0) return;
 
     try {
@@ -180,16 +252,21 @@ const Source = ({
         ref={fileInputRef}
         type="file"
         multiple
-        accept=".pdf,.txt,.doc,.docx,.md,.csv,.xls,.xlsx,.jpg,.png,.js,.py,.jsx,.html,.css"
+        accept={DEFAULT_ACCEPT}
         className="hidden"
         onChange={(event) => {
           handleFiles(event.target.files);
           event.target.value = "";
+          event.target.accept = DEFAULT_ACCEPT;
         }}
       />
 
       {/* Middle Scrollable Area: Empty Hero vs Added Files */}
-      <div className="relative z-10 min-h-0 flex-1 overflow-y-auto px-3.5 pt-2 pb-4 sm:px-4">
+      <div
+        className={`relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto ${
+          isEmpty ? "" : "px-3.5 pt-2 pb-4 sm:px-4"
+        }`}
+      >
         <AnimatePresence mode="wait" initial={false}>
           {isEmpty ? (
             <EmptySource key="empty-source" />
@@ -344,39 +421,57 @@ const Source = ({
         </AnimatePresence>
       </div>
 
-      {/* Bottom Hero-styled Upload Input (aligned symmetrically with LHS ChatInput) */}
-      <div className="relative z-20 shrink-0 px-3 pt-1 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-5">
-        <GlowInputShell
-          as="button"
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={isUploading}
-          isHighlighted={isDragging || isUploading}
-          surfaceClassName="flex min-h-[112px] w-full cursor-pointer flex-col items-center justify-center gap-2 border-dashed px-4 py-3 text-center disabled:cursor-not-allowed disabled:opacity-60 md:min-h-[126px] md:gap-2.5 md:px-5"
-        >
-          {/* Centered Upload Icon Button (Neutral) */}
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-main)] transition-all duration-150 md:h-9 md:w-9">
-            {isUploading ? (
-              <Loader2 size={16} className="animate-spin" />
-            ) : (
-              <Upload size={16} strokeWidth={2.1} />
-            )}
-          </span>
+      {/* Bottom Dock: Quick Upload Prompts + Spacer (empty, desktop) + Upload Capsule aligned with LHS */}
+      <div className="relative z-20 shrink-0 pt-1">
+        <AnimatePresence>
+          {isEmpty && (
+            <div key="empty-source-dock" className="hidden md:block">
+              <StarterPrompts
+                disabled={isUploading}
+                suggestions={SOURCE_SUGGESTIONS}
+                onSelectSuggestion={(_, item) =>
+                  openFilePicker(item?.accept || DEFAULT_ACCEPT)
+                }
+              />
+              {/* Matches LHS LevelTogglePills height for parallel hero alignment */}
+              <div aria-hidden="true" className="mb-2 h-[32px]" />
+            </div>
+          )}
+        </AnimatePresence>
 
-          {/* Centered Text */}
-          <div className="flex max-w-full flex-col items-center">
-            <p className="truncate text-sm font-normal leading-snug text-[var(--text-main)] md:text-[15px]">
-              {isUploading
-                ? "Uploading files..."
-                : isDragging
-                  ? "Drop files to upload"
-                  : "Upload files or drag here"}
-            </p>
-            <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
-              PDF, DOCX, TXT, MD, CSV, Code &amp; Images
-            </p>
-          </div>
-        </GlowInputShell>
+        <div className="relative px-3 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-5">
+          <GlowInputShell
+            as="button"
+            type="button"
+            onClick={() => openFilePicker(DEFAULT_ACCEPT)}
+            disabled={isUploading}
+            isHighlighted={isDragging || isUploading}
+            surfaceClassName="flex min-h-[112px] w-full cursor-pointer flex-col items-center justify-center gap-2 border-dashed px-4 py-3 text-center disabled:cursor-not-allowed disabled:opacity-60 md:min-h-[126px] md:gap-2.5 md:px-5"
+          >
+            {/* Centered Upload Icon Button (Neutral) */}
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-main)] transition-all duration-150 md:h-9 md:w-9">
+              {isUploading ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Upload size={16} strokeWidth={2.1} />
+              )}
+            </span>
+
+            {/* Centered Text */}
+            <div className="flex max-w-full flex-col items-center">
+              <p className="truncate text-sm font-normal leading-snug text-[var(--text-main)] md:text-[15px]">
+                {isUploading
+                  ? "Uploading files..."
+                  : isDragging
+                    ? "Drop files to upload"
+                    : "Upload files or drag here"}
+              </p>
+              <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
+                PDF, DOCX, TXT, MD, CSV, Excel &amp; Code
+              </p>
+            </div>
+          </GlowInputShell>
+        </div>
       </div>
     </div>
   );

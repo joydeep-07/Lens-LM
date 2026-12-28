@@ -160,3 +160,115 @@ export const getHeroContent = (firstName = "", options = {}) => {
     period,
   };
 };
+
+const SOURCE_TIME_TEMPLATES = {
+  morning: [
+    {
+      heading: () => "Fresh files first!",
+      subtext:
+        "Start your morning with clarity. Drop in PDFs, notes, or reports and I'll ground every answer in your own files.",
+    },
+    {
+      heading: () => "Morning reading?",
+      subtext:
+        "Skip skimming dense pages before coffee. Upload your documents below and let me pull the facts that matter.",
+    },
+    {
+      heading: () => "Feed me docs!",
+      subtext:
+        "Hand over today's papers, contracts, or spreadsheets so your chat starts with crisp, accurate context.",
+    },
+  ],
+  afternoon: [
+    {
+      heading: () => "Drop it right in!",
+      subtext:
+        "Got a long report slowing your afternoon down? Add your files here and I'll keep every answer grounded in them.",
+    },
+    {
+      heading: () => "Load your context!",
+      subtext:
+        "Upload research notes, code files, or CSVs to turn scattered midday reading into clear, instant reference.",
+    },
+    {
+      heading: () => "Sources ready!",
+      subtext:
+        "Whether you're studying or reviewing a deck, drop your files below and ask with full document precision.",
+    },
+  ],
+  evening: [
+    {
+      heading: () => "Toss in the files!",
+      subtext:
+        "Powering through one last review? Upload your docs below and I'll extract the key highlights in seconds.",
+    },
+    {
+      heading: () => "Lighten the load!",
+      subtext:
+        "No need to scan endless paragraphs tonight. Add your source documents and get grounded answers right away.",
+    },
+    {
+      heading: () => "One last doc?",
+      subtext:
+        "Drop the file you've been meaning to read all day—I'll index it so you can wrap up fast.",
+    },
+  ],
+  night: [
+    {
+      heading: () => "Late-night files?",
+      subtext:
+        "Upload dense textbooks, notes, or code files here and I'll stay wide awake to help you sift through every page.",
+    },
+    {
+      heading: () => "Drop the textbook!",
+      subtext:
+        "Quiet hours are built for deep focus. Add your sources below and let's turn long chapters into clean takeaways.",
+    },
+    {
+      heading: () => "Night stack ready!",
+      subtext:
+        "Toss in PDFs, markdown notes, or code files so every late-night question pulls straight from your files.",
+    },
+  ],
+};
+
+const SOURCE_ANYTIME_TEMPLATES = [
+  {
+    heading: () => "Add your sources",
+    subtext:
+      "Upload documents, notes, or code files to ground answers in your own context.",
+  },
+  {
+    heading: () => "Build your context",
+    subtext:
+      "Drop PDFs, Word docs, spreadsheets, or source code below so every reply cites what you actually uploaded.",
+  },
+  {
+    heading: () => "Bring your files",
+    subtext:
+      "Your answers get sharper with real context. Upload papers, notes, or spreadsheets to index them in seconds.",
+  },
+  {
+    heading: () => "Start with a file",
+    subtext:
+      "Attach research papers, messy notes, or codebases here and turn raw pages into instant, reliable answers.",
+  },
+  {
+    heading: () => "Drop in a source",
+    subtext:
+      "Share any document, sheet, or code file below—I'll read it carefully so you can ask anything about it.",
+  },
+];
+
+export const getSourceHeroContent = (firstName = "", options = {}) => {
+  const hour = options.hour ?? new Date().getHours();
+  const period = getTimePeriod(hour);
+  return getHeroContent(firstName, {
+    ...options,
+    hour,
+    customTemplates: {
+      time: SOURCE_TIME_TEMPLATES[period],
+      anytime: SOURCE_ANYTIME_TEMPLATES,
+    },
+  });
+};

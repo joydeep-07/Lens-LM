@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { FileText, Search, Sparkles } from "lucide-react";
+import {
+  FileCode2,
+  FileSpreadsheet,
+  FileText,
+  Search,
+  Sparkles,
+} from "lucide-react";
 
 const ROW_HEIGHT = 44;
 const ROW_GAP = 4;
@@ -39,9 +45,14 @@ function PromptIcon({ icon }) {
 
   switch (icon) {
     case "summary":
+    case "docs":
       return <FileText {...iconProps} />;
     case "explain":
       return <Sparkles {...iconProps} />;
+    case "code":
+      return <FileCode2 {...iconProps} />;
+    case "data":
+      return <FileSpreadsheet {...iconProps} />;
     case "search":
     default:
       return <Search {...iconProps} />;
@@ -101,7 +112,7 @@ export default function StarterPrompts({
             onMouseEnter={() => setHoveredIndex(index)}
             onFocus={() => setHoveredIndex(index)}
             onBlur={() => setHoveredIndex(null)}
-            onClick={() => onSelectSuggestion?.(item.title)}
+            onClick={() => onSelectSuggestion?.(item.title, item)}
             className="group relative z-10 flex h-[44px] w-full cursor-pointer items-center gap-3.5 rounded-xl px-3 text-left transition-transform duration-150 ease-out active:scale-[0.995] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span className="flex h-6 w-6 shrink-0 items-center justify-center">

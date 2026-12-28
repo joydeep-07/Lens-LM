@@ -24,6 +24,7 @@ const PopupModal = ({
   showName = false,
   alwaysShowName = false,
   hideNameOnLaptop = false,
+  desktopExpanded = false,
   size = "md",
   triggerClassName = "",
   labelClassName = "",
@@ -220,14 +221,18 @@ const PopupModal = ({
   }, [killAnimations]);
 
   const widthClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
-  const defaultTriggerClass =
-    "w-full p-2.5 rounded-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-main)] transition-colors flex items-center justify-start md:justify-center gap-2 cursor-pointer";
+  const isSidebarItem = hideNameOnLaptop || desktopExpanded;
+  const defaultTriggerClass = isSidebarItem
+    ? "w-full p-2.5 md:p-0 md:h-9 rounded-sm md:rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-main)] transition-colors flex items-center justify-start gap-2 md:gap-1.5 cursor-pointer md:pr-2.5 overflow-hidden"
+    : "w-full p-2.5 rounded-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-main)] transition-colors flex items-center justify-start md:justify-center gap-2 cursor-pointer";
 
   const resolvedLabelVisibility = alwaysShowName
     ? ""
-    : hideNameOnLaptop
-      ? "lg:hidden"
-      : "hidden lg:inline";
+    : desktopExpanded
+      ? "whitespace-nowrap"
+      : hideNameOnLaptop
+        ? "whitespace-nowrap md:hidden"
+        : "hidden lg:inline";
 
   const hasTrigger = Boolean(Icon || dotColor || showName || triggerClassName);
 
@@ -251,7 +256,14 @@ const PopupModal = ({
             {dotColor && (
               <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} />
             )}
-            {Icon && <Icon size={14} className="shrink-0" />}
+            {Icon &&
+              (isSidebarItem && !triggerClassName ? (
+                <span className="flex shrink-0 items-center justify-center md:h-9 md:w-10">
+                  <Icon size={14} className="shrink-0" />
+                </span>
+              ) : (
+                <Icon size={14} className="shrink-0" />
+              ))}
             {showName && (
               <span
                 className={`${labelClassName || "text-sm font-medium"} ${resolvedLabelVisibility}`}

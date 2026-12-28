@@ -6,7 +6,6 @@ import {
   Mic,
   MicOff,
   Paperclip,
-  Plus,
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
@@ -293,7 +292,7 @@ const ChatInput = ({
                     Add source files
                   </div>
                   <p className="truncate text-[11px] text-[var(--text-muted)]">
-                    PDF, DOCX, TXT, code & images
+                    PDF, DOCX, TXT, CSV & code
                   </p>
                 </div>
               </div>
@@ -444,18 +443,35 @@ const ChatInput = ({
 
         {/* Bottom Actions Row (matching Hero.jsx) */}
         <div className="flex h-[46px] shrink-0 items-center justify-between px-3 pb-3 md:h-[50px] md:px-4 md:pb-3.5">
-          {/* Left `+` Action Button */}
+          {/* Mobile: Attach icon opens the Sources panel directly */}
+          <button
+            type="button"
+            onClick={() => onOpenUpload?.()}
+            aria-label="Open sources panel"
+            title="Sources"
+            className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-light)] text-[var(--text-main)] transition-colors duration-200 hover:bg-[var(--bg-hover)] active:scale-95 md:hidden"
+          >
+            <Paperclip size={16} strokeWidth={1.9} />
+            {filesCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[var(--chat-accent)] ring-2 ring-[var(--bg-main)]"
+              />
+            )}
+          </button>
+
+          {/* Desktop: Options icon toggles the files, model & depth popover */}
           <button
             type="button"
             onClick={toggleMenu}
             aria-expanded={menuOpen}
             aria-label="Attach files and chat options"
             title="Add files, model & depth options"
-            className={`relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-light)] text-[var(--text-main)] transition-all duration-200 hover:bg-[var(--bg-hover)] active:scale-95 md:h-9 md:w-9 ${
-              menuOpen ? "rotate-45 bg-[var(--bg-hover)]" : ""
+            className={`relative hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-main)] transition-colors duration-200 hover:bg-[var(--bg-hover)] active:scale-95 md:flex ${
+              menuOpen ? "bg-[var(--bg-hover)]" : ""
             }`}
           >
-            <Plus size={17} strokeWidth={1.9} />
+            <SlidersHorizontal size={16} strokeWidth={1.9} />
             {filesCount > 0 && !menuOpen && (
               <span
                 aria-hidden="true"

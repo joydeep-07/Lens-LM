@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   MessageSquare,
   User,
@@ -8,6 +9,7 @@ import {
   Volume2,
   CircleCheckBig,
   ChevronLeft,
+  PanelLeftClose,
 } from "lucide-react";
 import ThemeToggle from "../components/ThemeToggle";
 import PopupModal from "../components/PopupModal";
@@ -49,6 +51,7 @@ const MobileDrawerModalItem = ({
   icon,
   title,
   ariaLabel,
+  desktopExpanded = false,
   children,
 }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -64,14 +67,15 @@ const MobileDrawerModalItem = ({
     <>
       <div
         onClickCapture={handleMobileCapture}
-        className="w-full md:w-auto flex"
+        className="w-full flex"
       >
         <PopupModal
           icon={icon}
           title={title}
           ariaLabel={ariaLabel || title}
           showName={true}
-          hideNameOnLaptop={true}
+          hideNameOnLaptop={!desktopExpanded}
+          desktopExpanded={desktopExpanded}
           size="panel"
         >
           {children}
@@ -100,6 +104,8 @@ const SidePanel = ({
   onResumeChat,
   onSelectChat,
   selectedChatId = null,
+  isDesktopExpanded = false,
+  onToggleDesktopSidebar,
 }) => {
   const navigate = useNavigate();
   const isMobile = useIsMobile(MOBILE_BREAKPOINT_PX);
@@ -113,9 +119,9 @@ const SidePanel = ({
   };
 
   return (
-    <div className="w-full md:w-12 h-full overflow-hidden flex flex-col justify-between items-start md:items-center py-4 bg-transparent">
+    <div className="w-full h-full overflow-hidden flex flex-col justify-between items-start py-4 md:pt-3.5 md:pb-4 bg-transparent">
       {/* Top Section: Brand, New Chat & Scrollable Navigation/History */}
-      <div className="flex flex-col items-start md:items-center w-full md:w-auto flex-1 min-h-0 min-w-0">
+      <div className="flex flex-col items-start w-full flex-1 min-h-0 min-w-0">
         <div className="flex w-full shrink-0 items-center justify-between px-4 pb-3 md:hidden">
           <div className="flex items-center gap-2.5">
             <LazyImage
@@ -141,26 +147,80 @@ const SidePanel = ({
           )}
         </div>
 
-        <div className="flex flex-col items-start md:items-center gap-0 w-full flex-1 min-h-0 px-3.5 md:px-2">
-          {/* New Chat Button (Fixed) */}
-          <div className="shrink-0 w-full flex pb-3 items-center md:justify-center md:pb-2">
+        <div className="flex flex-col items-start gap-0 w-full flex-1 min-h-0 px-3.5 md:px-3">
+          {/* Brand Logo Toggle + New Chat Button (Fixed) */}
+          <div className="shrink-0 w-full flex-col gap-4 md:gap-2.5 flex pb-3 items-center md:items-start md:pb-2.5">
+            {/* Desktop top-left logo toggle aligned with Navbar ModelSelector (pt-3.5 + h-[38px]) */}
+            <div className="hidden md:flex h-[38px] w-full items-center justify-between">
+              <button
+                type="button"
+                onClick={onToggleDesktopSidebar}
+                aria-expanded={isDesktopExpanded}
+                aria-label={
+                  isDesktopExpanded ? "Close sidebar" : "Open sidebar"
+                }
+                title={isDesktopExpanded ? "Close sidebar" : "Open sidebar"}
+                className="flex h-[38px] w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 hover:bg-[var(--bg-hover,var(--bg-card))] active:scale-95"
+              >
+                <LazyImage
+                  src="/logo.svg"
+                  alt="Lens LM Logo"
+                  width={24}
+                  height={24}
+                  priority
+                  className="h-6 w-6 shrink-0 object-contain"
+                />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isDesktopExpanded && (
+                  <motion.button
+                    key="sidebar-collapse-btn"
+                    type="button"
+                    onClick={onToggleDesktopSidebar}
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    aria-label="Close sidebar"
+                    title="Close sidebar"
+                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--icon-muted,var(--text-muted))] transition-colors hover:bg-[var(--bg-hover,var(--bg-secondary))] hover:text-[var(--icon-primary,var(--text-main))]"
+                  >
+                    <PanelLeftClose size={16} strokeWidth={1.85} />
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Mobile logo (preserved) */}
+            <LazyImage
+              src="/logo.svg"
+              alt="Lens LM Logo"
+              width={24}
+              height={24}
+              priority
+              className="mr-0.5 h-6 w-6 shrink-0 object-contain md:hidden"
+            />
+
             <NewChatButton
               onClick={onNewChat}
               showName={true}
-              hideNameOnLaptop={true}
+              hideNameOnLaptop={!isDesktopExpanded}
+              desktopExpanded={isDesktopExpanded}
             />
           </div>
 
           {/* Scrollable Middle Box */}
-          <div className="w-full flex-1 min-h-0 border-y py-2.5 border-[var(--border-subtle,var(--border-light))] overflow-y-auto overscroll-contain pr-0.5">
-            <div className="flex flex-col gap-2 w-full items-start md:items-center">
-              <div className="hidden md:flex md:w-auto items-center justify-center">
+          <div className="w-full flex-1 min-h-0 border-y py-2.5 border-[var(--border-subtle,var(--border-light))] overflow-y-auto overflow-x-hidden overscroll-contain pr-0.5">
+            <div className="flex flex-col gap-2 w-full items-start">
+              <div className="hidden md:flex md:w-full items-center justify-start">
                 <PopupModal
                   icon={MessageSquare}
                   title="Chat History"
                   ariaLabel="Chat History"
                   showName={true}
-                  hideNameOnLaptop={true}
+                  hideNameOnLaptop={!isDesktopExpanded}
+                  desktopExpanded={isDesktopExpanded}
                   size="panel"
                 >
                   <ChatHistory onResumeChat={onResumeChat} />
@@ -172,6 +232,7 @@ const SidePanel = ({
                 icon={LayoutDashboard}
                 title="Documents"
                 ariaLabel="Documents"
+                desktopExpanded={isDesktopExpanded}
               >
                 <Files />
               </MobileDrawerModalItem>
@@ -181,6 +242,7 @@ const SidePanel = ({
                 icon={CircleCheckBig}
                 title="Rules Settings"
                 ariaLabel="Rules Settings"
+                desktopExpanded={isDesktopExpanded}
               >
                 <Rules />
               </MobileDrawerModalItem>
@@ -190,6 +252,7 @@ const SidePanel = ({
                 icon={Volume2}
                 title="Voice Settings"
                 ariaLabel="Voice Settings"
+                desktopExpanded={isDesktopExpanded}
               >
                 <VoiceSelector
                   selectedVoiceId={selectedVoiceId}
@@ -198,7 +261,7 @@ const SidePanel = ({
               </MobileDrawerModalItem>
             </div>
 
-            {/* Mobile Chat History */}
+            {/* Mobile Chat History (preserved) */}
             <div className="flex md:hidden flex-col w-full min-w-0 pt-2">
               <MobileChatHistory
                 selectedChatId={selectedChatId}
@@ -212,19 +275,24 @@ const SidePanel = ({
       </div>
 
       {/* Bottom Section: Theme, Settings, Profile (Fixed) */}
-      <div className="shrink-0 flex flex-col items-start md:items-center gap-1.5 w-full pt-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] px-3.5 md:px-2 bg-transparent">
-        <ThemeToggle showName={true} hideNameOnLaptop={true} />
+      <div className="shrink-0 flex flex-col items-start gap-1.5 w-full pt-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] px-3.5 md:px-3 bg-transparent">
+        <ThemeToggle
+          showName={true}
+          hideNameOnLaptop={!isDesktopExpanded}
+          desktopExpanded={isDesktopExpanded}
+        />
 
         <div
           onClickCapture={handleMobileProfileRedirect}
-          className="w-full md:w-auto flex"
+          className="w-full flex"
         >
           <PopupModal
             icon={Settings}
             title="Settings"
             ariaLabel="Settings"
             showName={true}
-            hideNameOnLaptop={true}
+            hideNameOnLaptop={!isDesktopExpanded}
+            desktopExpanded={isDesktopExpanded}
             size="panel"
           >
             <Settings69 />
@@ -233,14 +301,15 @@ const SidePanel = ({
 
         <div
           onClickCapture={handleMobileProfileRedirect}
-          className="w-full md:w-auto flex"
+          className="w-full flex"
         >
           <PopupModal
             icon={User}
             title="Profile"
             ariaLabel="Profile"
             showName={true}
-            hideNameOnLaptop={true}
+            hideNameOnLaptop={!isDesktopExpanded}
+            desktopExpanded={isDesktopExpanded}
             size="panel"
           >
             <Profile />

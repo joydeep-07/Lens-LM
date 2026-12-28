@@ -3,7 +3,14 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Logs, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { toast } from "sonner";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
@@ -30,6 +37,59 @@ import VoiceStatusPopup from "../components/chat/VoiceStatusPopup";
 const MODELS = ["Lens Mini", "Lens Pro", "Lens Ultra"];
 const LEVELS = ["High", "Medium", "Low"];
 
+const MIN_CHAT_WIDTH = 40;
+const MAX_CHAT_WIDTH = 75;
+const DEFAULT_CHAT_WIDTH = 70;
+const MAX_OVERSCROLL = 2.2;
+
+const SIDEBAR_WIDTH_COLLAPSED = 64;
+const SIDEBAR_WIDTH_EXPANDED = 248;
+
+const SIDEBAR_SPRING = {
+  type: "spring",
+  stiffness: 380,
+  damping: 36,
+  mass: 0.85,
+};
+
+const RESIZE_SPRING = {
+  stiffness: 600,
+  damping: 44,
+  mass: 0.45,
+  restDelta: 0.01,
+  restSpeed: 0.01,
+};
+
+const DIVIDER_HANDLE_SPRING = {
+  type: "spring",
+  stiffness: 520,
+  damping: 34,
+  mass: 0.6,
+};
+
+const clampChatWidth = (value) =>
+  Math.min(MAX_CHAT_WIDTH, Math.max(MIN_CHAT_WIDTH, value));
+
+const getInitialChatWidth = () => {
+  if (typeof window === "undefined") return DEFAULT_CHAT_WIDTH;
+  const savedWidth = parseFloat(sessionStorage.getItem("chatLeftWidth"));
+  return Number.isFinite(savedWidth)
+    ? clampChatWidth(savedWidth)
+    : DEFAULT_CHAT_WIDTH;
+};
+
+const applyRubberBand = (value, min, max, maxOverscroll = MAX_OVERSCROLL) => {
+  if (value < min) {
+    const over = min - value;
+    return min - maxOverscroll * (1 - Math.exp(-over / 14));
+  }
+  if (value > max) {
+    const over = value - max;
+    return max + maxOverscroll * (1 - Math.exp(-over / 14));
+  }
+  return value;
+};
+
 const ChatBot = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -52,11 +112,9 @@ const ChatBot = () => {
   const [currentChatId, setCurrentChatId] = useState(null);
   const currentChatIdRef = useRef(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
-  const [selectedVoiceIdOverride, setSelectedVoiceIdOverride] = useState(
-    getInitialVoiceId,
-  );
-  const selectedVoiceId =
-    voicePrefs.selectedVoiceId || selectedVoiceIdOverride;
+  const [selectedVoiceIdOverride, setSelectedVoiceIdOverride] =
+    useState(getInitialVoiceId);
+  const selectedVoiceId = voicePrefs.selectedVoiceId || selectedVoiceIdOverride;
   const setSelectedVoiceId = (next) => setSelectedVoiceIdOverride(next);
   const [typingMessageId, setTypingMessageId] = useState(null);
   const [sourcePanelOverride, setSourcePanelOverride] = useState(null);
@@ -128,6 +186,13 @@ const ChatBot = () => {
   // Mobile drawer states
   const [isMobileSourceOpen, setIsMobileSourceOpen] = useState(false);
   const [isMobileSidePanelOpen, setIsMobileSidePanelOpen] = useState(false);
+
+  // Desktop left sidebar expanded/collapsed state
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(false);
+  const toggleDesktopSidebar = useCallback(
+    () => setIsDesktopSidebarOpen((prev) => !prev),
+    [],
+  );
 
   useEffect(() => {
     if (!isMobileSidePanelOpen && !isMobileSourceOpen) return;
@@ -256,20 +321,60 @@ const ChatBot = () => {
     10,
   );
 
-  // Initialize state from sessionStorage if available, default to 70
-  const [leftWidth, setLeftWidth] = useState(() => {
-    const savedWidth = sessionStorage.getItem("chatLeftWidth");
-    return savedWidth ? parseFloat(savedWidth) : 70;
-  });
+  // Initialize Motion-driven width from sessionStorage if available, default to 70
+  const prefersReducedMotion = useReducedMotion();
+  const layoutContainerRef = useRef(null);
+  const workspaceRef = useRef(null);
+  const [initialChatWidth] = useState(getInitialChatWidth);
+  const leftWidthTarget = useMotionValue(initialChatWidth);
+  const smoothLeftWidth = useSpring(leftWidthTarget, RESIZE_SPRING);
+  const desktopChatWidthVar = useTransform(smoothLeftWidth, (v) => `${v}%`);
+  const [isResizing, setIsResizing] = useState(false);
+  const [isDividerHovered, setIsDividerHovered] = useState(false);
 
   const isDragging = useRef(false);
+  const dragStartRef = useRef({
+    pointerX: 0,
+    startWidth: DEFAULT_CHAT_WIDTH,
+    containerWidth: 1,
+  });
 
   const handleDividerPointerDown = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.pointerType === "mouse") e.preventDefault();
+
+    const containerWidth =
+      workspaceRef.current?.getBoundingClientRect().width ||
+      layoutContainerRef.current?.getBoundingClientRect().width ||
+      window.innerWidth ||
+      1;
+    const currentWidth = clampChatWidth(leftWidthTarget.get());
+
+    dragStartRef.current = {
+      pointerX: e.clientX,
+      startWidth: currentWidth,
+      containerWidth,
+    };
     isDragging.current = true;
+    setIsResizing(true);
     document.body.style.cursor = "col-resize";
     document.body.style.userSelect = "none";
-    e.currentTarget?.setPointerCapture?.(e.pointerId);
+    try {
+      e.currentTarget?.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Ignore pointer capture errors on synthetic events
+    }
   };
+
+  const handleDividerDoubleClick = useCallback(() => {
+    if (prefersReducedMotion) {
+      leftWidthTarget.jump(DEFAULT_CHAT_WIDTH);
+      smoothLeftWidth.jump(DEFAULT_CHAT_WIDTH);
+    } else {
+      leftWidthTarget.set(DEFAULT_CHAT_WIDTH);
+    }
+    sessionStorage.setItem("chatLeftWidth", String(DEFAULT_CHAT_WIDTH));
+  }, [leftWidthTarget, smoothLeftWidth, prefersReducedMotion]);
 
   const handleCopy = async (text, index) => {
     try {
@@ -284,29 +389,46 @@ const ChatBot = () => {
     }
   };
 
-  const handlePointerMove = useCallback((e) => {
-    if (!isDragging.current) return;
-    const clientX = e.clientX ?? e.touches?.[0]?.clientX;
-    if (typeof clientX !== "number") return;
-    const newWidth = (clientX / window.innerWidth) * 100;
+  const handlePointerMove = useCallback(
+    (e) => {
+      if (!isDragging.current) return;
+      const clientX = e.clientX ?? e.touches?.[0]?.clientX;
+      if (typeof clientX !== "number") return;
 
-    if (newWidth >= 40 && newWidth <= 75) {
-      setLeftWidth(newWidth);
-    }
-  }, []);
+      const { pointerX, startWidth, containerWidth } = dragStartRef.current;
+      const deltaPct = ((clientX - pointerX) / containerWidth) * 100;
+      const rawWidth = startWidth + deltaPct;
+
+      if (prefersReducedMotion) {
+        const clamped = clampChatWidth(rawWidth);
+        leftWidthTarget.jump(clamped);
+        smoothLeftWidth.jump(clamped);
+        return;
+      }
+
+      leftWidthTarget.set(
+        applyRubberBand(rawWidth, MIN_CHAT_WIDTH, MAX_CHAT_WIDTH),
+      );
+    },
+    [leftWidthTarget, smoothLeftWidth, prefersReducedMotion],
+  );
 
   const handlePointerUp = useCallback(() => {
-    if (isDragging.current) {
-      isDragging.current = false;
-      document.body.style.cursor = "default";
-      document.body.style.userSelect = "auto";
+    if (!isDragging.current) return;
+    isDragging.current = false;
+    setIsResizing(false);
+    document.body.style.cursor = "";
+    document.body.style.userSelect = "";
 
-      setLeftWidth((currentWidth) => {
-        sessionStorage.setItem("chatLeftWidth", currentWidth);
-        return currentWidth;
-      });
+    const clamped = clampChatWidth(leftWidthTarget.get());
+    if (prefersReducedMotion) {
+      leftWidthTarget.jump(clamped);
+      smoothLeftWidth.jump(clamped);
+    } else {
+      leftWidthTarget.set(clamped);
     }
-  }, []);
+    sessionStorage.setItem("chatLeftWidth", clamped.toFixed(2));
+  }, [leftWidthTarget, smoothLeftWidth, prefersReducedMotion]);
 
   useEffect(() => {
     window.addEventListener("pointermove", handlePointerMove);
@@ -316,6 +438,11 @@ const ChatBot = () => {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("pointercancel", handlePointerUp);
+      if (isDragging.current) {
+        isDragging.current = false;
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
+      }
     };
   }, [handlePointerMove, handlePointerUp]);
 
@@ -532,49 +659,52 @@ const ChatBot = () => {
   };
 
   // Fetch messages and files when choosing an existing chat from the Chat History
-  const handleResumeChat = useCallback(async (chatId) => {
-    if (!chatId) return;
+  const handleResumeChat = useCallback(
+    async (chatId) => {
+      if (!chatId) return;
 
-    stopVoiceConversation();
-    stopActiveAudio();
-    stopBrowserSpeech();
-    setSpeakingIndex(null);
-    setAudioLoadingIndex(null);
-    setTypingMessageId(null);
-    currentChatIdRef.current = chatId;
-    setCurrentChatId(chatId);
-    window.dispatchEvent(new CustomEvent("close-popup-modal"));
-    setIsMobileSidePanelOpen(false);
-    setIsMobileSourceOpen(false);
-    setIsSourcePanelOpen(docPrefs.defaultSourcePanel !== "closed");
+      stopVoiceConversation();
+      stopActiveAudio();
+      stopBrowserSpeech();
+      setSpeakingIndex(null);
+      setAudioLoadingIndex(null);
+      setTypingMessageId(null);
+      currentChatIdRef.current = chatId;
+      setCurrentChatId(chatId);
+      window.dispatchEvent(new CustomEvent("close-popup-modal"));
+      setIsMobileSidePanelOpen(false);
+      setIsMobileSourceOpen(false);
+      setIsSourcePanelOpen(docPrefs.defaultSourcePanel !== "closed");
 
-    try {
-      setIsLoading(true);
-      const response = await api.get(endpoints.getChat(chatId));
-      const chat = response.data.chat;
-      if (chat) {
-        const formattedMessages = Array.isArray(chat.messages)
-          ? chat.messages.map((msg, idx) => ({
-              id: msg._id || msg.id || `${chatId}-${idx}`,
-              sender: msg.role === "user" ? "user" : "bot",
-              text: msg.content,
-              role: msg.role,
-              createdAt: msg.createdAt,
-            }))
-          : [];
-        setMessages(formattedMessages);
-        setFiles(Array.isArray(chat.files) ? chat.files : []);
-      } else {
-        setMessages([]);
-        setFiles([]);
+      try {
+        setIsLoading(true);
+        const response = await api.get(endpoints.getChat(chatId));
+        const chat = response.data.chat;
+        if (chat) {
+          const formattedMessages = Array.isArray(chat.messages)
+            ? chat.messages.map((msg, idx) => ({
+                id: msg._id || msg.id || `${chatId}-${idx}`,
+                sender: msg.role === "user" ? "user" : "bot",
+                text: msg.content,
+                role: msg.role,
+                createdAt: msg.createdAt,
+              }))
+            : [];
+          setMessages(formattedMessages);
+          setFiles(Array.isArray(chat.files) ? chat.files : []);
+        } else {
+          setMessages([]);
+          setFiles([]);
+        }
+      } catch (error) {
+        console.error("Failed to load chat data:", error);
+      } finally {
+        isLoadingRef.current = false;
+        setIsLoading(false);
       }
-    } catch (error) {
-      console.error("Failed to load chat data:", error);
-    } finally {
-      isLoadingRef.current = false;
-      setIsLoading(false);
-    }
-  }, [stopVoiceConversation, docPrefs.defaultSourcePanel]);
+    },
+    [stopVoiceConversation, docPrefs.defaultSourcePanel],
+  );
 
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
@@ -624,8 +754,13 @@ const ChatBot = () => {
 
   const isEmpty = messages.length === 0;
 
+  const isDividerActive = isResizing || isDividerHovered;
+
   return (
-    <div className="lens-chat-surface relative flex h-[100dvh] w-full overflow-hidden bg-[var(--bg-main)] text-[var(--text-primary)] antialiased selection:bg-[var(--chat-accent-soft)] selection:text-[var(--text-primary)]">
+    <div
+      ref={layoutContainerRef}
+      className="lens-chat-surface relative flex h-[100dvh] w-full overflow-hidden bg-[var(--bg-main)] text-[var(--text-primary)] antialiased selection:bg-[var(--chat-accent-soft)] selection:text-[var(--text-primary)]"
+    >
       {/* Single Seamless Theme-Aware Ambient Bottom Glow across LHS & RHS */}
       <div
         aria-hidden="true"
@@ -659,8 +794,21 @@ const ChatBot = () => {
         />
       </div>
 
-      {/* Desktop Left Navigation Rail */}
-      <aside className="relative z-10 hidden h-full shrink-0 px-2 bg-transparent md:flex">
+      {/* Desktop Left Navigation Rail (smoothly expands/collapses) */}
+      <motion.aside
+        initial={false}
+        animate={{
+          width: isDesktopSidebarOpen
+            ? SIDEBAR_WIDTH_EXPANDED
+            : SIDEBAR_WIDTH_COLLAPSED,
+        }}
+        transition={prefersReducedMotion ? { duration: 0 } : SIDEBAR_SPRING}
+        className={`relative z-10 hidden h-full shrink-0 overflow-hidden bg-transparent transition-[border-color] duration-200 md:flex md:border-r ${
+          isDesktopSidebarOpen
+            ? "md:border-[var(--border-subtle)]/60"
+            : "md:border-transparent"
+        }`}
+      >
         <SidePanel
           onNewChat={handleNewChat}
           selectedVoiceId={selectedVoiceId}
@@ -668,16 +816,27 @@ const ChatBot = () => {
           onResumeChat={handleResumeChat}
           onSelectChat={handleResumeChat}
           selectedChatId={currentChatId}
+          isDesktopExpanded={isDesktopSidebarOpen}
+          onToggleDesktopSidebar={toggleDesktopSidebar}
         />
-      </aside>
+      </motion.aside>
 
-      {/* Main Chat Column (Shared across Desktop & Mobile) */}
+      {/* Workspace container: contracts/expands in real time with the desktop sidebar */}
       <div
-        style={{ "--desktop-chat-w": isSourcePanelOpen ? `${leftWidth}%` : "100%" }}
-        className={`relative z-10 flex h-full w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${
-          isSourcePanelOpen ? "md:flex-none md:w-[var(--desktop-chat-w)]" : ""
-        }`}
+        ref={workspaceRef}
+        className="relative z-10 flex h-full min-w-0 flex-1 overflow-hidden"
       >
+        {/* Main Chat Column (Shared across Desktop & Mobile) */}
+        <motion.div
+          style={
+            isSourcePanelOpen
+              ? { "--desktop-chat-w": desktopChatWidthVar }
+              : undefined
+          }
+          className={`relative z-10 flex h-full w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${
+            isSourcePanelOpen ? "md:flex-none md:w-[var(--desktop-chat-w)]" : ""
+          } ${isResizing ? "md:will-change-[width]" : ""}`}
+        >
         {/* Top Chat Header */}
         <Navbar
           variant="chat"
@@ -749,53 +908,80 @@ const ChatBot = () => {
               onEnd={stopVoiceConversation}
             />
             <ChatInput
-            message={message}
-            setMessage={setMessage}
-            handleSend={() => handleSend(message)}
-            isLoading={isLoading}
-            selectedModel={selectedModel}
-            setSelectedModel={setSelectedModel}
-            selectedLevel={selectedLevel}
-            setSelectedLevel={setSelectedLevel}
-            isModelDropdownOpen={isModelDropdownOpen}
-            setIsModelDropdownOpen={setIsModelDropdownOpen}
-            isLevelDropdownOpen={isLevelDropdownOpen}
-            setIsLevelDropdownOpen={setIsLevelDropdownOpen}
-            models={availableModelIds}
-            levels={LEVELS}
-            completedQuestions={completedQuestions}
-            filesCount={files.length}
-            isListening={isListening}
-            onToggleVoice={handleToggleVoice}
-            voiceState={voiceState}
-            isVoiceConversationActive={isVoiceConversationActive}
-            onToggleVoiceConversation={toggleVoiceConversation}
-            enterToSend={chatPrefs.enterToSend !== false}
-            voiceInputEnabled={voicePrefs.voiceInput !== false}
-            onOpenUpload={() => {
-              if (window.innerWidth < 768) {
-                setIsMobileSourceOpen(true);
-              } else {
-                setIsSourcePanelOpen(true);
-                setTimeout(() => {
-                  document.getElementById("source-file-input")?.click();
-                }, 0);
-              }
-            }}
+              message={message}
+              setMessage={setMessage}
+              handleSend={() => handleSend(message)}
+              isLoading={isLoading}
+              selectedModel={selectedModel}
+              setSelectedModel={setSelectedModel}
+              selectedLevel={selectedLevel}
+              setSelectedLevel={setSelectedLevel}
+              isModelDropdownOpen={isModelDropdownOpen}
+              setIsModelDropdownOpen={setIsModelDropdownOpen}
+              isLevelDropdownOpen={isLevelDropdownOpen}
+              setIsLevelDropdownOpen={setIsLevelDropdownOpen}
+              models={availableModelIds}
+              levels={LEVELS}
+              completedQuestions={completedQuestions}
+              filesCount={files.length}
+              isListening={isListening}
+              onToggleVoice={handleToggleVoice}
+              voiceState={voiceState}
+              isVoiceConversationActive={isVoiceConversationActive}
+              onToggleVoiceConversation={toggleVoiceConversation}
+              enterToSend={chatPrefs.enterToSend !== false}
+              voiceInputEnabled={voicePrefs.voiceInput !== false}
+              onOpenUpload={() => {
+                if (window.innerWidth < 768) {
+                  setIsMobileSourceOpen(true);
+                } else {
+                  setIsSourcePanelOpen(true);
+                  setTimeout(() => {
+                    document.getElementById("source-file-input")?.click();
+                  }, 0);
+                }
+              }}
             />
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {isSourcePanelOpen && (
         <>
-          {/* Desktop Draggable Divider with 4px gap between LHS and RHS */}
+          {/* Desktop Draggable Divider */}
           <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize chat and sources panels"
+            aria-valuemin={MIN_CHAT_WIDTH}
+            aria-valuemax={MAX_CHAT_WIDTH}
             onPointerDown={handleDividerPointerDown}
-            className="group relative z-20 hidden w-[6px] touch-none md:border md:border-[var(--border-subtle)]/50 shrink-0 cursor-col-resize items-center justify-center bg-transparent md:flex"
-            title="Drag to resize panels"
+            onPointerEnter={() => setIsDividerHovered(true)}
+            onPointerLeave={() => setIsDividerHovered(false)}
+            onLostPointerCapture={handlePointerUp}
+            onDoubleClick={handleDividerDoubleClick}
+            className="relative hidden w-[5px] touch-none bg-[var(--bg-main)]/80 z-40 md:border-x md:border-[var(--border-subtle)]/50 shrink-0 cursor-col-resize items-center justify-center md:flex before:absolute before:inset-y-0 before:-left-1.5 before:-right-1.5 before:content-['']"
+            title="Drag to resize panels · Double-click to reset"
           >
-            <div className="h-8 w-0.5 rounded-full bg-[var(--border-strong)]/40 transition-colors group-hover:bg-[var(--chat-accent)]" />
+            {/* Tactile center grab handle */}
+            <motion.div
+              aria-hidden="true"
+              initial={false}
+              animate={{
+                height: isResizing ? 64 : isDividerHovered ? 48 : 32,
+                width: isResizing ? 3.5 : isDividerHovered ? 3 : 2,
+                opacity: isDividerActive ? 1 : 0.45,
+                boxShadow: isResizing
+                  ? "0 0 12px var(--chat-accent-soft)"
+                  : "0 0 0px transparent",
+              }}
+              transition={DIVIDER_HANDLE_SPRING}
+              className={`pointer-events-none relative z-10 rounded-full transition-colors duration-150 ${
+                isDividerActive
+                  ? "bg-[var(--chat-accent)]"
+                  : "bg-[var(--border-strong)]"
+              }`}
+            />
           </div>
 
           {/* Desktop Right Sources Panel */}
@@ -811,6 +997,7 @@ const ChatBot = () => {
           </div>
         </>
       )}
+      </div>
 
       {/* ==================== MOBILE DRAWERS ==================== */}
       <AnimatePresence>

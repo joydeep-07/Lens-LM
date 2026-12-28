@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { Paperclip, PanelRightOpen, SquarePen, User } from "lucide-react";
+import { MessageSquarePlus, PanelRightOpen, User } from "lucide-react";
 import StatusBadge from "../ui/StatusBadge";
 import PopupModal from "../components/PopupModal";
 import BottomDrawer from "../components/BottomDrawer";
@@ -22,8 +22,6 @@ const Navbar = ({
   selectedModel,
   setSelectedModel,
   models = ["Lens Mini", "Lens Pro", "Lens Ultra"],
-  filesCount = 0,
-  onOpenSource,
   isSourceCollapsed = false,
   onExpandSource,
 }) => {
@@ -196,37 +194,8 @@ const Navbar = ({
           )}
         </div>
 
-        {/* RIGHT: Mobile New Chat / Sources + Wifi + Status + Theme (if unauth) */}
+        {/* RIGHT: Wifi (desktop) + Status + Mobile New Chat + Theme (if unauth) */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-          {onOpenSource && (
-            <button
-              type="button"
-              onClick={onOpenSource}
-              aria-label="Open sources"
-              title="Sources"
-              className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[var(--icon-primary)] transition-colors duration-150 hover:bg-[var(--bg-hover)] active:scale-95 md:hidden"
-            >
-              <Paperclip size={18} strokeWidth={1.85} />
-              {filesCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--chat-accent)] px-1 text-[9px] font-semibold text-white">
-                  {filesCount}
-                </span>
-              )}
-            </button>
-          )}
-
-          {onNewChat && (
-            <button
-              type="button"
-              onClick={onNewChat}
-              aria-label="New Chat"
-              title="New Chat"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[var(--icon-primary)] transition-colors duration-150 hover:bg-[var(--bg-hover)] active:scale-95 md:hidden"
-            >
-              <SquarePen size={18} strokeWidth={1.85} />
-            </button>
-          )}
-
           <div className="hidden items-center md:flex">
             <Wifi />
           </div>
@@ -244,6 +213,18 @@ const Navbar = ({
           )}
 
           <StatusBadge />
+
+          {onNewChat && (
+            <button
+              type="button"
+              onClick={onNewChat}
+              aria-label="New Chat"
+              title="New Chat"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[var(--icon-primary)] transition-colors duration-150 hover:bg-[var(--bg-hover)] active:scale-95 md:hidden"
+            >
+              <MessageSquarePlus size={18} strokeWidth={1.85} />
+            </button>
+          )}
 
           {!isAuthenticated && <ThemeToggle showName={false} />}
         </div>
