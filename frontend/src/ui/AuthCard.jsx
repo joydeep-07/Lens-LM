@@ -44,7 +44,7 @@ const AuthCard = ({
         </div>
 
         {/* RIGHT COLUMN (FORM) */}
-        <div className="px-6 w-2/3 pt-6 pb-4 sm:px-8 sm:pt-8 sm:pb-5 md:px-9 md:pt-7 md:pb-4 bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col justify-between md:h-full md:overflow-y-auto">
+        <div className="px-6 w-full md:w-2/3 pt-6 pb-4 sm:px-8 sm:pt-8 sm:pb-5 md:px-9 md:pt-7 md:pb-4 bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col justify-between md:h-full md:overflow-y-auto">
           <div>
             {/* SIMPLE MOBILE BRAND HEADER */}
             <div className="md:hidden mb-5 flex items-center justify-between">
