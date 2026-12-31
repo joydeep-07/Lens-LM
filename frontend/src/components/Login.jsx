@@ -1,36 +1,54 @@
 import { useState } from "react";
-import {
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  ArrowUpRight,
-  LoaderCircle,
-} from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, Check, LoaderCircle } from "lucide-react";
 import { useDispatch } from "react-redux";
-
+import { FcGoogle } from "react-icons/fc";
 import api from "../api/axios";
 import endpoints from "../api/endpoints";
 import { loginSuccess } from "../redux/authSlice";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const REMEMBERED_EMAIL_KEY = "lens_lm_remembered_email";
+
+const GoogleDots = () => (
+  <span className="inline-flex items-center gap-1" aria-hidden="true">
+    <span className="h-2 w-2 rounded-full bg-[var(--google-blue)]" />
+    <span className="h-2 w-2 rounded-full bg-[var(--google-red)]" />
+    <span className="h-2 w-2 rounded-full bg-[var(--google-yellow)]" />
+    <span className="h-2 w-2 rounded-full bg-[var(--google-green)]" />
+  </span>
+);
 
 const Login = ({
   onSuccess,
   onSwitchToRegister,
   onLoadingChange,
   onFieldChange,
+  onSocialAction,
   className = "",
 }) => {
   const dispatch = useDispatch();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => {
+    try {
+      return localStorage.getItem(REMEMBERED_EMAIL_KEY) || "";
+    } catch {
+      return "";
+    }
+  });
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem(REMEMBERED_EMAIL_KEY));
+    } catch {
+      return false;
+    }
+  });
 
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  // Single state for both errors and success/info messages:
+  // { type: "error" | "success", text: string } | null
+  const [feedback, setFeedback] = useState(null);
 
   const updateLoading = (nextLoading) => {
     setLoading(nextLoading);
@@ -38,32 +56,46 @@ const Login = ({
   };
 
   const clearFeedback = () => {
-    if (error) setError("");
-    if (message) setMessage("");
+    if (feedback) setFeedback(null);
     onFieldChange?.();
+  };
+
+  const showError = (text) => setFeedback({ type: "error", text });
+  const showMessage = (text) => setFeedback({ type: "success", text });
+
+ const handleGoogleClick = () => {
+   if (loading) return;
+   clearFeedback();
+   showMessage("Google sign-in is coming soon. Please sign in with email.");
+ };
+
+  const handleForgotPassword = () => {
+    if (loading) return;
+    clearFeedback();
+    showMessage(
+      "Password reset is not enabled yet. Please contact support for help.",
+    );
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    setError("");
-    setMessage("");
-    onFieldChange?.();
+    clearFeedback();
 
     const normalizedEmail = email.trim().toLowerCase();
 
     if (!normalizedEmail) {
-      setError("Please enter your email address.");
+      showError("Please enter your email address.");
       return;
     }
 
     if (!emailRegex.test(normalizedEmail)) {
-      setError("Please enter a valid email address.");
+      showError("Please enter a valid email address.");
       return;
     }
 
     if (!password) {
-      setError("Please enter your password.");
+      showError("Please enter your password.");
       return;
     }
 
@@ -84,8 +116,18 @@ const Login = ({
         );
       }
 
+      try {
+        if (rememberMe) {
+          localStorage.setItem(REMEMBERED_EMAIL_KEY, normalizedEmail);
+        } else {
+          localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+
       dispatch(loginSuccess({ user, token }));
-      setMessage(response.data?.message || "Login successful.");
+      showMessage(response.data?.message || "Login successful.");
 
       if (onSuccess) {
         onSuccess({ user, token });
@@ -93,7 +135,7 @@ const Login = ({
         window.location.assign("/");
       }
     } catch (err) {
-      setError(
+      showError(
         err.response?.data?.message ||
           err.response?.data?.error ||
           err.message ||
@@ -106,20 +148,40 @@ const Login = ({
 
   return (
     <div className={className}>
-      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+      {/* GOOGLE SIGN IN */}
+      <button
+        type="button"
+        onClick={handleGoogleClick}
+        disabled={loading}
+        className="flex h-10 w-full items-center justify-center gap-2.5 rounded-sm border border-[var(--border-subtle)]/50 bg-[var(--bg-input)] px-4 text-[13px] font-medium text-[var(--text-main)] transition-colors duration-200 hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <FcGoogle size={20} />
+        <span>Continue with Google</span>
+      </button>
+
+      {/* DIVIDER */}
+      <div className="my-5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-[var(--border-light)]" />
+        <span className="text-[11px] font-medium text-[var(--text-muted)]">
+          or sign in with email
+        </span>
+        <span className="h-px flex-1 bg-[var(--border-light)]" />
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {/* EMAIL INPUT */}
         <div>
           <label
             htmlFor="login-email"
-            className="mb-2 block text-[9px] font-medium uppercase tracking-[0.2em] text-[var(--text-secondary)]"
+            className="mb-1.5 block text-[12px] font-semibold text-[var(--text-main)]"
           >
-            Email Address
+            Email address
           </label>
 
           <div className="group relative">
             <Mail
-              size={14}
-              className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors duration-300 group-focus-within:text-[var(--google-blue)]"
+              size={15}
+              className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors duration-200 group-focus-within:text-[var(--accent-primary)]"
             />
 
             <input
@@ -131,11 +193,11 @@ const Login = ({
                 setEmail(e.target.value);
                 clearFeedback();
               }}
-              placeholder="Enter your registered email"
+              placeholder="elena@researchlab.org"
               autoComplete="email"
               required
               disabled={loading}
-              className="w-full border-b border-[var(--border-light)] bg-transparent py-3 pl-7 pr-2 text-sm text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)] transition-all duration-300 focus:border-[var(--google-blue)]"
+              className="h-10 w-full rounded-none border-0 border-b border-[var(--border-light)] bg-transparent pl-7 pr-2 text-[13px] text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)] transition-colors duration-200 focus:border-[var(--accent-primary)] disabled:opacity-60"
             />
           </div>
         </div>
@@ -144,15 +206,15 @@ const Login = ({
         <div>
           <label
             htmlFor="login-password"
-            className="mb-2 block text-[9px] font-medium uppercase tracking-[0.2em] text-[var(--text-secondary)]"
+            className="mb-1.5 block text-[12px] font-semibold text-[var(--text-main)]"
           >
             Password
           </label>
 
           <div className="group relative">
             <Lock
-              size={14}
-              className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors duration-300 group-focus-within:text-[var(--google-blue)]"
+              size={15}
+              className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors duration-200 group-focus-within:text-[var(--accent-primary)]"
             />
 
             <input
@@ -168,7 +230,7 @@ const Login = ({
               autoComplete="current-password"
               required
               disabled={loading}
-              className="w-full border-b border-[var(--border-light)] bg-transparent py-3 pl-7 pr-9 text-sm text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)] transition-all duration-300 focus:border-[var(--google-blue)]"
+              className="h-10 w-full rounded-none border-0 border-b border-[var(--border-light)] bg-transparent pl-7 pr-9 text-[13px] text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)] transition-colors duration-200 focus:border-[var(--accent-primary)] disabled:opacity-60"
             />
 
             <button
@@ -176,70 +238,87 @@ const Login = ({
               onClick={() => setShowPassword((prev) => !prev)}
               disabled={loading}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] disabled:opacity-50"
+              className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] disabled:opacity-50"
             >
-              {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+              {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
+        </div>
+
+        {/* REMEMBER ME & FORGOT PASSWORD */}
+        <div className="flex items-center justify-between pt-0.5">
+          <label className="inline-flex cursor-pointer items-center gap-2 select-none">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              disabled={loading}
+              className="sr-only"
+            />
+            <span
+              aria-hidden="true"
+              className={`flex h-4 w-4 items-center justify-center rounded-[4px] border transition-colors duration-200 ${
+                rememberMe
+                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--main)]"
+                  : "border-[var(--border-light)] bg-[var(--bg-input)] text-transparent"
+              }`}
+            >
+              <Check size={11} strokeWidth={3} />
+            </span>
+            <span className="text-[12px] text-[var(--text-main)]">
+              Remember me
+            </span>
+          </label>
+
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            disabled={loading}
+            className="text-[12px] text-[var(--text-secondary)] underline underline-offset-2 transition-colors hover:text-[var(--text-main)] disabled:opacity-50"
+          >
+            Forgot password?
+          </button>
         </div>
 
         {/* SUBMIT BUTTON */}
         <button
           type="submit"
           disabled={loading}
-          className="group relative mt-1 flex w-full items-center justify-between overflow-hidden rounded-sm bg-gradient-to-r from-[var(--google-blue)] to-[#1a73e8] px-5 py-3.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white shadow-md shadow-[var(--google-blue)]/20 transition-all duration-300 hover:shadow-lg hover:shadow-[var(--google-blue)]/30 hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-1 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 text-[13px] font-semibold text-[var(--main)] transition-all duration-200 hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span className="relative z-10 flex items-center gap-2">
-            {loading && <LoaderCircle size={14} className="animate-spin" />}
-            {loading ? "Signing In..." : "Sign In"}
-          </span>
-
-          {!loading && (
-            <ArrowUpRight
-              size={15}
-              className="relative z-10 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          )}
-
-          <div className="absolute inset-0 bg-white/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+          {loading && <LoaderCircle size={15} className="animate-spin" />}
+          <span>{loading ? "Signing In..." : "Sign In"}</span>
         </button>
       </form>
 
-      {/* SUCCESS MESSAGE */}
-      {message && (
+      {/* UNIFIED FEEDBACK (MESSAGES & ERRORS) */}
+      {feedback && (
         <p
-          role="status"
-          aria-live="polite"
-          className="mt-4 text-xs leading-relaxed text-[var(--google-green)]"
+          role={feedback.type === "error" ? "alert" : "status"}
+          aria-live={feedback.type === "error" ? "assertive" : "polite"}
+          className={`mt-3.5 text-center text-xs leading-relaxed ${
+            feedback.type === "error"
+              ? "text-[var(--google-red)]"
+              : "text-[var(--google-green)]"
+          }`}
         >
-          {message}
-        </p>
-      )}
-
-      {/* ERROR MESSAGE */}
-      {error && (
-        <p
-          role="alert"
-          aria-live="assertive"
-          className="mt-4 text-xs leading-relaxed text-red-500"
-        >
-          {error}
+          {feedback.text}
         </p>
       )}
 
       {/* SWITCH TO REGISTER */}
       {onSwitchToRegister && (
-        <div className="mt-5 flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
-          <span>New to Lens LM?</span>
+        <p className="mt-3 text-center text-[12px] text-[var(--text-secondary)]">
+          Don&apos;t have an account?{" "}
           <button
             type="button"
             onClick={onSwitchToRegister}
             disabled={loading}
-            className="text-[10px] font-medium uppercase tracking-[0.15em] text-[var(--google-blue)] hover:underline disabled:opacity-50"
+            className="font-semibold text-[var(--text-main)] underline underline-offset-2 transition-colors hover:text-[var(--accent-primary)] disabled:opacity-50"
           >
             Create an account
           </button>
-        </div>
+        </p>
       )}
     </div>
   );
