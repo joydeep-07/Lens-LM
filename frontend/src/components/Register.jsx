@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   LoaderCircle,
+  User,
 } from "lucide-react";
 import { useDispatch } from "react-redux";
 
@@ -127,7 +128,9 @@ const Register = ({
   const handleGoogleClick = () => {
     if (loading) return;
     if (onSocialAction) {
-      onSocialAction("Google sign-up is coming soon. Please register with email.");
+      onSocialAction(
+        "Google sign-up is coming soon. Please register with email.",
+      );
     } else {
       setMessage("Google sign-up is coming soon. Please register with email.");
     }
@@ -226,34 +229,41 @@ const Register = ({
   return (
     <div className={className}>
       {/* GOOGLE SIGN UP */}
-      
 
       <form onSubmit={handleSubmit} className="space-y-3" noValidate>
         {/* FULL NAME INPUT */}
+
         <div>
           <label
-            htmlFor="register-name"
+            htmlFor="register-email"
             className="mb-1 block text-[12px] font-semibold text-[var(--text-main)]"
           >
             Full name
           </label>
 
-          <input
-            id="register-name"
-            name="name"
-            type="text"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              clearFeedback();
-            }}
-            placeholder="Elena Vance"
-            autoComplete="name"
-            maxLength={100}
-            required
-            disabled={loading}
-            className="h-10 w-full rounded-none border-0 border-b border-[var(--border-light)] bg-transparent px-0 text-[13px] text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)] transition-colors duration-200 focus:border-[var(--accent-primary)] disabled:opacity-60"
-          />
+          <div className="group relative">
+            <User
+              size={15}
+              className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors duration-200 group-focus-within:text-[var(--accent-primary)]"
+            />
+
+            <input
+              id="register-name"
+              name="name"
+              type="text"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                clearFeedback();
+              }}
+              placeholder="Enter your name"
+              autoComplete="name"
+              maxLength={100}
+              required
+              disabled={loading}
+              className="h-10 w-full rounded-none border-0 border-b border-[var(--border-light)] bg-transparent pl-7 pr-8 text-[13px] text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)] transition-colors duration-200 focus:border-[var(--accent-primary)] disabled:opacity-60"
+            />
+          </div>
         </div>
 
         {/* EMAIL INPUT */}
@@ -280,7 +290,7 @@ const Register = ({
                 setEmail(e.target.value);
                 clearFeedback();
               }}
-              placeholder="elena@researchlab.org"
+              placeholder="Enter your email"
               autoComplete="email"
               required
               disabled={loading}

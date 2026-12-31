@@ -193,7 +193,7 @@ const Login = ({
                 setEmail(e.target.value);
                 clearFeedback();
               }}
-              placeholder="elena@researchlab.org"
+              placeholder="Enter your email"
               autoComplete="email"
               required
               disabled={loading}
